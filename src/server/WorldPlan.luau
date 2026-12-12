@@ -69,7 +69,7 @@ function P.build(C,K)
             solid(id.."Guard",cx+rightX*offset+nx*1.5,cy+ny*1.5,cz+rightZ*offset+nz*1.5,
                 0.6,3,length,"Metal","Titanium","guard",pitch,yaw)
             solid(id.."Guide",cx+rightX*(offset-s*0.4)+nx*0.04,cy+ny*0.04,cz+rightZ*(offset-s*0.4)+nz*0.04,
-                0.18,0.05,length,"Neon","Cyan","detail",pitch,yaw)
+                0.18,0.05,length,"Neon","Cyan","decor",pitch,yaw)
         end
     end
     bridge("SOUTH"); bridge("TRAIN_ACCESS")
@@ -96,9 +96,9 @@ function P.build(C,K)
     for i=1,C.STATION_COUNT do
         local s=C.station(i)
         local color=s.direction==1 and "Cyan" or "Amber"
-        solid("StationMark_"..i,s.x,lab.floor+0.035,s.z,6,0.06,6,"SmoothPlastic",color,"detail")
-        solid("LaneLine_"..i,s.x-4,lab.floor+0.025,s.z+s.direction*17,0.15,0.04,30,"Neon",color,"detail")
-        solid("LaneLine_"..i,s.x+4,lab.floor+0.025,s.z+s.direction*17,0.15,0.04,30,"Neon",color,"detail")
+        solid("StationMark_"..i,s.x,lab.floor+0.035,s.z,6,0.06,6,"SmoothPlastic",color,"decor")
+        solid("LaneLine_"..i,s.x-4,lab.floor+0.025,s.z+s.direction*17,0.15,0.04,30,"Neon",color,"decor")
+        solid("LaneLine_"..i,s.x+4,lab.floor+0.025,s.z+s.direction*17,0.15,0.04,30,"Neon",color,"decor")
         -- Machine panels are behind the console, not on prompt or cube hitboxes.
         solid("StationNumber_"..i,s.x,lab.floor+0.03,s.consoleZ,4,0.04,3,"Metal","Graphite","detail")
     end
