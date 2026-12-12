@@ -89,6 +89,7 @@ function Inventory.start(world,blocked,onEquip,adapter,registry)
     remote.Name="BR_InventoryAction"
     remote.Parent=shared
     remote.OnServerEvent:Connect(function(player,action,id,...)
+        if not request(player) then return end
         if action=="preference" then
             if player.Parent~=Players or select("#",...)~=1 or not active(player) or blocked(player) then return end
             local now=os.clock()
@@ -97,7 +98,7 @@ function Inventory.start(world,blocked,onEquip,adapter,registry)
             persistence.preference(player,id,(...))
             return
         end
-        if not request(player) or select("#",...)~=0 or action~="equip" or not Rules.isProperty(id) then return end
+        if select("#",...)~=0 or action~="equip" or not Rules.isProperty(id) then return end
         if blocked(player) or not liveRoot(player) or not Inventory.has(player,id) then
             status(player,"Seleção indisponível ou propriedade não descoberta.")
             return
