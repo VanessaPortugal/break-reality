@@ -119,6 +119,9 @@ local function refresh()
     label.Size=inMatch and UDim2.new(1,-16,1,-62) or UDim2.new(1,-16,1,-16)
     buttons.Visible=inMatch or queued
     cycle.Visible=inMatch; hit.Visible=inMatch; leave.Visible=inMatch or queued
+    local input=UserInputService.PreferredInput
+    cycle.Text=input==Enum.PreferredInput.Gamepad and "Poder (Y)" or (input==Enum.PreferredInput.Touch and "Poder" or "Poder (Q)")
+    leave.Text=input==Enum.PreferredInput.KeyboardAndMouse and "Sair (L)" or "Sair"
     local status=tostring(player:GetAttribute("BR_DuelStatus") or "")
     local text
     if inMatch then
@@ -126,7 +129,7 @@ local function refresh()
         local ready=phase=="round" and not player:GetAttribute("BR_DuelDown") and timeLeft("BR_DuelAttackAt")<=0
         hit.AutoButtonColor=ready
         hit.Active=ready
-        hit.Text=ready and "Impacto (G)" or "Aguarde"
+        hit.Text=ready and (input==Enum.PreferredInput.Gamepad and "Impacto (X)" or (input==Enum.PreferredInput.Touch and "Impacto" or "Impacto (G)")) or "Aguarde"
         local seconds=math.ceil(timeLeft("BR_DuelEndsAt"))
         clock.Text=string.format("ARENA 1x1  /  ROUND %s/3  •  %02d:%02d",tostring(player:GetAttribute("BR_DuelRound") or 0),math.floor(seconds/60),seconds%60)
         score.Text=string.format("%s   :   %s",tostring(player:GetAttribute("BR_DuelScore") or 0),tostring(player:GetAttribute("BR_DuelOtherScore") or 0))
@@ -603,6 +606,7 @@ local U=require(shared:WaitForChild("PresentationUI"))
 local P=require(shared:WaitForChild("PresentationRules"))
 local world=workspace:WaitForChild("BR_Prototype")
 local prompts={}
+local signs={}
 local connections={}
 local function connect(signal,fn) local c=signal:Connect(fn); table.insert(connections,c) end
 local function blocked()
@@ -621,12 +625,18 @@ local function refresh()
         if kind=="reset" then visible=visible and (count>0 or player:GetAttribute("BR_SelectedKey")~="") end
         prompt.Enabled=visible==true
     end
+    for sign in pairs(signs) do
+        local parent=sign.Parent
+        local owner=parent and parent:GetAttribute("BR_OwnerUserId")
+        if owner~=nil then sign.Enabled=owner==player.UserId end
+    end
 end
 local function track(item)
     if item:IsA("ProximityPrompt") and item:GetAttribute("BR_PromptKind") then prompts[item]=true end
+    if item:IsA("BillboardGui") and item.Name=="BR_ObjectSign" and item.Parent and (string.sub(item.Parent.Name,1,9)=="Activate_" or string.sub(item.Parent.Name,1,6)=="Reset_") then signs[item]=true end
 end
 connect(world.DescendantAdded,function(item) track(item); refresh() end)
-connect(world.DescendantRemoving,function(item) prompts[item]=nil end)
+connect(world.DescendantRemoving,function(item) prompts[item]=nil; signs[item]=nil end)
 for _,item in ipairs(world:GetDescendants()) do track(item) end
 for _,name in ipairs({"BR_LocalMenuOpen","BR_LocalInventoryOpen","BR_DuelMode","BR_Ragdoll","BR_Inventory","BR_SelectedKey","BR_SelectedApplicable","BR_AppliedCount"}) do
     connect(player:GetAttributeChangedSignal(name),refresh)
@@ -705,6 +715,7 @@ task.spawn(function() while gui.Parent do update(); task.wait(.25) end end)
 script.Destroying:Connect(function()
     for _,c in ipairs(connections) do c:Disconnect() end
     for prompt in pairs(prompts) do if prompt.Parent then prompt.Enabled=true end end
+    for sign in pairs(signs) do if sign.Parent then sign.Enabled=true end end
     gui:Destroy()
 end)
 refresh()
@@ -2740,7 +2751,10 @@ local function setup(player)
     end)
     local resetPrompt=prompt(restart,"Reiniciar",label,Enum.KeyCode[Controls.KEYS.reset],"reset",player.UserId,RANGE)
     resetPrompt.Triggered:Connect(function(actor)
-        if actor == player and allowed(actor,state,restart,resetPrompt,RANGE) then reset(state, actor) end
+        if actor == player and allowed(actor,state,restart,resetPrompt,RANGE) then
+            reset(state,actor)
+            msg(actor,"Bancada reiniciada. Extraia ou equipe uma propriedade.")
+        end
     end)
     local function characterAdded(char)
         if state.charConnection then state.charConnection:Disconnect() end
@@ -3558,7 +3572,7 @@ end
 function P.feedback(status)
     if type(status)~="string" then return "neutral" end
     if string.find(status,"Propriedade extraída",1,true) or string.find(status,"Aplicado!",1,true)
-        or string.find(status,"Efeito ativado:",1,true) then return "success" end
+        or string.find(status,"Efeito ativado:",1,true) or string.find(status,"Bancada reiniciada.",1,true) then return "success" end
     if string.find(status,"Combinação criada:",1,true) or string.find(status,"descoberta!",1,true)
         or string.find(status,"Desafio concluído!",1,true) or string.find(status,"Terminal descoberto!",1,true)
         or string.find(status,"Nova receita registrada!",1,true) then return "unlock" end
