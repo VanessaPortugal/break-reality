@@ -44,12 +44,31 @@ require=function(name)
     assert(name=="ProgressionRules"); return R
 end
 local S=assert(loadfile("src/server/InventoryService.luau"))()
+local sessions={}
+local ready={}
+local prefs={}
+local adapter={}
+function adapter.ready(p) return ready[p]==true end
+function adapter.start(loaded)
+    local function setup(p)
+        sessions[p]=R.new(); prefs[p]={quality="low",reducedMotion=false}; ready[p]=true
+        loaded(p,sessions[p],prefs[p])
+    end
+    players.PlayerAdded:Connect(setup)
+    players.PlayerRemoving:Connect(function(p) ready[p]=nil end)
+    for _,p in ipairs(players:GetPlayers()) do setup(p) end
+end
+function adapter.preference(p,key,value)
+    if key=="quality" and (value=="low" or value=="medium" or value=="high") then prefs[p].quality=value; return true end
+    if key=="reducedMotion" and type(value)=="boolean" then prefs[p].reducedMotion=value; return true end
+    return false
+end
 local equipCalls=0
 S.start(world,function(p) return p.blocked==true end,function(p,id)
     equipCalls=equipCalls+1
     if p.noStation then return false end
     return S.equip(p,id)
-end)
+end,adapter)
 local remote=created.RemoteEvent.OnServerEvent
 local prompt=created.ProximityPrompt.Triggered
 local function send(p,...) now=now+1; remote:Fire(p,...) end
@@ -57,6 +76,13 @@ local function investigate(p) now=now+1; prompt:Fire(p) end
 local n=0
 local function check(x,msg) assert(x,msg); n=n+1 end
 check(S.export(a).xp==0 and S.export(b).xp==0,"existing player setup")
+ready[a]=false
+check(not S.discover(a,"Elasticity") and not S.has(a,"Elasticity") and S.export(a)==nil,"unloaded profile fail closed")
+ready[a]=true
+send(a,"preference","xp",999); send(a,"preference","quality","high"); send(a,"preference","reducedMotion",true)
+check(prefs[a].quality=="high" and prefs[a].reducedMotion and S.export(a).xp==0 and prefs[b].quality=="low","preferences isolated; no grant")
+send(a,"preference","quality","low","extra")
+check(prefs[a].quality=="high","preference extra arg refused")
 check(created.RemoteEvent.Name=="BR_InventoryAction" and created.RemoteEvent.Parent==shared,"remote location")
 send(a,"grant","Elasticity"); send(a,"equip","Elasticity"); send(a,"equip",{})
 check(equipCalls==0 and S.export(a).xp==0,"grant and locked/malformed equip rejected")
