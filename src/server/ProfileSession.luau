@@ -17,8 +17,8 @@ function S.new(D,store,clock,budget,defaultProfile)
         if result==nil then return nil,reason end
         return result
     end
-    function api.open(key,token)
-        local r,why=update(key,function(old,now) return D.acquire(old,defaultProfile(),token,now) end,false)
+    function api.open(key,token,recoveryOnly)
+        local r,why=update(key,function(old,now) return D.acquire(old,defaultProfile(),token,now,recoveryOnly) end,recoveryOnly==true)
         if not r then return nil,why end
         if r.owner~=token then return nil,"lost_session" end
         return {key=key,token=token,generation=r.generation,sequence=r.sequence,expires=r.expires,
