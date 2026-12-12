@@ -68,7 +68,7 @@ local function visualEvent(player,kind,key,target,origin)
     }))
 end
 local function allowed(player, state, target, trigger)
-    if states[player] ~= state or Impact.isActive(player) or Arena.isActive(player) then return false end
+    if player.Parent~=Players or states[player] ~= state or Impact.isActive(player) or Arena.isActive(player) then return false end
     if not Inventory.ready(player) then msg(player,"Aguarde o carregamento seguro do perfil."); return false end
     local now = os.clock()
     if now - (state.lastRequest or -math.huge) < 0.25 then return false end
@@ -120,7 +120,7 @@ spawn.Parent = world
 -- Session selection is synchronized with inventory; applications still require the owned station.
 local function selectProperty(player,id)
     local state=states[player]
-    if not state or not Inventory.ready(player) or not Inventory.equip(player,id) then return false end
+    if not state or not Inventory.ready(player) or not Guard.allowed(player) or not Inventory.equip(player,id) then return false end
     state.selected=id
     player:SetAttribute("BR_Selected",Properties[id].label)
     player:SetAttribute("BR_SelectedApplicable",not table.find(state.applied,id) and #state.applied<2)
@@ -307,6 +307,6 @@ Impact.start(world, function(player, id)
     return Combinations.recipes[id]
 end, function(player) return Arena.isActive(player) or not Inventory.ready(player) or not Guard.allowed(player) end, floors.TRAIN)
 Arena.start(world, function(player) return Impact.isActive(player) or not Inventory.ready(player) or not Guard.allowed(player) end)
-Guard.start(function(player) return Impact.isActive(player) or player:GetAttribute("BR_DuelDown")==true end)
+Guard.start(function(player) return Impact.isActive(player) or player:GetAttribute("BR_DuelDown")==true end,Arena.isActive)
 World.finalizeCollisionGroups()
 World.startRecovery(spawn,function(player) return Impact.isActive(player) or Arena.isActive(player) end)
