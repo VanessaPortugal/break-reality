@@ -138,7 +138,7 @@ for i, id in ipairs(sourceIds) do
     p.CanCollide=false; p.CanTouch=false; p.CanQuery=false; p.Transparency=1
     local sign=Instance.new("BillboardGui"); sign.Name="BR_SourceSign"; sign.Size=UDim2.fromOffset(140,42); sign.StudsOffset=Vector3.new(0,4,0); sign.MaxDistance=42; sign.Parent=p
     local label=Instance.new("TextLabel"); label.Size=UDim2.fromScale(1,1); label.BackgroundColor3=Color3.fromRGB(21,25,34); label.TextColor3=def.color; label.TextScaled=true; label.Font=Enum.Font.GothamBold; label.Text=def.label; label.Parent=sign
-    local extraction=prompt(p,"Extrair",def.label,Enum.KeyCode.E,"source",0,Controls.RANGE.source)
+    local extraction=prompt(p,"Extrair",def.label,Enum.KeyCode[Controls.KEYS.extract],"source",0,Controls.RANGE.source)
     extraction.Triggered:Connect(function(player)
         local state = states[player]
         if not state or not allowed(player, state, p, extraction) or not ready(player, state) then return end
@@ -185,7 +185,7 @@ local function setup(player)
     local restart = control("Reset", -5, Color3.fromRGB(145, 65, 65))
     state.activate, state.restart = activate, restart
     for _,object in ipairs({activate,restart}) do object:SetAttribute("BR_OwnerUserId",player.UserId); object.CanCollide=false; object.CanTouch=false; object.CanQuery=false end
-    local applyPrompt=prompt(console,"Aplicar",label,Enum.KeyCode.E,"apply",player.UserId,RANGE)
+    local applyPrompt=prompt(console,"Aplicar",label,Enum.KeyCode[Controls.KEYS.apply],"apply",player.UserId,RANGE)
     applyPrompt.Triggered:Connect(function(actor)
         if actor ~= player or not allowed(actor, state, console, applyPrompt) then return end
         if not state.selected or not Inventory.has(actor,state.selected) then msg(actor, "Extraia ou equipe uma propriedade primeiro."); return end
@@ -210,7 +210,7 @@ local function setup(player)
             visualEvent(actor,"transfer",state.selected,cube,console)
         end
     end)
-    local activation=prompt(activate,"Ativar",label,Enum.KeyCode.F,"activate",player.UserId,RANGE)
+    local activation=prompt(activate,"Ativar",label,Enum.KeyCode[Controls.KEYS.activate],"activate",player.UserId,RANGE)
     activation.Triggered:Connect(function(actor)
         if actor ~= player or not allowed(actor, state, activate, activation) then return end
         local recipe = Combinations.resolve(state.applied)
@@ -228,7 +228,7 @@ local function setup(player)
         actor:SetAttribute("BR_TutorialStep",Controls.tutorial(actor:GetAttribute("BR_TutorialStep") or 0,"activate"))
         msg(actor, "Efeito ativado: " .. recipe.label)
     end)
-    local resetPrompt=prompt(restart,"Reiniciar",label,Enum.KeyCode.R,"reset",player.UserId,RANGE)
+    local resetPrompt=prompt(restart,"Reiniciar",label,Enum.KeyCode[Controls.KEYS.reset],"reset",player.UserId,RANGE)
     resetPrompt.Triggered:Connect(function(actor)
         if actor == player and allowed(actor, state, restart, resetPrompt) then reset(state, actor) end
     end)
