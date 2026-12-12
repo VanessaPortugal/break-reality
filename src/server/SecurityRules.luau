@@ -7,6 +7,14 @@ function R.motion(dx,dz,dt,walk,exempt)
     local limit=math.clamp(walk,16,32)*dt+12
     return dx*dx+dz*dz<=limit*limit
 end
+-- Rolling travel credit prevents repeatedly exploiting the latency allowance.
+function R.travel(dx,dz,dt,walk,credit)
+    if not R.vector(dx,0,dz) or not R.finite(dt) or dt<=0 or not R.finite(walk) or not R.finite(credit) then return false,0 end
+    if dt>1.5 then return true,12 end
+    local available=math.min(24,math.max(0,credit)+math.clamp(walk,16,32)*dt)
+    local distance=math.sqrt(dx*dx+dz*dz)
+    return distance<=available,math.max(0,available-distance)
+end
 function R.distance(n,limit)
     return R.finite(n) and R.finite(limit) and n>=0 and n<=limit
 end
