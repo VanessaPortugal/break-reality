@@ -9,6 +9,7 @@ local C=require(shared:WaitForChild("WorldConfig"))
 local Kit=require(script.Parent:WaitForChild("ArchitectureKit"))
 local Plan=require(script.Parent:WaitForChild("WorldPlan"))
 local W={}
+local Guard=require(script.Parent:WaitForChild("ActionGuard"))
 local GUARD="BR_WalkBarrier"
 local function color(key)
     local hex=assert(Kit.PALETTE[key],"unknown palette key")
@@ -102,7 +103,7 @@ function W.build(world)
     root.Name="SectorZero"
     local floors={}
     local ok,err=pcall(function()
-        local structural=Instance.new("Folder"); structural.Name="Structure"; structural.Parent=root
+        local structural=Instance.new("Model"); structural.Name="Structure"; structural.ModelStreamingMode=Enum.ModelStreamingMode.Persistent; structural.Parent=root
         local visual=Instance.new("Folder"); visual.Name="Visual"; visual.Parent=root
         for _,s in ipairs(plan.parts) do
             local physical=s.kind=="floor" or s.kind=="guard"
@@ -112,6 +113,7 @@ function W.build(world)
         for i,m in ipairs(plan.models) do
             local model=Instance.new("Model")
             model.Name=m.id.."_"..i
+            model.ModelStreamingMode=Enum.ModelStreamingMode.Atomic
             model:SetAttribute("BR_ArtID",m.id)
             local dims=Kit.DIMENSIONS[m.id]
             model:SetAttribute("BR_NominalSize",Vector3.new(dims[1],dims[2],dims[3]))
@@ -169,6 +171,7 @@ function W.startRecovery(spawn,blocked)
                             if not C.finite(h) then h=5 end
                             hum.Sit=false
                             char:PivotTo(CFrame.new(C.SPAWN.x,C.ZONES.SPAWN.floor+math.clamp(h,4,14),C.SPAWN.z))
+                            Guard.rebase(player)
                             root.AssemblyLinearVelocity=Vector3.zero
                             root.AssemblyAngularVelocity=Vector3.zero
                             player.RespawnLocation=spawn
