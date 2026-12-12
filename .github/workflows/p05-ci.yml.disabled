@@ -1,0 +1,82 @@
+# INACTIVE TEMPLATE: .yml.disabled. Verify included usage and zero-spend block before activation.
+# No deployment. Requires BR_CI_APPROVED and explicit confirmation.
+name: BREAK REALITY - P05 Inventory offline CI and local build
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_zero_spend:
+        description: "I verified free allowance and hard zero additional spending"
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: break-reality-offline-ci
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: ${{ inputs.confirm_zero_spend && vars.BR_CI_APPROVED == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout fixed P05 source and test revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: c9089ae13e44f80a37fa6a8d7b24be52d450ea2d
+          persist-credentials: false
+      - name: Get pinned official tools in ephemeral runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/br-tools/luau" "$RUNNER_TEMP/br-tools/rojo"
+          curl -fsSL --retry 1 --max-time 90 https://github.com/luau-lang/luau/releases/download/0.700/luau-ubuntu.zip -o "$RUNNER_TEMP/luau.zip"
+          echo "48d87118538abcf67b1a115cde7f0ad6206aba4ef729445c4f4159dfe9589ebc  $RUNNER_TEMP/luau.zip" | sha256sum -c -
+          curl -fsSL --retry 1 --max-time 90 https://github.com/rojo-rbx/rojo/releases/download/v7.5.1/rojo-7.5.1-linux-x86_64.zip -o "$RUNNER_TEMP/rojo.zip"
+          unzip -q "$RUNNER_TEMP/luau.zip" -d "$RUNNER_TEMP/br-tools/luau"
+          unzip -q "$RUNNER_TEMP/rojo.zip" -d "$RUNNER_TEMP/br-tools/rojo"
+          chmod +x "$RUNNER_TEMP/br-tools/luau/"{luau,luau-compile,luau-analyze} "$RUNNER_TEMP/br-tools/rojo/rojo"
+          echo "$RUNNER_TEMP/br-tools/luau" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/br-tools/rojo" >> "$GITHUB_PATH"
+          if ! command -v lua5.4 >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends lua5.4
+          fi
+      - name: Syntax - native Luau compiler, every source and Studio tool
+        shell: bash
+        run: |
+          set -euo pipefail
+          find src tools tests -type f -name '*.luau' -print0 | while IFS= read -r -d '' file; do
+            echo "Compile: $file"
+            luau-compile "$file" >/dev/null
+          done
+      - name: Luau static analysis of engine-independent rules
+        run: luau-analyze src/server/ImpactRules.luau tests/impact_rules_native.luau src/server/ArenaRules.luau tests/arena_rules_native.luau src/server/ProgressionRules.luau tests/progression_native.luau
+      - name: Native Luau policy tests (no Roblox engine)
+        run: |
+          luau tests/impact_rules_native.luau
+          luau tests/arena_rules_native.luau
+          luau tests/progression_native.luau
+      - name: Regression tests with Lua 5.4 mocks
+        shell: bash
+        run: |
+          set -euo pipefail
+          for test in tests/recipe_mock.lua tests/physics_mock.lua tests/impact_rules.lua tests/ragdoll_mock.lua tests/arena_rules_mock.lua tests/progression_mock.lua tests/inventory_service_mock.lua; do
+            lua5.4 "$test"
+          done
+      - name: Validate installer and module mapping
+        run: python3 ci/validate_build.py
+      - name: Build cumulative place locally with Rojo (no upload to Roblox)
+        run: |
+          mkdir -p dist
+          rojo build default.project.json --output dist/BREAK_REALITY_P05.rbxlx
+          python3 ci/validate_build.py dist/BREAK_REALITY_P05.rbxlx
+          test "$(stat -c%s dist/BREAK_REALITY_P05.rbxlx)" -le 5242880
+      - name: Downloadable place artifact (1 day retention)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: BREAK_REALITY_P05
+          path: dist/BREAK_REALITY_P05.rbxlx
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 6
