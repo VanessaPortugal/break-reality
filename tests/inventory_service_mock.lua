@@ -11,7 +11,7 @@ local function vector(x,y,z) return setmetatable({X=x,Y=y,Z=z,Magnitude=math.sqr
 mt.__sub=function(a,b) return vector(a.X-b.X,a.Y-b.Y,a.Z-b.Z) end
 Vector3={new=vector}; Color3={fromRGB=function(...) return {...} end}
 Enum={Material={Neon=1},KeyCode={E=1,ButtonX=2}}
-workspace={}; local world={Parent=workspace}; local shared={}
+workspace={}; local world={Parent=workspace}; local shared={WaitForChild=function(_,name) return name end}
 local players={PlayerAdded=signal(),PlayerRemoving=signal(),members={}}
 function players:GetPlayers() return self.members end
 local replicated={WaitForChild=function() return shared end}
@@ -38,7 +38,11 @@ end
 local a,b=player(),player()
 local R=assert(loadfile("src/server/ProgressionRules.luau"))()
 script={Parent={WaitForChild=function(_,name) return name end}}
-require=function(name) assert(name=="ProgressionRules"); return R end
+local C=assert(loadfile("src/shared/WorldConfig.luau"))()
+require=function(name)
+    if name=="WorldConfig" then return C end
+    assert(name=="ProgressionRules"); return R
+end
 local S=assert(loadfile("src/server/InventoryService.luau"))()
 local equipCalls=0
 S.start(world,function(p) return p.blocked==true end,function(p,id)
@@ -77,7 +81,7 @@ S.recordRecipe(a,"Antigravity+Elasticity"); S.activated(a,"Antigravity+Elasticit
 check(S.export(a).completed.combined_activation,"trusted combination challenge")
 local before=S.export(a).xp
 investigate(a); check(S.export(a).xp==before,"distant terminal refused")
-a.root.Position=vector(38,2.5,60); a.blocked=true; investigate(a)
+a.root.Position=vector(C.TERMINAL.x,C.TERMINAL.y,C.TERMINAL.z); a.blocked=true; investigate(a)
 check(S.export(a).xp==before,"terminal blocked in combat")
 a.blocked=false; a.hum.Health=0; investigate(a)
 check(S.export(a).xp==before,"terminal dead refused")
@@ -85,7 +89,7 @@ a.hum.Health=100; investigate(a)
 check(S.has(a,"Propulsion") and S.export(a).xp==before+50,"near terminal unlock")
 investigate(a); check(S.export(a).xp==before+50,"terminal reward once")
 check(S.export(b).xp==0 and not S.has(b,"Propulsion"),"second player untouched")
-b.root.Position=vector(38,2.5,60); investigate(b)
+b.root.Position=vector(C.TERMINAL.x,C.TERMINAL.y,C.TERMINAL.z); investigate(b)
 check(S.export(b).xp==70,"independent terminal reward")
 local c=player(); players.PlayerAdded:Fire(c)
 check(S.export(c).xp==0,"late join setup")

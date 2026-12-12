@@ -4,6 +4,7 @@ local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local HttpService=game:GetService("HttpService")
 local Rules=require(script.Parent:WaitForChild("ProgressionRules"))
 local shared=ReplicatedStorage:WaitForChild("BreakReality")
+local C=require(shared:WaitForChild("WorldConfig"))
 local Inventory={}
 local profiles, requests={},{}
 local started=false
@@ -87,7 +88,7 @@ function Inventory.start(world,blocked,onEquip)
     local terminal=Instance.new("Part")
     terminal.Name="ExplorationBeacon"
     terminal.Size=Vector3.new(5,5,5)
-    terminal.Position=Vector3.new(38,2.5,60)
+    terminal.Position=Vector3.new(C.TERMINAL.x,C.TERMINAL.y,C.TERMINAL.z)
     terminal.Anchored=true
     terminal.Color=Color3.fromRGB(70,190,125)
     terminal.Material=Enum.Material.Neon

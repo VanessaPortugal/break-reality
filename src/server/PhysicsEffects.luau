@@ -51,7 +51,7 @@ function Effects.activate(state, recipe, bounce)
             attachment:Destroy()
         end)
     end
-    cube:ApplyImpulse(Vector3.new(0, recipe.up, recipe.forward) * mass)
+    cube:ApplyImpulse(Vector3.new(0, recipe.up, recipe.forward * (state.forwardSign or 1)) * mass)
     return true
 end
 
