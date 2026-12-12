@@ -104,6 +104,7 @@ local function syncApplied(state, player)
     player:SetAttribute("BR_SelectedKey",state.selected or "")
     state.cube.Color = recipe and recipe.color or Color3.fromRGB(220, 225, 235)
     local visualKey=Combinations.key(state.applied)
+    player:SetAttribute("BR_AppliedKey",visualKey or "")
     state.cube:SetAttribute("BR_VisualKey", visualKey and ("cube."..visualKey) or "cube.default")
     state.cube:SetAttribute("BR_RecipeKey", visualKey or "")
 end
