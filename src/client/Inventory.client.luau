@@ -3,6 +3,7 @@ local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local HttpService=game:GetService("HttpService")
 local UserInputService=game:GetService("UserInputService")
+local GuiService=game:GetService("GuiService")
 local player=Players.LocalPlayer
 local shared=ReplicatedStorage:WaitForChild("BreakReality")
 local Presentation=require(shared:WaitForChild("InventoryPresentation"))
@@ -50,8 +51,8 @@ toggle.Visible=false
 local panel=Instance.new("Frame")
 panel.Name="InventoryPanel"
 panel.AnchorPoint=Vector2.new(0.5,0.5)
-panel.Position=UDim2.fromScale(0.5,0.52)
-panel.Size=UDim2.fromScale(0.94,0.84)
+panel.Position=UDim2.new(.5,0,.5,28)
+panel.Size=UDim2.new(.94,0,.94,-64)
 panel.BackgroundColor3=U.bg
 panel.Visible=false
 panel.Parent=gui; rounded(panel,12)
@@ -131,7 +132,10 @@ for _,id in ipairs({"first_discovery","first_activation","explore_beacon","first
 local function setVisible(visible)
     panel.Visible=visible
     if player:GetAttribute("BR_LocalInventoryOpen")~=visible then player:SetAttribute("BR_LocalInventoryOpen",visible) end
-    if visible then U.animate(panel,player:GetAttribute("BR_LocalReducedMotion")==true) end
+    if visible then
+        U.animate(panel,player:GetAttribute("BR_LocalReducedMotion")==true)
+        if UserInputService.PreferredInput==Enum.PreferredInput.Gamepad then GuiService.SelectedObject=itemsTab end
+    elseif GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(panel) then GuiService.SelectedObject=nil end
 end
 local function refresh()
     local blocked=not P.canOpen(player:GetAttribute("BR_DuelMode"),player:GetAttribute("BR_Ragdoll")) or player:GetAttribute("BR_LocalMenuOpen")==true
