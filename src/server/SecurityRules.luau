@@ -1,0 +1,14 @@
+-- Conservative motion policy: horizontal only, latency allowance and no punitive bans.
+local R={}
+function R.finite(n) return type(n)=="number" and n==n and n>-math.huge and n<math.huge end
+function R.motion(dx,dz,dt,walk,exempt)
+    if not R.finite(dx) or not R.finite(dz) or not R.finite(dt) or not R.finite(walk) or dt<=0 then return false end
+    if exempt or dt>1.5 then return true end
+    local limit=math.clamp(walk,16,32)*dt+12
+    return dx*dx+dz*dz<=limit*limit
+end
+function R.distance(n,limit)
+    return R.finite(n) and R.finite(limit) and n>=0 and n<=limit
+end
+function R.vector(x,y,z) return R.finite(x) and R.finite(y) and R.finite(z) end
+return table.freeze(R)
