@@ -59,7 +59,7 @@ As primeiras receitas experimentais são **Salto flutuante**, **Ricochete** e **
 | P00 — Estrutura e arquitetura | Base criada | [Código principal](../../tree/main) |
 | P01 — Transferência de propriedades | Código revisado; testes reais pendentes | [PR #1](../../pull/1) |
 | P02 — Combinações de propriedades | Código experimental; testes reais pendentes | [PR #2](../../pull/2) |
-| P03 — Física e ragdoll | Em desenvolvimento | [Branch P03](../../tree/dev/p03-ragdoll) |
+| P03 — Física e ragdoll | Código experimental; testes reais pendentes | [PR #3](../../pull/3) |
 | P04 — Combate PvP | Planejado | — |
 | P05 — Inventário e progressão | Planejado | — |
 | P06 — Mapa e laboratório | Planejado | — |
@@ -68,7 +68,9 @@ As primeiras receitas experimentais são **Salto flutuante**, **Ricochete** e **
 | P09 — Qualidade, segurança e otimização | Planejado | — |
 | P10 — Lançamento inicial | Planejado | — |
 
-**Validação:** os testes estáticos e simulados não substituem a execução no Roblox Studio. As branches experimentais permanecem separadas da versão principal até a validação.
+**Validação:** o relatório cumulativo do P03 registra 138 verificações aprovadas em Lua 5.4 com mocks (53 de regressão e 85 novas). Compilação Luau nativa, build Rojo e testes no motor Roblox permanecem pendentes. A infraestrutura de CI está preparada, porém desativada. As branches experimentais permanecem separadas da versão principal até a validação.
+
+[Auditoria P03](../../blob/dev/p03-ragdoll/docs/AUDITORIA_P03.md) · [Roteiro de testes P03](../../blob/dev/p03-ragdoll/docs/TESTES_P03.md)
 
 Acompanhe as [branches](../../branches) e as [pull requests](../../pulls) para consultar o trabalho em andamento.
 
