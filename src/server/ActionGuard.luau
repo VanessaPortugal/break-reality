@@ -20,6 +20,8 @@ local function sample(p)
     if not root then records[p]=nil; return false end
     local pos=root.Position; local now=os.clock()
     if not R.vector(pos.X,pos.Y,pos.Z) then return false end
+    local v=root.AssemblyLinearVelocity
+    if not R.vector(v.X,v.Y,v.Z) then return false end
     local s=records[p]
     if not s or s.root~=root then
         records[p]={root=root,pos=pos,at=now,credit=12,blockedUntil=0,ground=hum.FloorMaterial~=Enum.Material.Air and root.CFrame or nil}
@@ -34,7 +36,7 @@ local function sample(p)
     if dt<=0 then return now>=s.blockedUntil and not s.suspect end
     local dx,dz=pos.X-s.pos.X,pos.Z-s.pos.Z
     local ok,credit=R.travel(dx,dz,dt,hum.WalkSpeed,s.credit)
-    if not ok then
+    if not ok or not R.vertical(pos.Y-s.pos.Y,dt) then
         s.suspect=s.suspect or now
         s.blockedUntil=now+1.5
         -- Do not accept an implausible destination as the new baseline.
@@ -42,10 +44,12 @@ local function sample(p)
         if now-s.suspect>=.75 and s.ground and not (competitive and competitive(p)) then
             local char=p.Character
             if char and root.Parent==char then
-                local relative=root.CFrame:ToObjectSpace(char:GetPivot())
-                char:PivotTo(s.ground*relative)
-                root.AssemblyLinearVelocity=Vector3.zero; root.AssemblyAngularVelocity=Vector3.zero
-                s.pos=root.Position; s.at=now; s.credit=12; s.suspect=nil
+                local corrected=pcall(function()
+                    local relative=root.CFrame:ToObjectSpace(char:GetPivot())
+                    char:PivotTo(s.ground*relative)
+                    root.AssemblyLinearVelocity=Vector3.zero; root.AssemblyAngularVelocity=Vector3.zero
+                end)
+                if corrected then s.pos=root.Position; s.at=now; s.credit=12; s.suspect=nil end
             end
         end
         return false
@@ -55,7 +59,7 @@ local function sample(p)
             -- Long server scheduling gaps without an established trusted ground
             -- cannot prove cheating. Keep the temporary action quarantine.
             s.suspect=nil
-        elseif math.abs(dx)+math.abs(dz)>4 then return false
+        elseif math.abs(dx)+math.abs(dz)+math.max(0,pos.Y-s.pos.Y)>4 then return false
         else s.suspect=nil end
     end
     s.pos=pos; s.at=now; s.credit=credit
