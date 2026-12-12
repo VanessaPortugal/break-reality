@@ -135,6 +135,70 @@ function P.build(C,K)
     end
     model("BR-ARC-013",training.bx-3,tr.floor+3,training.bz,90,nil,"TRAINING  /  LAB")
     model("BR-ARC-013",tr.x,tr.floor+5,tr.z-tr.depth/2+6,0,nil,"IMPACTS  /  SAFE ENTRY")
+    -- P09 ART002: coherent industrial lab, layered modular architecture.
+    -- All added descriptors are decorative; original structural geometry is untouched.
+    local y=lab.floor
+    for _,x in ipairs({-36,-12,12,36}) do
+        for _,z in ipairs({-36,-12,12,36}) do
+            solid("LabFloorPanel",x,y+.012,z,23.7,.024,23.7,"Metal","Titanium","decor")
+            solid("PanelSeam",x,y+.028,z-11.8,23.4,.025,.11,"Metal","Graphite","decor")
+        end
+    end
+    -- Continuous contrasting circulation spine, no physical floor changes.
+    solid("LabSpine",0,y+.048,-26,9,.025,38,"SmoothPlastic","Graphite","decor")
+    for _,x in ipairs({-4.6,4.6}) do
+        solid("SpineGuide",x,y+.07,-26,.16,.04,38,"Neon","Cyan","decor")
+    end
+    -- Perimeter ribs and overhead gantry; do not build a roof over test lanes.
+    for _,x in ipairs({-46,46}) do
+        for _,z in ipairs({-42,-20,0,20,42}) do
+            solid("LabRib",x,y+12,z,2,24,3,"Metal","Graphite","decor")
+            solid("RibFoot",x,y+1.5,z,3,3,4,"Metal","Titanium","decor")
+            solid("RibCap",x,y+23,z,3,2,4,"Metal","Titanium","decor")
+            solid("RibSignal",x*.97,y+8,z,.18,8,.5,"Neon","Cyan","decor")
+        end
+        solid("GantryLong",x,y+24,0,3,3,88,"Metal","Graphite","decor")
+        solid("GantryLight",x*.96,y+22.4,0,.3,.1,87,"Neon","Cyan","decor")
+    end
+    for _,z in ipairs({-43,43}) do
+        solid("GantryCross",0,y+26,z,90,3,3,"Metal","Graphite","decor")
+        solid("GantryCrossLight",0,y+24.4,z,88,.15,.3,"Neon","Cyan","decor")
+        for _,x in ipairs({-32,32}) do
+            solid("Brace",x,y+20,z,2,14,2,"Metal","Titanium","decor",0,0,x<0 and -28 or 28)
+        end
+    end
+    -- Suspended reactor: layered containment housing around existing core.
+    for i=0,7 do
+        local a=i*math.pi/4
+        local x,z=10*math.cos(a),10*math.sin(a)
+        solid("ReactorRingLower",x,C.CORE.y+3,z,8,1.5,2,"Metal","Graphite","decor",0,90-math.deg(a))
+        solid("ReactorRingUpper",x,C.CORE.y+15,z,8,1.5,2,"Metal","Graphite","decor",0,90-math.deg(a))
+        solid("ReactorRingSignal",x,C.CORE.y+4,z,7.6,.18,1.3,"Neon","Violet","decor",0,90-math.deg(a))
+        if i%2==0 then solid("ReactorFeed",x,C.CORE.y+19,z,1.1,7,1.1,"Metal","Titanium","decor") end
+    end
+    -- Actual experiment terminals are aligned to these shells, not replaced by them.
+    for i=1,C.STATION_COUNT do
+        local s=C.station(i); local hue=s.direction==1 and "Cyan" or "Amber"
+        solid("BenchBase",s.x,y+.22,s.consoleZ,8,.42,4,"Metal","Graphite","decor")
+        solid("BenchShoulderL",s.x-2.8,y+1.15,s.consoleZ,1.25,1.8,3.6,"Metal","Titanium","decor")
+        solid("BenchShoulderR",s.x+2.8,y+1.15,s.consoleZ,1.25,1.8,3.6,"Metal","Titanium","decor")
+        solid("BenchMonitor",s.x,y+2.9,s.consoleZ,3.8,.22,2.2,"Metal","Graphite","decor",-12*s.direction)
+        solid("BenchScreen",s.x,y+3.04,s.consoleZ,3.2,.08,1.6,"Neon",hue,"decor",-12*s.direction)
+        solid("CubeDock",s.x,y+.09,s.z,5.6,.12,5.6,"Metal","Graphite","decor")
+        for _,dx in ipairs({-2.65,2.65}) do
+            solid("DockLight",s.x+dx,y+.18,s.z,.2,.1,5.1,"Neon",hue,"decor")
+        end
+    end
+    for i,x in ipairs(C.SOURCE_X) do
+        local hue=colors[i]
+        solid("SourcePedestal",x,y+.55,C.SOURCE_Z,5.8,1,5.8,"Metal","Graphite","decor")
+        solid("SourceHousing",x,y+1.4,C.SOURCE_Z,3.8,.7,3.8,"Metal","Titanium","decor")
+        solid("SourceRing",x,y+1.82,C.SOURCE_Z,3.2,.12,3.2,"Neon",hue,"decor")
+        solid("SourceCrystal",x,y+3.2,C.SOURCE_Z,1.65,2.7,1.65,"Neon",hue,"decor",12,45,20)
+        for _,dx in ipairs({-2.4,2.4}) do
+            solid("SourceProng",x+dx,y+2.1,C.SOURCE_Z,.65,3,.65,"Metal","Titanium","decor")
+        end
+    end
     -- P07 finish: visual-only skirt, edge strips and sector markings; ArenaService
     -- owns the sole competitive floor. Nothing extends its walkable footprint.
     local a=C.ARENA
