@@ -1,6 +1,9 @@
 -- Isolated, self-only environmental tests. Future PvP must use a separate authorized entry point.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local shared = ReplicatedStorage:WaitForChild("BreakReality")
+local C = require(shared:WaitForChild("WorldConfig"))
 local Rules = require(script.Parent:WaitForChild("ImpactRules"))
 local Ragdoll = require(script.Parent:WaitForChild("RagdollService"))
 local Knockback = require(script.Parent:WaitForChild("KnockbackService"))
@@ -19,13 +22,13 @@ local function sync(player, record)
 end
 local function inZone(root)
     local p = root.Position
-    return Rules.inZone(p.X, p.Y, p.Z)
+    return Rules.inZone(C.impactLocal(p.X,p.Y,p.Z))
 end
 local function recovery(state)
     local x = ((state.player.UserId % 8) - 3.5) * 8
     local h = state.humanoid.HipHeight + state.root.Size.Y * 0.5 + 0.5
     if not Rules.finite(h) then h = 4 end
-    return CFrame.new(x, math.clamp(h, 3, 12), 88)
+    return CFrame.new(C.impactWorld(x,math.clamp(h,3,12),88))
 end
 local function finish(player, move, reason)
     local state = active[player]
@@ -76,7 +79,7 @@ local function watch(player)
         local hum = character:FindFirstChildOfClass("Humanoid")
         if hum then rec.death = hum.Died:Connect(function() finish(player, false, "Personagem reiniciado.") end) end
         sync(player, rec)
-        tell(player, "Zona de impactos: siga para o fundo do laboratório.")
+        tell(player, "Zona de impactos: siga a ponte oeste para treinamento.")
     end
     rec.added = player.CharacterAdded:Connect(characterAdded)
     rec.removing = player.CharacterRemoving:Connect(function(character)
@@ -136,7 +139,7 @@ local function part(parent, name, size, position, color)
     p.Parent = parent
     return p
 end
-function Impact.start(world, resolver, blocked)
+function Impact.start(world, resolver, blocked, trainingFloor)
     assert(not started, "Impact already started")
     started = true
     resolveRecipe = resolver
@@ -145,11 +148,12 @@ function Impact.start(world, resolver, blocked)
     local zone = Instance.new("Folder")
     zone.Name = "P03_ImpactZone"
     zone.Parent = world
-    floor = part(zone, "ImpactFloor", Vector3.new(84,1,80), Vector3.new(0,-0.5,120), Color3.fromRGB(45,60,75))
-    local sign = part(zone, "SafeEntry", Vector3.new(70,0.15,8), Vector3.new(0,0.08,88), Color3.fromRGB(57,142,114))
-    sign.CanCollide = false
-    local stripe = part(zone, "ImpactBoundary", Vector3.new(76,0.15,1), Vector3.new(0,0.08,96), Color3.fromRGB(240,179,61))
-    stripe.CanCollide = false
+    assert(trainingFloor and trainingFloor:IsA("BasePart"),"training floor missing")
+    floor = trainingFloor
+    local sign = part(zone, "SafeEntry", Vector3.new(70,0.15,8), Vector3.new(C.impactWorld(0,0.08,88)), Color3.fromRGB(57,142,114))
+    sign.CanCollide = false; sign.CanTouch=false; sign.CanQuery=false
+    local stripe = part(zone, "ImpactBoundary", Vector3.new(76,0.15,1), Vector3.new(C.impactWorld(0,0.08,96)), Color3.fromRGB(240,179,61))
+    stripe.CanCollide = false; stripe.CanTouch=false; stripe.CanQuery=false
     local specs = {
         {"Elasticity","Elasticidade",Color3.fromRGB(174,95,255)},
         {"Antigravity","Antigravidade",Color3.fromRGB(64,200,255)},
@@ -157,7 +161,7 @@ function Impact.start(world, resolver, blocked)
         {"Applied","Receita da bancada",Color3.fromRGB(130,220,160)},
     }
     for i, spec in ipairs(specs) do
-        local pad = part(zone, "Impact_"..spec[1], Vector3.new(6,0.5,6), Vector3.new((i-2.5)*16,0.25,112), spec[3])
+        local pad = part(zone, "Impact_"..spec[1], Vector3.new(6,0.5,6), Vector3.new(C.impactWorld((i-2.5)*16,0.25,112)), spec[3])
         pads[pad] = spec[1]
         local prompt = Instance.new("ProximityPrompt")
         prompt.ActionText, prompt.ObjectText = "Testar impacto", spec[2]
@@ -167,7 +171,7 @@ function Impact.start(world, resolver, blocked)
         prompt.Parent = pad
         prompt.Triggered:Connect(function(player) tryImpact(player, pad, false) end)
     end
-    local bumper = part(zone, "ContactBumper", Vector3.new(10,1,4), Vector3.new(0,0.5,134), Color3.fromRGB(235,170,70))
+    local bumper = part(zone, "ContactBumper", Vector3.new(10,1,4), Vector3.new(C.impactWorld(0,0.5,134)), Color3.fromRGB(235,170,70))
     bumper.CanCollide = false
     pads[bumper] = "Propulsion"
     bumper.Touched:Connect(function(hit)
