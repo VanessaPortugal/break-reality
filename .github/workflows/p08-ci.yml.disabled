@@ -23,7 +23,7 @@ jobs:
       - name: Checkout fixed P08 source and test revision
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          ref: 9ef032d6e46bf8298be7eca159b05605471441c3
+          ref: 4c1e2e619d17d97c6f01d8ac6367c01ed227a05d
           persist-credentials: false
       - name: Get pinned official tools in ephemeral runner
         shell: bash
@@ -64,7 +64,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for test in tests/recipe_mock.lua tests/physics_mock.lua tests/impact_rules.lua tests/ragdoll_mock.lua tests/arena_rules_mock.lua tests/progression_mock.lua tests/inventory_service_mock.lua tests/world_mock.lua tests/presentation_mock.lua tests/persistence_mock.lua; do
+          for test in tests/recipe_mock.lua tests/physics_mock.lua tests/impact_rules.lua tests/ragdoll_mock.lua tests/arena_rules_mock.lua tests/progression_mock.lua tests/inventory_service_mock.lua tests/world_mock.lua tests/presentation_mock.lua tests/persistence_mock.lua tests/persistence_lifecycle_mock.lua; do
             lua5.4 "$test"
           done
       - name: Validate installer and module mapping
