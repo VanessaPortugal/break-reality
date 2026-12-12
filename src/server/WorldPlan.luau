@@ -110,9 +110,7 @@ function P.build(C,K)
         solid("StationNumber_"..i,s.x,lab.floor+0.03,s.consoleZ,4,0.04,3,"Metal","Graphite","detail")
     end
     local colors={"Green","Violet","Orange"}
-    for i,x in ipairs(C.SOURCE_X) do
-        model("BR-INT-006",x,lab.floor+5.6,C.SOURCE_Z,0,colors[i])
-    end
+    -- Crystal geometry is integrated into the individual source pedestals below.
     model("BR-ARC-013",lab.x,lab.floor+8,lab.z-lab.depth/2+6,0,nil,"SECTOR ZERO  /  LAB")
     model("BR-ARC-013",training.ax+3,lab.floor+3,training.az,90,nil,"TRAINING")
     model("BR-ARC-013",C.TERMINAL.x,lab.floor+4,C.TERMINAL.z+4,180,nil,"RESEARCH  /  TERMINAL")
@@ -140,7 +138,7 @@ function P.build(C,K)
     local y=lab.floor
     for _,x in ipairs({-36,-12,12,36}) do
         for _,z in ipairs({-36,-12,12,36}) do
-            solid("LabFloorPanel",x,y+.012,z,23.7,.024,23.7,"Metal","Titanium","decor")
+            solid("LabFloorPanel",x,y+.012,z,23.7,.024,23.7,"Concrete","Concrete","decor")
             solid("PanelSeam",x,y+.028,z-11.8,23.4,.025,.11,"Metal","Graphite","decor")
         end
     end
@@ -167,6 +165,24 @@ function P.build(C,K)
             solid("Brace",x,y+20,z,2,14,2,"Metal","Titanium","decor",0,0,x<0 and -28 or 28)
         end
     end
+    -- Raised visual galleries, upper glazing and amber structural bands.
+    -- They are exterior cladding, not an accessible second floor.
+    for _,x in ipairs({-46,46}) do
+        for _,z in ipairs({-31,-10,10,31}) do
+            solid("GalleryWindowFrame",x,y+17,z,1.2,7,18,"Metal","Graphite","decor")
+            solid("GalleryWindow",x*.985,y+17,z,.18,5.4,15.8,"Glass","Glass","decor")
+            solid("GallerySill",x*.97,y+13.4,z,1.4,.4,18,"Metal","Titanium","decor")
+            solid("GalleryAmberBand",x*.965,y+12.8,z,.18,.18,17.6,"Neon","Amber","decor")
+        end
+    end
+    -- Lower solid rail caps follow the existing guarded segments, including their openings.
+    local guardCount=#plan.parts
+    for i=1,guardCount do
+        local p=plan.parts[i]
+        if p.name=="LABGuard" then
+            solid("LabGuardCap",p.x,p.y+1.42,p.z,p.sx+.12,.18,p.sz+.12,"Metal","Amber","decor")
+        end
+    end
     -- Suspended reactor: layered containment housing around existing core.
     for i=0,7 do
         local a=i*math.pi/4
@@ -175,6 +191,17 @@ function P.build(C,K)
         solid("ReactorRingUpper",x,C.CORE.y+15,z,8,1.5,2,"Metal","Graphite","decor",0,90-math.deg(a))
         solid("ReactorRingSignal",x,C.CORE.y+4,z,7.6,.18,1.3,"Neon","Violet","decor",0,90-math.deg(a))
         if i%2==0 then solid("ReactorFeed",x,C.CORE.y+19,z,1.1,7,1.1,"Metal","Titanium","decor") end
+    end
+    -- Projected containment circle and directional marks on the lab deck.
+    for i=0,7 do
+        local a=i*math.pi/4
+        solid("CoreFloorRing",7*math.cos(a),y+.075,7*math.sin(a),5.4,.04,.22,"Neon","Violet","decor",0,90-math.deg(a))
+    end
+    for _,z in ipairs({-138,-116,-94,-72}) do
+        local deckY=12+(z+152)*4/104
+        for _,side in ipairs({-1,1}) do
+            solid("ArrivalArrow",side*.85,deckY+.075,z,2.4,.06,.22,"Neon","Cyan","decor",0,side*35)
+        end
     end
     -- Actual experiment terminals are aligned to these shells, not replaced by them.
     for i=1,C.STATION_COUNT do
