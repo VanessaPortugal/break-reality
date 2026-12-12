@@ -1,4 +1,4 @@
--- P04: cumulative prototype with optional arena.
+-- P05: cumulative prototype with individual discovery and progression.
 -- No paid assets, persistence or external services.
 local Players = game:GetService("Players")
 local PhysicsService = game:GetService("PhysicsService")
@@ -10,6 +10,7 @@ local Combinations = require(shared:WaitForChild("Combinations"))
 local Effects = require(script.Parent:WaitForChild("PhysicsEffects"))
 local Impact = require(script.Parent:WaitForChild("ImpactService"))
 local Arena = require(script.Parent:WaitForChild("ArenaService"))
+local Inventory = require(script.Parent:WaitForChild("InventoryService"))
 local RANGE = 12
 local COOLDOWN = 2
 local MAX_STATIONS = 8
@@ -77,10 +78,12 @@ local function syncApplied(state, player)
     player:SetAttribute("BR_AppliedCount", #state.applied)
     player:SetAttribute("BR_Combo", #state.applied == 2 and recipe and recipe.label or "—")
     state.cube.Color = recipe and recipe.color or Color3.fromRGB(220, 225, 235)
+    state.cube:SetAttribute("BR_VisualKey", Combinations.key(state.applied) or "cube.default")
 end
 local function reset(state, player)
     Effects.park(state)
     state.selected, state.applied = nil, {}
+    Inventory.clear(player)
     player:SetAttribute("BR_ReadyAt", state.nextAction)
     player:SetAttribute("BR_Selected", "—")
     syncApplied(state, player)
@@ -95,16 +98,27 @@ spawn.Position = Vector3.new(0, 1, -30)
 spawn.Anchored = true
 spawn.Neutral = true
 spawn.Parent = world
+-- Session selection is synchronized with inventory; applications still require the owned station.
+local function selectProperty(player,id)
+    local state=states[player]
+    if not state or not Inventory.equip(player,id) then return false end
+    state.selected=id
+    player:SetAttribute("BR_Selected",Properties[id].label)
+    return true
+end
+Inventory.start(world,function(player)
+    return Impact.isActive(player) or Arena.isActive(player)
+end,selectProperty)
 local sourceIds = {"Elasticity", "Antigravity", "Propulsion"}
 for i, id in ipairs(sourceIds) do
     local def = Properties[id]
     local p = part("Source_" .. id, Vector3.new(6, 5, 6), Vector3.new((i - 2) * 12, 3, -15), def.color, true)
     p.Material = Enum.Material.Neon
+    p:SetAttribute("BR_VisualKey", "property."..id)
     prompt(p, "Extrair", def.label, Enum.KeyCode.E).Triggered:Connect(function(player)
         local state = states[player]
         if not state or not allowed(player, state, p) or not ready(player, state) then return end
-        state.selected = id
-        player:SetAttribute("BR_Selected", def.label)
+        if not Inventory.discover(player,id) or not selectProperty(player,id) then return end
         msg(player, "Propriedade extraída. Vá à sua bancada.")
     end)
 end
@@ -137,7 +151,7 @@ local function setup(player)
     state.activate, state.restart = activate, restart
     prompt(console, "Aplicar", label, Enum.KeyCode.E).Triggered:Connect(function(actor)
         if actor ~= player or not allowed(actor, state, console) then return end
-        if not state.selected then msg(actor, "Extraia uma propriedade primeiro."); return end
+        if not state.selected or not Inventory.has(actor,state.selected) then msg(actor, "Extraia ou equipe uma propriedade primeiro."); return end
         local nextIds, reason = Combinations.add(state.applied, state.selected)
         if not nextIds then
             if reason == "duplicate" then msg(actor, "Propriedade já aplicada.")
@@ -150,6 +164,7 @@ local function setup(player)
         syncApplied(state, actor)
         local recipe = Combinations.resolve(nextIds)
         if #nextIds == 2 then
+            Inventory.recordRecipe(actor,Combinations.key(nextIds))
             msg(actor, "Combinação criada: " .. recipe.label .. ". Ative com F.")
         else
             msg(actor, "Aplicado! Ative com F ou extraia outra propriedade.")
@@ -167,6 +182,7 @@ local function setup(player)
             msg(actor, "Objeto indisponível; tente novamente.")
             return
         end
+        Inventory.activated(actor,Combinations.key(state.applied))
         msg(actor, "Efeito ativado: " .. recipe.label)
     end)
     prompt(restart, "Reiniciar", label, Enum.KeyCode.R).Triggered:Connect(function(actor)
