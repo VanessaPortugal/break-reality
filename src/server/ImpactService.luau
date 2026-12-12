@@ -175,7 +175,7 @@ function Impact.start(world, resolver, blocked, trainingFloor)
         prompt.RequiresLineOfSight = false
         prompt.Parent = pad
         Registry.register(pad.Name,prompt,pad,0,prompt.MaxActivationDistance)
-        prompt.Triggered:Connect(function(player) if prompt.Enabled and prompt.Parent==pad then tryImpact(player, pad, false) end end)
+        prompt.Triggered:Connect(function(player) if Registry.allowed(pad.Name,player,pad,prompt) then tryImpact(player, pad, false) end end)
     end
     local bumper = part(zone, "ContactBumper", Vector3.new(10,1,4), Vector3.new(C.impactWorld(0,0.5,134)), Color3.fromRGB(235,170,70))
     bumper.CanCollide = false
