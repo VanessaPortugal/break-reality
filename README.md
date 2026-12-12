@@ -1,23 +1,127 @@
-# BREAK REALITY — P01
+<div align="center">
 
-Protótipo de transferência de propriedades físicas. Código original inicial, sem dependências de serviços pagos. Ainda não executado no Roblox Studio; nenhuma promessa de funcionamento ou desempenho.
+# BREAK REALITY
 
-## Estrutura
-- `default.project.json`: mapeamento para Rojo (opcional, usar somente no computador autorizado).
-- `src/shared/Properties.luau`: catálogo de três propriedades.
-- `src/server/Prototype.server.luau`: geração do laboratório, estações individuais e efeitos físicos.
-- `src/client/HUD.client.luau`: interface de status.
-- `docs/TESTES.md`: roteiro de validação.
+### Your world. Your rules.
 
-## Executar em casa, sem Rojo se preferir
-1. Abra uma Baseplate nova no Roblox Studio. Salve localmente; não publique ainda.
-2. Em ReplicatedStorage, crie uma Folder `BreakReality` e dentro um ModuleScript `Properties`. Substitua seu conteúdo pelo arquivo `src/shared/Properties.luau`.
-3. Em ServerScriptService, crie um Script `Prototype` e cole `src/server/Prototype.server.luau`.
-4. Em StarterPlayer > StarterPlayerScripts, crie um LocalScript `HUD` e cole `src/client/HUD.client.luau`.
-5. Clique Play. Use os prompts (E extrair/aplicar, F ativar, R reiniciar; toque no celular). Procure sua bancada pelo número no HUD. Abra Output e observe erros.
-6. Execute o roteiro de testes antes de avançar. O mapa é gerado em tempo de execução e desaparece ao parar.
+**Um sandbox multiplayer de física, criatividade e combate para Roblox.**
 
-Opcional: sincronizar o projeto com Rojo usando `default.project.json` depois de configurar a ferramenta no computador pessoal.
+`ROBLOX` · `LUAU` · `PHYSICS SANDBOX` · `PvP`
 
-## Restrições
-Orçamento adicional R$ 0; nenhum asset pago; sem publicação, instalação ou gastos no computador de trabalho. Não coloque tokens, senhas ou chaves no repositório. PvP, combinações, persistência e monetização são etapas posteriores. P01 comporta até oito bancadas de teste, não define a capacidade final do jogo.
+[O jogo](#o-jogo) · [Mecânicas](#mecânicas) · [Desenvolvimento](#desenvolvimento) · [Tecnologia](#tecnologia)
+
+</div>
+
+---
+
+## O jogo
+
+E se as leis da física pudessem ser coletadas, combinadas e reescritas?
+
+Em **BREAK REALITY**, objetos comuns se transformam em invenções extraordinárias. Extraia propriedades do ambiente, transfira-as para outros objetos e descubra novas formas de explorar, criar e competir.
+
+A proposta combina experimentação livre, progressão por descoberta e combate baseado em física. Cada combinação abre espaço para estratégias diferentes.
+
+> **Descubra. Extraia. Combine. Quebre a realidade.**
+
+## Mecânicas
+
+| Sistema | Experiência |
+| :--- | :--- |
+| Transferência de propriedades | Extraia características físicas do ambiente e aplique-as a outros objetos. |
+| Combinações | Crie novos efeitos ao combinar propriedades distintas. |
+| Física e ragdoll | Experimente impactos, impulsos e reações físicas dinâmicas. |
+| PvP | Enfrente outros jogadores em arenas opcionais, utilizando criatividade e habilidade. |
+| Exploração | Descubra propriedades, desafios e novas possibilidades de interação. |
+| Laboratório | Experimente suas invenções em um espaço dedicado. |
+
+O PvP, a exploração ampliada e os sistemas de progressão fazem parte da visão do jogo; ainda não são funcionalidades validadas para lançamento.
+
+### Propriedades iniciais
+
+| Propriedade | Efeito | Situação |
+| :--- | :--- | :--- |
+| Elasticidade | Quiques e ricochetes | Em protótipo |
+| Antigravidade | Elevação e flutuação | Em protótipo |
+| Propulsão | Impulsos direcionais | Em protótipo |
+| Magnetismo | Atração e repulsão | Planejado |
+| Congelamento | Alteração de superfícies | Planejado |
+| Repulsão | Ondas de impacto | Planejado |
+
+As primeiras receitas experimentais são **Salto flutuante**, **Ricochete** e **Voo curto**.
+
+## Desenvolvimento
+
+**Fase atual:** prototipagem técnica (pré-alpha). O jogo ainda não foi publicado.
+
+| Marco | Status | Acompanhamento |
+| :--- | :--- | :--- |
+| P00 — Estrutura e arquitetura | Base criada | [Código principal](../../tree/main) |
+| P01 — Transferência de propriedades | Código revisado; testes reais pendentes | [PR #1](../../pull/1) |
+| P02 — Combinações de propriedades | Código experimental; testes reais pendentes | [PR #2](../../pull/2) |
+| P03 — Física e ragdoll | Em desenvolvimento | [Branch P03](../../tree/dev/p03-ragdoll) |
+| P04 — Combate PvP | Planejado | — |
+| P05 — Inventário e progressão | Planejado | — |
+| P06 — Mapa e laboratório | Planejado | — |
+| P07 — Interface e experiência | Planejado | — |
+| P08 — Persistência de dados | Planejado | — |
+| P09 — Qualidade, segurança e otimização | Planejado | — |
+| P10 — Lançamento inicial | Planejado | — |
+
+**Validação:** os testes estáticos e simulados não substituem a execução no Roblox Studio. As branches experimentais permanecem separadas da versão principal até a validação.
+
+Acompanhe as [branches](../../branches) e as [pull requests](../../pulls) para consultar o trabalho em andamento.
+
+## Tecnologia
+
+- **Roblox Studio:** motor, física, interface e experiência multiplayer.
+- **Luau:** implementação dos sistemas de gameplay.
+- **Rojo:** sincronização opcional entre código-fonte e Studio.
+- **Git e GitHub:** versionamento, revisão e integração de alterações.
+
+A arquitetura prioriza módulos reutilizáveis, validação autoritativa no servidor e compatibilidade com diferentes dispositivos.
+
+### Estrutura da versão principal
+
+```text
+break-reality/
+├── docs/                     # Documentação e testes
+├── src/
+│   ├── client/               # Interface e controles
+│   ├── server/               # Gameplay e regras do servidor
+│   └── shared/               # Catálogo e módulos compartilhados
+├── default.project.json      # Mapeamento Rojo
+└── README.md
+```
+
+As branches de desenvolvimento podem conter módulos, ferramentas e testes adicionais.
+
+<details>
+<summary><strong>Executar o protótipo inicial</strong></summary>
+
+1. Abra uma Baseplate nova no Roblox Studio.
+2. Em `ReplicatedStorage`, crie uma pasta `BreakReality` e um ModuleScript `Properties` com o conteúdo de [Properties.luau](src/shared/Properties.luau).
+3. Em `ServerScriptService`, crie um Script `Prototype` com [Prototype.server.luau](src/server/Prototype.server.luau).
+4. Em `StarterPlayer > StarterPlayerScripts`, crie um LocalScript `HUD` com [HUD.client.luau](src/client/HUD.client.luau).
+5. Execute Play e siga os controles do protótipo: E para extrair/aplicar, F para ativar e R para reiniciar.
+6. Observe o Output e siga o [roteiro de testes](docs/TESTES.md).
+
+Alternativamente, utilize o mapeamento [Rojo](default.project.json). Para versões experimentais, consulte o README e as ferramentas da branch correspondente.
+
+</details>
+
+## Visão de futuro
+
+Novas propriedades, arenas, eventos anômalos, expedições dimensionais, veículos modificáveis, chefes cooperativos e laboratórios personalizáveis. A evolução do projeto será guiada por testes de jogabilidade, desempenho e qualidade.
+
+---
+
+<div align="center">
+
+**BREAK REALITY**
+
+*The laws of physics are just the beginning.*
+
+Desenvolvido para Roblox · Projeto em desenvolvimento
+
+</div>
