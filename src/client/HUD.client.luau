@@ -28,7 +28,7 @@ corner.Parent = label
 local function refresh()
     gui.Enabled = player:GetAttribute("BR_DuelMode") ~= "match"
     local remaining = math.max(0, (player:GetAttribute("BR_ReadyAt") or 0) - workspace:GetServerTimeNow())
-    local text = string.format("BREAK REALITY | P04 • Bancada %s\nExtraído: %s | Aplicado (%d/2): %s\nCombinação: %s | Recarga: %.1fs\n%s",
+    local text = string.format("BREAK REALITY | P05 • Bancada %s\nExtraído: %s | Aplicado (%d/2): %s\nCombinação: %s | Recarga: %.1fs\n%s",
         tostring(player:GetAttribute("BR_Station") or "—"),
         tostring(player:GetAttribute("BR_Selected") or "—"),
         player:GetAttribute("BR_AppliedCount") or 0,
