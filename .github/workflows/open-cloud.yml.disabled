@@ -1,0 +1,19 @@
+# INACTIVE DESIGN ONLY. Deliberately no runner or API request.
+# Do not rename until a separate approval for Open Cloud and a test place exists.
+name: BREAK REALITY - Open Cloud Luau Execution (blocked)
+on:
+  workflow_dispatch:
+    inputs:
+      acknowledge:
+        description: "Separate Open Cloud approval required"
+        required: true
+        type: boolean
+        default: false
+permissions: {}
+jobs:
+  blocked:
+    if: ${{ false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - run: exit 1
