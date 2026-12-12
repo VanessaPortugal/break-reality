@@ -53,6 +53,13 @@ if len(sys.argv) == 2:
                 continue
             item = child(folder, n)
             assert item.attrib.get("class") == cls, f"wrong class: {n}"
-            node = item.find("Properties/ProtectedString[@name='Source']")
-            assert node is not None and (node.text or "").rstrip() == source.rstrip(), f"wrong source: {n}"
+            # Roblox XML serializers may emit either string or ProtectedString.
+            nodes = item.findall("Properties/*[@name='Source']")
+            assert len(nodes) == 1, f"missing/duplicate Source: {n}"
+            node = nodes[0]
+            assert node.tag in ("string", "ProtectedString"), f"unexpected Source type: {n}: {node.tag}"
+            actual = node.text or ""
+            assert actual.rstrip() == source.rstrip(), (
+                f"wrong source: {n} (tag={node.tag}, embedded={len(actual)}, expected={len(source)})"
+            )
     print("RBXLX structure and embedded source validated; not executed.")
