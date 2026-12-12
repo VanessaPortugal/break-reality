@@ -15,7 +15,10 @@ end
 check(R.nearRing(232,0,32),"near ring boundary")
 check(not R.nearRing(233,0,32),"near ring outside")
 for _,action in ipairs({"attack","cycle","leave"}) do check(R.action(action),"known action") end
-for _,action in ipairs({"join","hit","target","",1,{}}) do check(not R.action(action),"unknown action") end
+for _,action in ipairs({"join","hit","target",""}) do check(not R.action(action),"unknown action") end
+-- Invalid non-string inputs are tested separately to avoid heterogeneous array inference.
+check(not R.action(1),"numeric action rejected")
+check(not R.action({}),"table action rejected")
 check(not R.action(nil),"missing action")
 local function attack(phase,ready,protected,downA,downB,distance,inA,inB,expected)
     local ok,why=R.canAttack(10,phase,ready,protected,downA,downB,distance,inA,inB)
