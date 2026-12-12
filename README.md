@@ -62,7 +62,7 @@ As primeiras receitas experimentais são **Salto flutuante**, **Ricochete** e **
 | P03 — Física e ragdoll | Build validado em CI; testes no Studio pendentes | [PR #3](../../pull/3) |
 | P04 — Combate PvP | Build validado em CI; Studio pendente | [PR #4](../../pull/4) |
 | P05 — Inventário e progressão | Build validado em CI; Studio pendente | [PR #5](../../pull/5) |
-| P06 — Mapa e laboratório | Planejado | — |
+| P06 — Mapa e laboratório | Código experimental; CI e Studio pendentes | [PR #6](../../pull/6) |
 | P07 — Interface e experiência | Planejado | — |
 | P08 — Persistência de dados | Planejado | — |
 | P09 — Qualidade, segurança e otimização | Planejado | — |
@@ -75,6 +75,8 @@ As primeiras receitas experimentais são **Salto flutuante**, **Ricochete** e **
 **P04:** arena opcional 1x1, melhor de três rounds, seis receitas gratuitas, impactos e pontuação por saída. Relatório registra 207 verificações cumulativas com mocks, 69 novas, e 12 scripts conferidos. [CI P04, execução nº 2](https://github.com/VanessaPortugal/break-reality/actions/runs/48984559991) aprovada em 12/12/2026: compilação, análise de tipos, testes, mapeamento, build Rojo e validação XML concluídos. Testes reais no Studio pendentes. [Auditoria P04](../../blob/dev/p04-pvp/docs/AUDITORIA_P04.md) · [Roteiro de testes P04](../../blob/dev/p04-pvp/docs/TESTES_P04.md)
 
 **P05:** inventário individual, três propriedades e receitas, cinco desafios, XP e créditos; 134 novas verificações com mocks relatadas. [CI P05, execução nº 1](https://github.com/VanessaPortugal/break-reality/actions/runs/48987861365) aprovada: compilação, análise de tipos, testes nativos e de regressão, 16 scripts, build Rojo e XML validados. Testes no Studio pendentes. Persistência planejada para P08. [Auditoria P05](../../blob/dev/p05-inventory/docs/AUDITORIA_P05.md).
+
+**P06:** Sector Zero procedural baseado no ART002, com spawn, laboratório, treinamento e arena isolada; demais regiões reservadas. 21 scripts, 518 verificações simuladas relatadas. [CI P06 manual](../../actions/workflows/p06-ci.yml) registrada, ainda não executada. [Auditoria P06](../../blob/dev/p06-world/docs/AUDITORIA_P06.md).
 
 Acompanhe as [branches](../../branches) e as [pull requests](../../pulls) para consultar o trabalho em andamento.
 
