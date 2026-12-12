@@ -118,7 +118,7 @@ function P.build(C,K)
     model("BR-ARC-013",C.TERMINAL.x,lab.floor+4,C.TERMINAL.z+4,180,nil,"RESEARCH  /  TERMINAL")
     -- Spawn: arrival pad is the real SpawnLocation; this is its visual trim.
     local sp=C.ZONES.SPAWN
-    model("BR-INT-001",C.SPAWN.x,sp.floor+0.5,C.SPAWN.z,0)
+    model("BR-INT-001",C.SPAWN.x,sp.floor,C.SPAWN.z,0)
     model("BR-MCH-005",sp.x,sp.floor,south.az-4,0)
     model("BR-ARC-013",sp.x,sp.floor+8,south.az-3,0,nil,"SECTOR ZERO  /  LAB →")
     model("BR-ARC-013",C.GATE.x,sp.floor+3,C.GATE.z-6,180,nil,"PVP  /  OPTIONAL")
