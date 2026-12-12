@@ -62,17 +62,17 @@ local function sign(part,label)
     end
 end
 local function lighting(world)
-    Lighting.Ambient=Color3.fromRGB(106,111,133)
-    Lighting.OutdoorAmbient=Color3.fromRGB(128,124,150)
-    Lighting.ClockTime=17
-    Lighting.Brightness=2
+    Lighting.Ambient=Color3.fromRGB(118,125,143)
+    Lighting.OutdoorAmbient=Color3.fromRGB(139,143,162)
+    Lighting.ClockTime=16.5
+    Lighting.Brightness=2.4
     local atmosphere=Lighting:FindFirstChild("BR_SectorAtmosphere")
     if not atmosphere then atmosphere=Instance.new("Atmosphere"); atmosphere.Name="BR_SectorAtmosphere"; atmosphere.Parent=Lighting end
     if atmosphere:IsA("Atmosphere") then
         atmosphere.Color=Color3.fromRGB(185,165,219)
         atmosphere.Decay=Color3.fromRGB(95,75,140)
-        atmosphere.Density=0.22
-        atmosphere.Haze=1
+        atmosphere.Density=0.15
+        atmosphere.Haze=0.6
         atmosphere.Glare=0
     end
     local function lamp(name,x,y,z,hue)
@@ -85,7 +85,7 @@ local function lighting(world)
         anchor:SetAttribute("BR_Decoration",true)
         anchor.Parent=world
         local l=Instance.new("PointLight")
-        l.Name="BR_DetailLight"; l.Color=color(hue); l.Range=26; l.Brightness=1.2
+        l.Name="BR_DetailLight"; l.Color=color(hue); l.Range=32; l.Brightness=1.6
         l.Shadows=false; l.Enabled=true; l.Parent=anchor
     end
     lamp("CoreLamp",C.CORE.x,C.CORE.y+10,C.CORE.z,"Violet")
