@@ -148,7 +148,7 @@ local function exit(e, message, moveBack)
     local ok,err=pcall(function()
         undoGroups(e)
         local char,hum,root=live(e.player)
-        if moveBack and char==e.char then
+        if moveBack and char and char==e.char then
             move(e,upright(root,hum,C.GATE.x+(e.side*4),C.GATE.returnZ,C.GATE.returnY,1))
         end
     end)
@@ -175,7 +175,7 @@ local function valid(e)
 end
 local function positionRound(e)
     local char,hum,root=live(e.player)
-    if char~=e.char then return false end
+    if not char or char~=e.char then return false end
     local target=upright(root,hum,location.x+e.side*9,location.z,location.floor,-e.side)
     if not restoreDown(e,target) then return false end
     classify(e)
@@ -353,7 +353,7 @@ function Arena.start(world, blocked)
         requests[p]=now; return true
     end
     prompt.Triggered:Connect(function(p)
-        if not prompt.Enabled or prompt.Parent~=gate or not gate.Anchored or not request(p) or Arena.isActive(p) or not eligible(p,blocked) or not Guard.allowed(p) then return end
+        if not Registry.allowed("DuelGate",p,gate,prompt) or not request(p) or Arena.isActive(p) or not eligible(p,blocked) or not Guard.allowed(p) then return end
         if match then clearView(p,"result","Arena ocupada. Tente depois."); return end
         if waiting==p then clearView(p,"queue","Aguardando adversário."); return end
         if waiting and not eligible(waiting,blocked) then clearView(waiting,"idle","Fila cancelada."); waiting=nil end
@@ -412,7 +412,10 @@ function Arena.start(world, blocked)
             if m.phase=="preparing" then
                 if not eligible(m.a.player,blocked) or not eligible(m.b.player,blocked) then endMatch(m,"draw","Preparação cancelada."); return end
                 if now>=m.deadline then endMatch(m,"draw","Tempo de preparação excedido."); return end
-                if Protocol.ready(m.readyA,m.readyB,now,m.deadline)=="start" then startRound(m) end
+                if Protocol.ready(m.readyA,m.readyB,now,m.deadline)=="start" then
+                    if not Guard.allowed(m.a.player) or not Guard.allowed(m.b.player) then endMatch(m,"draw","Posição de entrada indisponível."); return end
+                    startRound(m)
+                end
                 return
             end
             if blocked(m.a.player) or blocked(m.b.player) then endMatch(m,"draw","Perfil ou estado indisponível."); return end
