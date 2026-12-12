@@ -244,7 +244,10 @@ local function setup(player)
     end)
     local resetPrompt=prompt(restart,"Reiniciar",label,Enum.KeyCode[Controls.KEYS.reset],"reset",player.UserId,RANGE)
     resetPrompt.Triggered:Connect(function(actor)
-        if actor == player and allowed(actor,state,restart,resetPrompt,RANGE) then reset(state, actor) end
+        if actor == player and allowed(actor,state,restart,resetPrompt,RANGE) then
+            reset(state,actor)
+            msg(actor,"Bancada reiniciada. Extraia ou equipe uma propriedade.")
+        end
     end)
     local function characterAdded(char)
         if state.charConnection then state.charConnection:Disconnect() end
