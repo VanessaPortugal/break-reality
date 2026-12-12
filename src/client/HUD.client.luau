@@ -26,8 +26,9 @@ local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 12)
 corner.Parent = label
 local function refresh()
+    gui.Enabled = player:GetAttribute("BR_DuelMode") ~= "match"
     local remaining = math.max(0, (player:GetAttribute("BR_ReadyAt") or 0) - workspace:GetServerTimeNow())
-    local text = string.format("BREAK REALITY | P03 • Bancada %s\nExtraído: %s | Aplicado (%d/2): %s\nCombinação: %s | Recarga: %.1fs\n%s",
+    local text = string.format("BREAK REALITY | P04 • Bancada %s\nExtraído: %s | Aplicado (%d/2): %s\nCombinação: %s | Recarga: %.1fs\n%s",
         tostring(player:GetAttribute("BR_Station") or "—"),
         tostring(player:GetAttribute("BR_Selected") or "—"),
         player:GetAttribute("BR_AppliedCount") or 0,
@@ -40,7 +41,7 @@ local function refresh()
     text ..= string.format("\n%s | Proteção: %.1fs\n%s", player:GetAttribute("BR_Ragdoll") and "Ragdoll" or "Impactos", protected, impactStatus)
     if label.Text ~= text then label.Text = text end
 end
-for _, name in {"BR_Station", "BR_Selected", "BR_Applied", "BR_AppliedCount", "BR_Combo", "BR_Status", "BR_ReadyAt", "BR_Ragdoll", "BR_ImpactReadyAt", "BR_ImpactStatus"} do
+for _, name in {"BR_Station", "BR_Selected", "BR_Applied", "BR_AppliedCount", "BR_Combo", "BR_Status", "BR_ReadyAt", "BR_Ragdoll", "BR_ImpactReadyAt", "BR_ImpactStatus", "BR_DuelMode"} do
     player:GetAttributeChangedSignal(name):Connect(refresh)
 end
 refresh()
