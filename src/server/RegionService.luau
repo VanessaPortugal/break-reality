@@ -14,12 +14,16 @@ local function validate(model,limit)
     if not model:IsA("Model") or not model.Archivable then return nil end
     local descendants=model:GetDescendants()
     if #descendants>R.MAX_DESCENDANTS then return nil end
-    local count=0
+    local count,lights=0,0
     for _,item in ipairs(descendants) do
         if not allowed[item.ClassName] or not item.Archivable then return nil end
-        if item:IsA("BasePart") then count+=1 end
+        if item:IsA("BasePart") then
+            local size=item.Size
+            if not R.finite(size.X) or not R.finite(size.Y) or not R.finite(size.Z) or math.max(size.X,size.Y,size.Z)>256 then return nil end
+            count+=1
+        elseif item:IsA("Light") then lights+=1 end
     end
-    if count<1 or count>limit then return nil end
+    if count<1 or count>limit or lights>R.MAX_LIGHTS then return nil end
     return count
 end
 function S.cloneVisual(model,limit)
@@ -48,6 +52,7 @@ function S.start(world)
     local mounted={}
     local entries={}
     local total=0
+    local perRegion={}
     local seen={}
     for _,p in ipairs(R.PACKAGES) do
         assert(R.valid(p,regions) and not seen[p.id],"invalid ART manifest")
@@ -71,16 +76,27 @@ function S.start(world)
         local p=e.spec
         local template=templates and templates:FindFirstChild(p.template)
         if not template then e.failed=true; warn("[BR] missing approved visual template",p.template); return end
-        if total+p.maxParts>R.MAX_MOUNTED_PARTS then return end
+        if total+p.maxParts>R.MAX_MOUNTED_PARTS or (perRegion[p.region] or 0)+p.maxParts>R.MAX_REGION_PARTS then return false end
         local clone,count=S.cloneVisual(template,p.maxParts)
         if not clone then e.failed=true; warn("[BR] visual rejected",p.id); return end
         local ok=pcall(function()
             clone.Name=p.id; clone:SetAttribute("BR_ArtID",p.id)
             clone:PivotTo(CFrame.new(p.x,p.y,p.z)*CFrame.Angles(0,math.rad(p.yaw),0))
+            local region=regions[p.region]
+            for _,part in ipairs(clone:GetDescendants()) do
+                if part:IsA("BasePart") then
+                    local pos=part.Position; local extent=part.Size.Magnitude/2
+                    assert(R.finite(pos.X) and R.finite(pos.Y) and R.finite(pos.Z) and math.abs(pos.Y)+extent<=512,"visual Y bounds")
+                    assert(math.abs(pos.X)+extent<=R.TARGET_HALF and math.abs(pos.Z)+extent<=R.TARGET_HALF,"visual world bounds")
+                    assert(R.distance(pos.X,pos.Z,region)<=extent+8,"visual outside region")
+                end
+            end
             clone.Parent=root
         end)
         if not ok then clone:Destroy(); e.failed=true; return end
         mounted[e]={model=clone,count=count}; total+=count
+        perRegion[p.region]=(perRegion[p.region] or 0)+count
+        return true
     end
     task.spawn(function()
         while root.Parent and world.Parent do
@@ -93,10 +109,15 @@ function S.start(world)
                 local m=mounted[e]
                 if m and R.shouldUnload(d,now-e.lastNear) then
                     m.model:Destroy(); total-=m.count; mounted[e]=nil
+                    perRegion[e.spec.region]-=m.count
                 end
             end
             for _,e in ipairs(entries) do
-                if not mounted[e] and not e.failed and distances[e.spec.region]<=R.LOAD_MARGIN then mount(e); break end
+                if not mounted[e] and not e.failed and distances[e.spec.region]<=R.LOAD_MARGIN then
+                    local ok,changed=pcall(mount,e)
+                    if not ok then e.failed=true; warn("[BR] region mount failed",e.spec.id) end
+                    if not ok or changed~=false then break end
+                end
             end
             root:SetAttribute("BR_MountedParts",total)
             task.wait(1)
