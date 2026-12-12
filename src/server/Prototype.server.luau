@@ -332,7 +332,7 @@ Impact.start(world, function(player, id)
     end
     return Combinations.recipes[id]
 end, function(player) return Arena.isEngaged(player) or not Inventory.ready(player) or not Guard.allowed(player) end, floors.TRAIN)
-Arena.start(world, function(player) return Impact.isActive(player) or not Inventory.ready(player) end)
+Arena.start(world, function(player) return Impact.isActive(player) or not Inventory.ready(player) end,Impact.isActive)
 Guard.start(function(p) return Impact.isActive(p) or Arena.isDown(p) end,Arena.isActive)
 Regions.start(world)
 World.finalizeCollisionGroups()
