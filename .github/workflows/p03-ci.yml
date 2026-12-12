@@ -23,7 +23,7 @@ jobs:
       - name: Checkout fixed P03 experimental revision
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          ref: 3bfc243052bf1283efc3b7b47b96301cdd2b4168
+          ref: 9dcf93917a5fd7f1df8d5f6a00c5b0fc1ffa727c
           persist-credentials: false
       - name: Get pinned official tools in ephemeral runner
         shell: bash
