@@ -16,7 +16,7 @@ for key, (directory, service) in GROUPS.items():
         if (key, name) in SOURCE:
             raise ValueError("duplicate source name: " + name)
         SOURCE[key, name] = (cls, p.read_text(encoding="utf-8"))
-installer = (ROOT / "tools/INSTALL_P08.luau").read_text(encoding="utf-8")
+installer = (ROOT / "tools/INSTALL_P09A.luau").read_text(encoding="utf-8")
 entries = {}
 pattern = r'\{parent = (\w+), class = "([^"]+)", name = "([^"]+)", source = \[(=*)\[\n([\s\S]*?)\]\4\]\},'
 for m in re.finditer(pattern, installer):
