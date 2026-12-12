@@ -104,14 +104,9 @@ break-reality/
 As branches de desenvolvimento podem conter módulos, ferramentas e testes adicionais.
 
 <details>
-<summary><strong>Executar o protótipo cumulativo P05 (experimental)</strong></summary>
+<summary><strong>Executar protótipo P09A (experimental)</strong></summary>
 
-1. Abra uma Baseplate nova local no Roblox Studio em modo edição.
-2. Copie o [instalador P05](tools/INSTALL_P05.luau) na Command Bar e execute. Cria 16 scripts; não publica.
-3. Opcional: execute [TEST_P05](tools/TEST_P05.luau) em edição para smoke de módulos (pendente).
-4. Use Play com avatar R15. E/F/R continuam extração/aplicação, ativação e reset. Pressione I ou toque em Inventário. Descubra núcleos, complete os desafios e investigue o terminal verde ao fundo do laboratório.
-5. Para duelos, use Test > Server & Clients com 2 clientes R15 e entre voluntariamente pelo portal laranja. Q/G/L permanecem controles de combate, com touch/gamepad.
-6. Siga os [testes P05](docs/TESTES_P05.md) e [CI P05](docs/CI_P05.md). O progresso não é salvo após desconectar; P08 fará persistência. Não publique nem mescle antes dos gates.
+Use os arquivos e roteiro P09A abaixo. B: inventário; I/O: câmera nativa; M: menu; K: qualidade; E/F/R: laboratório. Q/G/L: PvP PC. Gamepad X/Y e navegação nativa; toque pelos prompts e botões. Não habilitar API Services.
 
 </details>
 
@@ -130,3 +125,14 @@ Novas propriedades, arenas, eventos anômalos, expedições dimensionais, veícu
 Desenvolvido para Roblox · Projeto em desenvolvimento
 
 </div>
+
+
+## P09A — Jogabilidade e compatibilidade (experimental)
+
+Base P08 validada na [CI nº 1](https://github.com/VanessaPortugal/break-reality/actions/runs/49000008060). Esta branch é independente da P09 geral. Inventário B, zoom I/O nativo, identificação de bancadas, prompts contextualizados, tutorial de cinco marcos e navegação com safe insets. 43 verificações offline em Lua 5.4; 32 scripts conferidos. CI e Studio P09A pendentes.
+
+- [Instalador cumulativo P09A](tools/INSTALL_P09A.luau)
+- [Smoke de módulos](tools/TEST_P09A.luau)
+- [Auditoria](docs/AUDITORIA_P09A.md) · [Roteiro de playtest](docs/TESTES_P09A.md) · [CI](docs/CI_P09A.md)
+
+Baseplate nova local, Command Bar em edição: execute INSTALL_P09A e TEST_P09A, depois Play R15. DataStore real permanece desativado. Não publique, mescle ou habilite APIs. A P09A não aprova acabamento visual, anti-cheat geral ou desempenho.
