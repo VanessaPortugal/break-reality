@@ -1,0 +1,7 @@
+# CI P06 — validação offline sem publicação
+
+Template: `.github/workflows/p06-ci.yml.disabled`. O arquivo fica desativado e não dispara execução. Checkout fixado à revisão `57ab96249caaa671ca7d32bb6ea91c201ddb9a16` (código, instalador, testes, validador). Para ativação futura, somente após autorização explícita e confirmação do bloqueio de gasto adicional/franquia da conta, copiar o template para workflow ativo no local apropriado sem mesclar código experimental; seguir CI_ZERO_SPEND.md, se disponível, e manter a revisão fixa. Não executar por push/PR. Não alterar a main sem autorização.
+
+Fluxo: Luau 0.700 e Rojo 7.5.1 fixados; compilação de todos .luau; análise estática dos módulos puros e testes (incluindo WorldConfig/world_native); quatro suites nativas; oito suites de mocks; igualdade do instalador, mapeamento e dependências; build local e inspeção XML do artefato BREAK_REALITY_P06.rbxlx. Limite de 5 MiB e retenção de um dia. Runner Ubuntu padrão, timeout 10 min, confirmação manual e BR_CI_APPROVED.
+
+A inferência do novo teste foi revisada preventivamente com coleções homogêneas, anotações explícitas nas funções e any nas fronteiras de módulos. Não há evidência de aprovação nativa até executar a CI. A execução P05 nº 1 foi aprovada, não P06. Localmente, 499 asserts do mundo e 19 da física passaram via Lua 5.4 (sem motor). Nenhuma execução foi disparada nesta entrega. O RBXLX não foi gerado.
