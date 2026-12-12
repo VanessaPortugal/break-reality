@@ -5,6 +5,7 @@ local UserInputService=game:GetService("UserInputService")
 local player=Players.LocalPlayer
 local shared=ReplicatedStorage:WaitForChild("BreakReality")
 local P=require(shared:WaitForChild("PresentationRules"))
+local preferenceRemote=shared:WaitForChild("BR_InventoryAction")
 local U=require(shared:WaitForChild("PresentationUI"))
 local C=require(shared:WaitForChild("WorldConfig"))
 local gui=Instance.new("ScreenGui"); gui.Name="BR_HUD"; gui.ResetOnSpawn=false; gui.DisplayOrder=3
@@ -38,7 +39,7 @@ local function show(which)
     page=which
     overlay.Visible=which~="closed"
     player:SetAttribute("BR_LocalMenuOpen",overlay.Visible)
-    subtitle.Text=which=="loading" and "Aguardando mundo e dados de pesquisa…" or (which=="settings" and "Preferências desta sessão • sem impacto nas regras" or "Descubra. Extraia. Combine.")
+    subtitle.Text=which=="loading" and "Aguardando mundo e dados de pesquisa…" or (which=="settings" and "Preferências do perfil • sem impacto nas regras" or "Descubra. Extraia. Combine.")
     enter.Visible=which=="home"; settings.Visible=which=="home"; help.Visible=which=="home"
     quality.Visible=which=="settings"; motion.Visible=which=="settings"; helpText.Visible=which=="help"; back.Visible=which=="settings" or which=="help"
     if overlay.Visible then scroll.CanvasPosition=Vector2.zero; U.animate(card,reduced()) end
@@ -48,10 +49,8 @@ local function preferences()
     quality.Text="Qualidade: "..(q=="high" and "alta" or (q=="medium" and "média" or "baixa")).." (K)"
     motion.Text="Movimento reduzido: "..(reduced() and "ligado" or "desligado")
 end
-if player:GetAttribute("BR_LocalQuality")==nil then player:SetAttribute("BR_LocalQuality","low") end
-if player:GetAttribute("BR_LocalReducedMotion")==nil then player:SetAttribute("BR_LocalReducedMotion",false) end
-quality.Activated:Connect(function() player:SetAttribute("BR_LocalQuality",P.nextQuality(player:GetAttribute("BR_LocalQuality"))) end)
-motion.Activated:Connect(function() player:SetAttribute("BR_LocalReducedMotion",not reduced()) end)
+quality.Activated:Connect(function() preferenceRemote:FireServer("preference","quality",P.nextQuality(player:GetAttribute("BR_LocalQuality") or "low")) end)
+motion.Activated:Connect(function() preferenceRemote:FireServer("preference","reducedMotion",not reduced()) end)
 player:GetAttributeChangedSignal("BR_LocalQuality"):Connect(preferences)
 player:GetAttributeChangedSignal("BR_LocalReducedMotion"):Connect(preferences)
 enter.Activated:Connect(function() if loaded then show("closed") end end)
@@ -128,6 +127,8 @@ local function update()
     local kind=P.feedback(status)
     feedback.TextColor3=kind=="error" and U.amber or (kind=="success" and U.green or (kind=="unlock" and U.cyan or U.muted))
     feedback.Text=status
+    local profileStatus=player:GetAttribute("BR_ProfileStatus")
+    if type(profileStatus)=="string" and string.find(profileStatus,"pendente",1,true) then feedback.Text=profileStatus; feedback.TextColor3=U.amber end
     for id,f in pairs(slotViews) do
         f.BackgroundColor3=inv and inv.equipped==id and U.edge or U.bg
         f.PropertyIcon.Visible=inv~=nil and inv.discovered[id]==true
@@ -149,6 +150,6 @@ task.spawn(function()
     until os.clock()>=deadline
     local ready=loaded
     loaded=true; show("home")
-    if not ready then subtitle.Text="Mundo ou dados ainda indisponíveis. Você pode continuar enquanto sincronizam." end
+    if not ready then subtitle.Text="Mundo ou perfil ainda indisponíveis. Experimentos aguardam perfil seguro." end
 end)
 task.spawn(function() while gui.Parent do update(); task.wait(.2) end end)
