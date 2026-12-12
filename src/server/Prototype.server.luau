@@ -15,7 +15,9 @@ local Inventory = require(script.Parent:WaitForChild("InventoryService"))
 local Persistence = require(script.Parent:WaitForChild("PersistenceService"))
 local C = require(shared:WaitForChild("WorldConfig"))
 local World = require(script.Parent:WaitForChild("WorldBuilder"))
-local RANGE = 12
+local Controls = require(shared:WaitForChild("ControlConfig"))
+local Guard = require(script.Parent:WaitForChild("ActionGuard"))
+local RANGE = Controls.RANGE.station
 local COOLDOWN = 2
 local MAX_STATIONS = C.STATION_COUNT
 local old = workspace:FindFirstChild("BR_Prototype")
@@ -41,22 +43,19 @@ local function part(name, size, position, color, anchored)
     p.Parent = world
     return p
 end
-local function prompt(parent, action, object, key)
+local function prompt(parent, action, object, key, kind, owner, range)
     local p = Instance.new("ProximityPrompt")
     p.ActionText, p.ObjectText = action, object
     p.KeyboardKeyCode = key
-    p.MaxActivationDistance = RANGE
+    p.MaxActivationDistance = range
+    p:SetAttribute("BR_PromptKind",kind)
+    p:SetAttribute("BR_OwnerUserId",owner or 0)
+    p.ClickablePrompt=true
     p.RequiresLineOfSight = false
     p.Exclusivity = Enum.ProximityPromptExclusivity.OnePerButton
     p.GamepadKeyCode = key == Enum.KeyCode.E and Enum.KeyCode.ButtonX or (key == Enum.KeyCode.F and Enum.KeyCode.ButtonY or Enum.KeyCode.ButtonB)
     p.Parent = parent
     return p
-end
-local function near(player, target)
-    local char = player.Character
-    local root = char and char:FindFirstChild("HumanoidRootPart")
-    local hum = char and char:FindFirstChildOfClass("Humanoid")
-    return root and hum and hum.Health > 0 and (root.Position - target.Position).Magnitude <= RANGE
 end
 local function msg(player, value)
     player:SetAttribute("BR_Status", value)
@@ -68,13 +67,13 @@ local function visualEvent(player,kind,key,target,origin)
         at=workspace:GetServerTimeNow(),
     }))
 end
-local function allowed(player, state, target)
+local function allowed(player, state, target, trigger)
     if states[player] ~= state or Impact.isActive(player) or Arena.isActive(player) then return false end
     if not Inventory.ready(player) then msg(player,"Aguarde o carregamento seguro do perfil."); return false end
     local now = os.clock()
     if now - (state.lastRequest or -math.huge) < 0.25 then return false end
     state.lastRequest = now
-    if not near(player, target) then msg(player, "Aproxime-se da estação."); return false end
+    if not trigger or not trigger.Enabled or trigger.Parent~=target or not Guard.near(player,target,trigger.MaxActivationDistance) then msg(player, "Aproxime-se da estação."); return false end
     return true
 end
 local function ready(player, state)
@@ -89,6 +88,7 @@ local function syncApplied(state, player)
     player:SetAttribute("BR_Applied", #state.applied > 0 and Combinations.labels(state.applied) or "—")
     player:SetAttribute("BR_AppliedCount", #state.applied)
     player:SetAttribute("BR_Combo", #state.applied == 2 and recipe and recipe.label or "—")
+    player:SetAttribute("BR_SelectedApplicable",state.selected~=nil and not table.find(state.applied,state.selected) and #state.applied<2)
     state.cube.Color = recipe and recipe.color or Color3.fromRGB(220, 225, 235)
     local visualKey=Combinations.key(state.applied)
     state.cube:SetAttribute("BR_VisualKey", visualKey and ("cube."..visualKey) or "cube.default")
@@ -122,10 +122,11 @@ local function selectProperty(player,id)
     if not state or not Inventory.ready(player) or not Inventory.equip(player,id) then return false end
     state.selected=id
     player:SetAttribute("BR_Selected",Properties[id].label)
+    player:SetAttribute("BR_SelectedApplicable",not table.find(state.applied,id) and #state.applied<2)
     return true
 end
 Inventory.start(world,function(player)
-    return Impact.isActive(player) or Arena.isActive(player)
+    return Impact.isActive(player) or Arena.isActive(player) or not Guard.allowed(player)
 end,selectProperty,Persistence)
 local sourceIds = {"Elasticity", "Antigravity", "Propulsion"}
 for i, id in ipairs(sourceIds) do
@@ -133,12 +134,15 @@ for i, id in ipairs(sourceIds) do
     local p = part("Source_" .. id, Vector3.new(6, 5, 6), Vector3.new(C.SOURCE_X[i], C.SOURCE_Y, C.SOURCE_Z), def.color, true)
     p.Material = Enum.Material.Neon
     p:SetAttribute("BR_VisualKey", "property."..id)
-    prompt(p, "Extrair", def.label, Enum.KeyCode.E).Triggered:Connect(function(player)
+    p.CanCollide=false; p.CanTouch=false; p.CanQuery=false
+    local extraction=prompt(p,"Extrair",def.label,Enum.KeyCode.E,"source",0,Controls.RANGE.source)
+    extraction.Triggered:Connect(function(player)
         local state = states[player]
-        if not state or not allowed(player, state, p) or not ready(player, state) then return end
+        if not state or not allowed(player, state, p, extraction) or not ready(player, state) then return end
         if not Inventory.discover(player,id) or not selectProperty(player,id) then return end
         msg(player, "Propriedade extraída. Vá à sua bancada.")
         visualEvent(player,"extraction",id,p,nil)
+        player:SetAttribute("BR_TutorialStep",Controls.tutorial(player:GetAttribute("BR_TutorialStep") or 0,"extract"))
     end)
 end
 part("ElevatedTarget", Vector3.new(12, 1, 12), Vector3.new(C.TARGET.x,C.TARGET.y,C.TARGET.z), Color3.fromRGB(77, 128, 140), true)
@@ -165,15 +169,21 @@ local function setup(player)
     player.RespawnLocation = spawn
     player:SetAttribute("BR_Station", index)
     reset(state, player)
-    local label = "Bancada " .. index
+    player:SetAttribute("BR_TutorialStep",0)
+    local label = string.format("BANCADA %02d • %s",index,player.DisplayName)
+    local sign=Instance.new("BillboardGui"); sign.Name="BR_StationSign"; sign.Size=UDim2.fromOffset(152,46); sign.StudsOffset=Vector3.new(0,4,0); sign.MaxDistance=36; sign.Parent=console
+    local title=Instance.new("TextLabel"); title.Size=UDim2.fromScale(1,1); title.BackgroundColor3=Color3.fromRGB(21,25,34); title.TextColor3=Color3.fromRGB(0,229,255); title.TextScaled=true; title.TextWrapped=true; title.Font=Enum.Font.GothamBold; title.Text=label; title.Parent=sign
+    for _,object in ipairs({cube,console}) do object:SetAttribute("BR_OwnerUserId",player.UserId); object:SetAttribute("BR_StationIndex",index) end
     local function control(name, offset, color)
         return part(name .. "_" .. player.UserId, Vector3.new(3, 2, 3), console.Position + Vector3.new(offset, 0, 0), color, true)
     end
     local activate = control("Activate", 5, Color3.fromRGB(45, 140, 85))
     local restart = control("Reset", -5, Color3.fromRGB(145, 65, 65))
     state.activate, state.restart = activate, restart
-    prompt(console, "Aplicar", label, Enum.KeyCode.E).Triggered:Connect(function(actor)
-        if actor ~= player or not allowed(actor, state, console) then return end
+    for _,object in ipairs({activate,restart}) do object:SetAttribute("BR_OwnerUserId",player.UserId); object.CanCollide=false; object.CanTouch=false; object.CanQuery=false end
+    local applyPrompt=prompt(console,"Aplicar",label,Enum.KeyCode.E,"apply",player.UserId,RANGE)
+    applyPrompt.Triggered:Connect(function(actor)
+        if actor ~= player or not allowed(actor, state, console, applyPrompt) then return end
         if not state.selected or not Inventory.has(actor,state.selected) then msg(actor, "Extraia ou equipe uma propriedade primeiro."); return end
         local nextIds, reason = Combinations.add(state.applied, state.selected)
         if not nextIds then
@@ -185,6 +195,7 @@ local function setup(player)
         Effects.park(state)
         state.applied = nextIds
         syncApplied(state, actor)
+        actor:SetAttribute("BR_TutorialStep",Controls.tutorial(actor:GetAttribute("BR_TutorialStep") or 0,"apply"))
         local recipe = Combinations.resolve(nextIds)
         if #nextIds == 2 then
             Inventory.recordRecipe(actor,Combinations.key(nextIds))
@@ -195,8 +206,9 @@ local function setup(player)
             visualEvent(actor,"transfer",state.selected,cube,console)
         end
     end)
-    prompt(activate, "Ativar", label, Enum.KeyCode.F).Triggered:Connect(function(actor)
-        if actor ~= player or not allowed(actor, state, activate) then return end
+    local activation=prompt(activate,"Ativar",label,Enum.KeyCode.F,"activate",player.UserId,RANGE)
+    activation.Triggered:Connect(function(actor)
+        if actor ~= player or not allowed(actor, state, activate, activation) then return end
         local recipe = Combinations.resolve(state.applied)
         if not recipe then msg(actor, "Aplique uma propriedade primeiro."); return end
         if not ready(actor, state) then return end
@@ -209,10 +221,12 @@ local function setup(player)
         end
         cube:SetAttribute("BR_EffectPulse",(cube:GetAttribute("BR_EffectPulse") or 0)+1)
         Inventory.activated(actor,Combinations.key(state.applied))
+        actor:SetAttribute("BR_TutorialStep",Controls.tutorial(actor:GetAttribute("BR_TutorialStep") or 0,"activate"))
         msg(actor, "Efeito ativado: " .. recipe.label)
     end)
-    prompt(restart, "Reiniciar", label, Enum.KeyCode.R).Triggered:Connect(function(actor)
-        if actor == player and allowed(actor, state, restart) then reset(state, actor) end
+    local resetPrompt=prompt(restart,"Reiniciar",label,Enum.KeyCode.R,"reset",player.UserId,RANGE)
+    resetPrompt.Triggered:Connect(function(actor)
+        if actor == player and allowed(actor, state, restart, resetPrompt) then reset(state, actor) end
     end)
     local function characterAdded(char)
         if state.charConnection then state.charConnection:Disconnect() end
@@ -266,7 +280,13 @@ RunService.Heartbeat:Connect(function(dt)
                 msg(player, "Cubo recuperado. Extraia novamente.")
             else
                 local velocity = cube.AssemblyLinearVelocity
-                if velocity.Magnitude > 90 then cube.AssemblyLinearVelocity = velocity.Unit * 90 end
+                local angular=cube.AssemblyAngularVelocity
+                if not C.finite(velocity.Magnitude) or not C.finite(angular.Magnitude) then reset(state,player)
+                else
+                    if velocity.Magnitude > 90 then cube.AssemblyLinearVelocity = velocity.Unit * 90 end
+                    if angular.Magnitude > 25 then cube.AssemblyAngularVelocity=angular.Unit*25 end
+                    if cube:GetNetworkOwner()~=nil then cube:SetNetworkOwner(nil) end
+                end
             end
         end
     end
@@ -279,7 +299,8 @@ Impact.start(world, function(player, id)
         return state and Combinations.resolve(state.applied) or nil
     end
     return Combinations.recipes[id]
-end, function(player) return Arena.isActive(player) or not Inventory.ready(player) end, floors.TRAIN)
-Arena.start(world, function(player) return Impact.isActive(player) or not Inventory.ready(player) end)
+end, function(player) return Arena.isActive(player) or not Inventory.ready(player) or not Guard.allowed(player) end, floors.TRAIN)
+Arena.start(world, function(player) return Impact.isActive(player) or not Inventory.ready(player) or not Guard.allowed(player) end)
+Guard.start(function(player) return Impact.isActive(player) or player:GetAttribute("BR_DuelDown")==true end)
 World.finalizeCollisionGroups()
 World.startRecovery(spawn,function(player) return Impact.isActive(player) or Arena.isActive(player) end)
