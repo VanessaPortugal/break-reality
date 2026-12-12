@@ -7,12 +7,14 @@ local player=Players.LocalPlayer
 local shared=ReplicatedStorage:WaitForChild("BreakReality")
 local Presentation=require(shared:WaitForChild("InventoryPresentation"))
 local P=require(shared:WaitForChild("PresentationRules"))
+local C=require(shared:WaitForChild("ControlConfig"))
 local U=require(shared:WaitForChild("PresentationUI"))
 local remote=shared:WaitForChild("BR_InventoryAction")
 local gui=Instance.new("ScreenGui")
 gui.Name="BR_InventoryHUD"
 gui.ResetOnSpawn=false
 gui.DisplayOrder=5
+gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets; gui.ClipToDeviceSafeArea=true
 gui.Parent=player:WaitForChild("PlayerGui")
 local function rounded(object,radius)
     local c=Instance.new("UICorner")
@@ -43,7 +45,8 @@ local blue=U.edge
 local toggle=button(gui,"Toggle","Inventário (I)",blue)
 toggle.AnchorPoint=Vector2.new(1,0)
 toggle.Position=UDim2.new(1,-8,0,60); toggle.Size=UDim2.fromOffset(84,48)
-toggle.Text="Pesquisa (I)"
+toggle.Text="Pesquisa ("..C.KEYS.inventory..")"
+toggle.Visible=false
 local panel=Instance.new("Frame")
 panel.Name="InventoryPanel"
 panel.AnchorPoint=Vector2.new(0.5,0.5)
@@ -186,9 +189,10 @@ end
 itemsTab.Activated:Connect(function() switch("items") end)
 progressTab.Activated:Connect(function() switch("progress") end)
 toggle.Activated:Connect(changeVisibility)
+player:GetAttributeChangedSignal("BR_LocalInventoryToggle"):Connect(changeVisibility)
 close.Activated:Connect(function() setVisible(false) end)
 UserInputService.InputBegan:Connect(function(input,processed)
-    if not processed and input.KeyCode==Enum.KeyCode.I then changeVisibility() end
+    if not processed and input.KeyCode==Enum.KeyCode[C.KEYS.inventory] and not UserInputService:GetFocusedTextBox() then changeVisibility() end
 end)
 for _,name in ipairs({"BR_Inventory","BR_InventoryStatus","BR_DuelMode","BR_Ragdoll","BR_LocalMenuOpen"}) do
     player:GetAttributeChangedSignal(name):Connect(refresh)
