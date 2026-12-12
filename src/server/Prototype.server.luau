@@ -85,7 +85,7 @@ local function allowed(player, state, target, trigger, range)
     local now = os.clock()
     if now - (state.lastRequest or -math.huge) < 0.25 then return false end
     state.lastRequest = now
-    if not near(player,target,trigger,range) or not Guard.allowed(player) then msg(player, "Aproxime-se da estação."); return false end
+    if not Registry.allowed(target.Name,player,target,trigger) or not near(player,target,trigger,range) or not Guard.allowed(player) then msg(player, "Aproxime-se da estação."); return false end
     return true
 end
 local function ready(player, state)
@@ -128,6 +128,7 @@ spawn.Transparency = 1
 spawn:SetAttribute("BR_VisualKey","spawn.pad")
 spawn.Anchored = true
 spawn.Neutral = true
+spawn.Duration=0
 spawn.Parent = world
 -- Session selection is synchronized with inventory; applications still require the owned station.
 local function selectProperty(player,id)
@@ -141,7 +142,7 @@ local function selectProperty(player,id)
 end
 Inventory.start(world,function(player)
     return Impact.isActive(player) or Arena.isEngaged(player) or not Guard.allowed(player)
-end,selectProperty,Persistence)
+end,selectProperty,Persistence,Registry)
 local function sign(part,content,color,offset)
     local gui=Instance.new("BillboardGui"); gui.Name="BR_ObjectSign"; gui.Size=UDim2.fromOffset(150,42); gui.StudsOffset=Vector3.new(0,offset,0); gui.MaxDistance=42; gui.Parent=part
     local t=Instance.new("TextLabel"); t.Size=UDim2.fromScale(1,1); t.BackgroundColor3=Color3.fromRGB(21,25,34); t.BackgroundTransparency=.12; t.TextColor3=color; t.TextScaled=true; t.TextWrapped=true; t.Font=Enum.Font.GothamBold; t.Text=content; t.Parent=gui
