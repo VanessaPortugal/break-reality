@@ -35,7 +35,7 @@ A proposta combina experimentação livre, progressão por descoberta e combate 
 | Exploração | Descubra propriedades, desafios e novas possibilidades de interação. |
 | Laboratório | Experimente suas invenções em um espaço dedicado. |
 
-O PvP, a exploração ampliada e os sistemas de progressão fazem parte da visão do jogo; ainda não são funcionalidades validadas para lançamento.
+O PvP 1x1 opcional já foi implementado em uma branch experimental, ainda sem validação no Roblox Studio. Exploração ampliada e progressão permanecem planejadas.
 
 ### Propriedades iniciais
 
@@ -60,7 +60,7 @@ As primeiras receitas experimentais são **Salto flutuante**, **Ricochete** e **
 | P01 — Transferência de propriedades | Código revisado; testes reais pendentes | [PR #1](../../pull/1) |
 | P02 — Combinações de propriedades | Código experimental; testes reais pendentes | [PR #2](../../pull/2) |
 | P03 — Física e ragdoll | Build validado em CI; testes no Studio pendentes | [PR #3](../../pull/3) |
-| P04 — Combate PvP | Planejado | — |
+| P04 — Combate PvP | Código experimental; CI e Studio pendentes | [PR #4](../../pull/4) |
 | P05 — Inventário e progressão | Planejado | — |
 | P06 — Mapa e laboratório | Planejado | — |
 | P07 — Interface e experiência | Planejado | — |
@@ -71,6 +71,8 @@ As primeiras receitas experimentais são **Salto flutuante**, **Ricochete** e **
 **Validação:** em 12/12/2026, a [execução nº 2 da CI](https://github.com/VanessaPortugal/break-reality/actions/runs/48981960055) concluiu com sucesso a compilação Luau nativa, análise estática das regras independentes do motor, testes nativos e de regressão com mocks, validação dos nove scripts do instalador, build Rojo e conferência do XML gerado. O artefato `BREAK_REALITY_P03.rbxlx` foi disponibilizado por um dia. A execução no Roblox Studio, física real, multiplayer e desempenho permanecem pendentes. As branches experimentais permanecem separadas da versão principal até a validação.
 
 [Auditoria P03](../../blob/dev/p03-ragdoll/docs/AUDITORIA_P03.md) · [Roteiro de testes P03](../../blob/dev/p03-ragdoll/docs/TESTES_P03.md)
+
+**P04:** arena opcional 1x1, melhor de três rounds, seis receitas gratuitas, impactos e pontuação por saída. Relatório registra 207 verificações cumulativas com mocks, 69 novas, e 12 scripts conferidos. [CI P04 manual](../../actions/workflows/p04-ci.yml) registrada, ainda não executada. [Auditoria P04](../../blob/dev/p04-pvp/docs/AUDITORIA_P04.md) · [Roteiro de testes P04](../../blob/dev/p04-pvp/docs/TESTES_P04.md)
 
 Acompanhe as [branches](../../branches) e as [pull requests](../../pulls) para consultar o trabalho em andamento.
 
