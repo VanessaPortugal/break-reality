@@ -3,7 +3,9 @@ local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local UserInputService=game:GetService("UserInputService")
 local player=Players.LocalPlayer
-local P=require(ReplicatedStorage:WaitForChild("BreakReality"):WaitForChild("PresentationRules"))
+local shared=ReplicatedStorage:WaitForChild("BreakReality")
+local P=require(shared:WaitForChild("PresentationRules"))
+local remote=shared:WaitForChild("BR_InventoryAction")
 local world=workspace:WaitForChild("BR_Prototype")
 local function apply(item)
     local low=player:GetAttribute("BR_LocalQuality")~="medium" and player:GetAttribute("BR_LocalQuality")~="high"
@@ -19,7 +21,7 @@ world.DescendantAdded:Connect(apply)
 player:GetAttributeChangedSignal("BR_LocalQuality"):Connect(refresh)
 UserInputService.InputBegan:Connect(function(input,processed)
     if not processed and input.KeyCode==Enum.KeyCode.K and P.canOpen(player:GetAttribute("BR_DuelMode"),player:GetAttribute("BR_Ragdoll")) then
-        player:SetAttribute("BR_LocalQuality",P.nextQuality(player:GetAttribute("BR_LocalQuality")))
+        remote:FireServer("preference","quality",P.nextQuality(player:GetAttribute("BR_LocalQuality") or "low"))
     end
 end)
 refresh()
