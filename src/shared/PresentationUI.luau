@@ -63,10 +63,14 @@ function U.icon(parent,key)
     end
     return f
 end
+local transitions=setmetatable({},{__mode="k"})
 function U.animate(object,reduced)
-    if reduced then return end
-    local target=object.BackgroundTransparency
-    object.BackgroundTransparency=math.min(1,target+.25)
-    TweenService:Create(object,TweenInfo.new(.16),{BackgroundTransparency=target}):Play()
+    local previous=transitions[object]
+    if previous then previous:Cancel(); transitions[object]=nil end
+    if reduced then object.BackgroundTransparency=0; return end
+    object.BackgroundTransparency=.25
+    local tween=TweenService:Create(object,TweenInfo.new(.16),{BackgroundTransparency=0})
+    transitions[object]=tween
+    tween:Play()
 end
 return table.freeze(U)
