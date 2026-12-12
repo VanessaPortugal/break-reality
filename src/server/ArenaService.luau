@@ -11,9 +11,14 @@ local shared = ReplicatedStorage:WaitForChild("BreakReality")
 local C = require(shared:WaitForChild("WorldConfig"))
 local location = C.ARENA
 local Combinations = require(shared:WaitForChild("Combinations"))
+local Guard=require(script.Parent:WaitForChild("ActionGuard"))
+local Protocol=require(script.Parent:WaitForChild("DuelProtocol"))
 local Arena = {}
 local match, waiting, gate, ring
 local requests = {}
+local waitingTicket=0
+local serial=0
+local function ticket() serial+=1; return serial end
 local started = false
 local GROUP = "BR_Duel"
 local function serverTime(deadline)
@@ -44,9 +49,11 @@ local function entry(p)
     return nil
 end
 function Arena.isActive(p) return entry(p) ~= nil end
+function Arena.isEngaged(p) return waiting==p or Arena.isActive(p) end
+function Arena.isDown(p) local e=entry(p); return e~=nil and e.down~=nil end
 local function snapshot(e, m)
     local p=e.player
-    attr(p,"Mode","match")
+    attr(p,"Ticket",m.ticket)
     attr(p,"Phase",m.phase)
     attr(p,"Round",m.round)
     attr(p,"Score",e==m.a and m.sa or m.sb)
@@ -57,17 +64,19 @@ local function snapshot(e, m)
     attr(p,"AttackAt",serverTime(e.attackAt))
     attr(p,"ProtectedAt",serverTime(e.protectedAt))
     attr(p,"Down",e.down~=nil)
+    attr(p,"Mode","match")
 end
 local function refresh(m)
     snapshot(m.a,m); snapshot(m.b,m)
 end
 local function clearView(p, mode, message)
-    attr(p,"Mode",mode); attr(p,"Phase","idle"); attr(p,"Down",false)
+    attr(p,"Ticket",mode=="queue" and waitingTicket or 0); attr(p,"Phase","idle"); attr(p,"Down",false)
     attr(p,"Round",0); attr(p,"Score",0); attr(p,"OtherScore",0)
     attr(p,"Other",""); attr(p,"Recipe",""); attr(p,"EndsAt",0)
     attr(p,"AttackAt",0); attr(p,"ProtectedAt",0)
     tell(p,message)
-    if mode=="result" then attr(p,"ResultUntil",workspace:GetServerTimeNow()+7) end
+    if mode=="result" then attr(p,"ResultUntil",workspace:GetServerTimeNow()+7) else attr(p,"ResultUntil",0) end
+    attr(p,"Mode",mode)
 end
 local function eligible(p, blocked)
     local char, hum, root=live(p)
@@ -87,6 +96,7 @@ local function move(e, cf)
     if char~=e.char or not root then return false end
     local relative=root.CFrame:ToObjectSpace(char:GetPivot())
     char:PivotTo(cf*relative)
+    Guard.rebase(e.player)
     root.AssemblyLinearVelocity=Vector3.zero
     root.AssemblyAngularVelocity=Vector3.zero
     return true
@@ -96,6 +106,7 @@ local function restoreDown(e, cf)
     if not state then return true end
     e.down=nil
     local ok, err=pcall(Ragdoll.restore,state,cf)
+    Guard.rebase(e.player)
     if not ok then
         warn("[BR P04] Ragdoll restore failed:",err)
         local p=e.player
@@ -118,6 +129,7 @@ local function classify(e)
     end
 end
 local function undoGroups(e)
+    if e.parts then e.parts:Disconnect(); e.parts=nil end
     for part,group in pairs(e.groups) do
         if part.Parent then part.CollisionGroup=group end
     end
@@ -139,17 +151,22 @@ local function exit(e, message, moveBack)
             move(e,upright(root,hum,C.GATE.x+(e.side*4),C.GATE.returnZ,C.GATE.returnY,1))
         end
     end)
-    if not ok then warn("[BR P04] Exit cleanup:",err) end
+    if not ok then
+        warn("[BR] Exit cleanup:",err)
+        local p=e.player
+        if p.Parent==Players and p.Character==e.char then task.spawn(function() if p.Parent==Players and p.Character==e.char then pcall(function() p:LoadCharacterAsync() end) end end) end
+    end
     clearView(e.player,"result",message)
 end
 local function endMatch(m, winner, reason)
     if match~=m then return end
     match=nil -- invalidate requests before cleanup
-    local score=tostring(m.sa).." x "..tostring(m.sb)
+    local aScore=tostring(m.sa).." x "..tostring(m.sb)
+    local bScore=tostring(m.sb).." x "..tostring(m.sa)
     local aText=winner=="a" and "Vitória!" or (winner=="b" and "Derrota." or "Empate.")
     local bText=winner=="b" and "Vitória!" or (winner=="a" and "Derrota." or "Empate.")
-    exit(m.a,aText.." Placar "..score.." (A x B). "..reason,true)
-    exit(m.b,bText.." Placar "..score.." (A x B). "..reason,true)
+    exit(m.a,aText.." Placar "..aScore.." (você x adversário). "..reason,true)
+    exit(m.b,bText.." Placar "..bScore.." (você x adversário). "..reason,true)
 end
 local function valid(e)
     local char,hum,root=live(e.player)
@@ -161,6 +178,14 @@ local function positionRound(e)
     local target=upright(root,hum,location.x+e.side*9,location.z,location.floor,-e.side)
     if not restoreDown(e,target) then return false end
     classify(e)
+    if not e.parts then
+        e.parts=e.char.DescendantAdded:Connect(function(part)
+            if part:IsA("BasePart") then
+                e.groups[part]=e.groups[part] or "BR_Avatars"
+                part.CollisionGroup=GROUP
+            end
+        end)
+    end
     return move(e,target)
 end
 local function startRound(m)
@@ -183,10 +208,19 @@ local function newEntry(p,side)
     return {player=p,char=p.Character,side=side,kit=1,groups={},attackAt=0,protectedAt=0}
 end
 local function beginMatch(a,b)
-    local m={a=newEntry(a,-1),b=newEntry(b,1),sa=0,sb=0,round=1,phase="starting",deadline=os.clock()}
-    match=m; waiting=nil
-    local ok,err=pcall(startRound,m)
-    if not ok then warn("[BR P04] Start failed:",err); endMatch(m,"draw","Falha na preparação.") end
+    local m={a=newEntry(a,-1),b=newEntry(b,1),sa=0,sb=0,round=1,phase="preparing",deadline=os.clock()+8,ticket=ticket(),readyA=false,readyB=false}
+    match=m; waiting=nil; waitingTicket=0
+    tell(a,"Preparando arena…"); tell(b,"Preparando arena…"); refresh(m)
+    -- Preload is best effort; authoritative eligibility and deadline are checked again.
+    local function prepare(e,flag)
+        task.spawn(function()
+            if workspace.StreamingEnabled then
+                pcall(function() e.player:RequestStreamAroundAsync(Vector3.new(location.x,location.floor,location.z),4) end)
+            end
+            if match==m then m[flag]=true end
+        end)
+    end
+    prepare(m.a,"readyA"); prepare(m.b,"readyB")
 end
 local function scoreRound(m,result)
     local nextState=Rules.advance(m.round,m.sa,m.sb,result)
@@ -204,7 +238,7 @@ end
 local function attack(m,a,b)
     local _,ah,ar=live(a.player)
     local bc,bh,br=live(b.player)
-    if not ar or not br or not ah or not bh or not valid(a) or not valid(b) then return end
+    if not ar or not br or not ah or not bh or not valid(a) or not valid(b) or not Guard.allowed(a.player) then return end
     if ah.Sit or bh.Sit or ah.PlatformStand or bh.PlatformStand then return end
     local now=os.clock()
     if now>=m.deadline then return end
@@ -287,8 +321,8 @@ function Arena.start(world, blocked)
     for _,other in ipairs({GROUP,"BR_Avatars","BR_Ragdoll","BR_Cubes"}) do
         if PhysicsService:IsCollisionGroupRegistered(other) then PhysicsService:CollisionGroupSetCollidable(GROUP,other,false) end
     end
-    local folder=Instance.new("Folder")
-    folder.Name="P04_Arena"; folder.Parent=world
+    local folder=Instance.new("Model")
+    folder.Name="P04_Arena"; folder.ModelStreamingMode=Enum.ModelStreamingMode.Persistent; folder.Parent=world
     gate=makePart(folder,"DuelGate",Vector3.new(8,1,8),Vector3.new(C.GATE.x,C.GATE.y,C.GATE.z),Color3.fromRGB(255,145,66))
     assert(location.half==Rules.HALF,"arena competitive dimensions changed")
     ring=makePart(folder,"DuelRing",Vector3.new(Rules.HALF*2,1,Rules.HALF*2),Vector3.new(location.x,location.floor-0.5,location.z),Color3.fromRGB(34,40,51))
@@ -311,21 +345,24 @@ function Arena.start(world, blocked)
     remote.Name="BR_DuelAction"
     remote.Parent=shared
     local function request(p)
+        if p.Parent~=Players then return false end
         local now=os.clock()
         if now-(requests[p] or -math.huge)<Rules.REQUEST_INTERVAL then return false end
         requests[p]=now; return true
     end
     prompt.Triggered:Connect(function(p)
-        if not prompt.Enabled or prompt.Parent~=gate or not gate.Anchored or not request(p) or Arena.isActive(p) or not eligible(p,blocked) then return end
+        if not prompt.Enabled or prompt.Parent~=gate or not gate.Anchored or not request(p) or Arena.isActive(p) or not eligible(p,blocked) or not Guard.allowed(p) then return end
         if match then clearView(p,"result","Arena ocupada. Tente depois."); return end
         if waiting==p then clearView(p,"queue","Aguardando adversário."); return end
         if waiting and not eligible(waiting,blocked) then clearView(waiting,"idle","Fila cancelada."); waiting=nil end
         if waiting then beginMatch(waiting,p)
-        else waiting=p; clearView(p,"queue","Aguardando adversário. Permaneça no portal.") end
+        else waiting=p; waitingTicket=ticket(); clearView(p,"queue","Aguardando adversário. Permaneça no portal.") end
     end)
-    remote.OnServerEvent:Connect(function(p,action,...)
-        if not request(p) or select("#",...)~=0 or not Rules.action(action) then return end
+    remote.OnServerEvent:Connect(function(p,action,received,...)
+        if not request(p) then return end
         local a,b=entry(p)
+        local expected=a and match.ticket or (waiting==p and waitingTicket or 0)
+        if not Protocol.intent(action,received,expected,select("#",...)) then return end
         if action=="leave" then
             if waiting==p then waiting=nil; clearView(p,"idle","Fila cancelada.") end
             if a then endMatch(match,a==match.a and "b" or "a","Desistência.") end
@@ -355,7 +392,7 @@ function Arena.start(world, blocked)
         if intrusionElapsed>=0.5 then
             intrusionElapsed=0
             for _, p in ipairs(Players:GetPlayers()) do
-                if not Arena.isActive(p) and not blocked(p) then
+                if not Arena.isActive(p) then
                     local char,hum,root=live(p)
                     if char and Rules.nearRing(C.arenaLocal(root.Position.X,root.Position.Y,root.Position.Z,Rules.CENTER_X,Rules.TOP_Y,Rules.CENTER_Z)) then
                         local ok,err=pcall(move,{player=p,char=char},upright(root,hum,C.GATE.x,C.GATE.returnZ,C.GATE.returnY,1))
@@ -370,6 +407,13 @@ function Arena.start(world, blocked)
             local a,b=valid(m.a),valid(m.b)
             if not a or not b then endMatch(m,a and "a" or (b and "b" or "draw"),"Personagem reiniciado."); return end
             local now=os.clock()
+            if m.phase=="preparing" then
+                if not eligible(m.a.player,blocked) or not eligible(m.b.player,blocked) then endMatch(m,"draw","Preparação cancelada."); return end
+                if now>=m.deadline then endMatch(m,"draw","Tempo de preparação excedido."); return end
+                if Protocol.ready(m.readyA,m.readyB,now,m.deadline)=="start" then startRound(m) end
+                return
+            end
+            if blocked(m.a.player) or blocked(m.b.player) then endMatch(m,"draw","Perfil ou estado indisponível."); return end
             if m.phase=="intermission" then
                 if now>=m.deadline then startRound(m) end
                 return
