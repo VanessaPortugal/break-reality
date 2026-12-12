@@ -15,7 +15,8 @@ local Inventory = require(script.Parent:WaitForChild("InventoryService"))
 local Persistence = require(script.Parent:WaitForChild("PersistenceService"))
 local C = require(shared:WaitForChild("WorldConfig"))
 local World = require(script.Parent:WaitForChild("WorldBuilder"))
-local RANGE = 12
+local Controls=require(shared:WaitForChild("ControlConfig"))
+local RANGE=Controls.RANGE.station
 local COOLDOWN = 2
 local MAX_STATIONS = C.STATION_COUNT
 local old = workspace:FindFirstChild("BR_Prototype")
@@ -41,22 +42,27 @@ local function part(name, size, position, color, anchored)
     p.Parent = world
     return p
 end
-local function prompt(parent, action, object, key)
+local function prompt(parent, action, object, key, kind, owner, range)
     local p = Instance.new("ProximityPrompt")
     p.ActionText, p.ObjectText = action, object
     p.KeyboardKeyCode = key
-    p.MaxActivationDistance = RANGE
+    p.MaxActivationDistance=range
+    p:SetAttribute("BR_PromptKind",kind)
+    p:SetAttribute("BR_OwnerUserId",owner or 0)
+    p.ClickablePrompt=true
     p.RequiresLineOfSight = false
     p.Exclusivity = Enum.ProximityPromptExclusivity.OnePerButton
-    p.GamepadKeyCode = key == Enum.KeyCode.E and Enum.KeyCode.ButtonX or (key == Enum.KeyCode.F and Enum.KeyCode.ButtonY or Enum.KeyCode.ButtonB)
+    p.GamepadKeyCode=kind=="activate" and Enum.KeyCode.ButtonY or Enum.KeyCode.ButtonX
     p.Parent = parent
     return p
 end
-local function near(player, target)
+local function near(player, target, trigger, range)
     local char = player.Character
     local root = char and char:FindFirstChild("HumanoidRootPart")
     local hum = char and char:FindFirstChildOfClass("Humanoid")
-    return root and hum and hum.Health > 0 and (root.Position - target.Position).Magnitude <= RANGE
+    return player.Parent==Players and root and root:IsA("BasePart") and not root.Anchored and hum and hum.Health>0
+        and target.Anchored and target:IsDescendantOf(world) and trigger.Enabled and trigger.Parent==target
+        and (root.Position-target.Position).Magnitude<=range
 end
 local function msg(player, value)
     player:SetAttribute("BR_Status", value)
@@ -68,13 +74,13 @@ local function visualEvent(player,kind,key,target,origin)
         at=workspace:GetServerTimeNow(),
     }))
 end
-local function allowed(player, state, target)
+local function allowed(player, state, target, trigger, range)
     if states[player] ~= state or Impact.isActive(player) or Arena.isActive(player) then return false end
     if not Inventory.ready(player) then msg(player,"Aguarde o carregamento seguro do perfil."); return false end
     local now = os.clock()
     if now - (state.lastRequest or -math.huge) < 0.25 then return false end
     state.lastRequest = now
-    if not near(player, target) then msg(player, "Aproxime-se da estação."); return false end
+    if not near(player,target,trigger,range) then msg(player, "Aproxime-se da estação."); return false end
     return true
 end
 local function ready(player, state)
@@ -89,6 +95,8 @@ local function syncApplied(state, player)
     player:SetAttribute("BR_Applied", #state.applied > 0 and Combinations.labels(state.applied) or "—")
     player:SetAttribute("BR_AppliedCount", #state.applied)
     player:SetAttribute("BR_Combo", #state.applied == 2 and recipe and recipe.label or "—")
+    player:SetAttribute("BR_SelectedApplicable",state.selected~=nil and not table.find(state.applied,state.selected) and #state.applied<2)
+    player:SetAttribute("BR_SelectedKey",state.selected or "")
     state.cube.Color = recipe and recipe.color or Color3.fromRGB(220, 225, 235)
     local visualKey=Combinations.key(state.applied)
     state.cube:SetAttribute("BR_VisualKey", visualKey and ("cube."..visualKey) or "cube.default")
@@ -122,23 +130,36 @@ local function selectProperty(player,id)
     if not state or not Inventory.ready(player) or not Inventory.equip(player,id) then return false end
     state.selected=id
     player:SetAttribute("BR_Selected",Properties[id].label)
+    player:SetAttribute("BR_SelectedKey",id)
+    player:SetAttribute("BR_SelectedApplicable",not table.find(state.applied,id) and #state.applied<2)
     return true
 end
 Inventory.start(world,function(player)
     return Impact.isActive(player) or Arena.isActive(player)
 end,selectProperty,Persistence)
+local function sign(part,content,color,offset)
+    local gui=Instance.new("BillboardGui"); gui.Name="BR_ObjectSign"; gui.Size=UDim2.fromOffset(150,42); gui.StudsOffset=Vector3.new(0,offset,0); gui.MaxDistance=42; gui.Parent=part
+    local t=Instance.new("TextLabel"); t.Size=UDim2.fromScale(1,1); t.BackgroundColor3=Color3.fromRGB(21,25,34); t.BackgroundTransparency=.12; t.TextColor3=color; t.TextScaled=true; t.TextWrapped=true; t.Font=Enum.Font.GothamBold; t.Text=content; t.Parent=gui
+end
+local function tutorial(player,state,event)
+    state.tutorial=Controls.advance(state.tutorial,event,#state.applied)
+    player:SetAttribute("BR_TutorialStep",state.tutorial)
+end
 local sourceIds = {"Elasticity", "Antigravity", "Propulsion"}
 for i, id in ipairs(sourceIds) do
     local def = Properties[id]
     local p = part("Source_" .. id, Vector3.new(6, 5, 6), Vector3.new(C.SOURCE_X[i], C.SOURCE_Y, C.SOURCE_Z), def.color, true)
     p.Material = Enum.Material.Neon
     p:SetAttribute("BR_VisualKey", "property."..id)
-    prompt(p, "Extrair", def.label, Enum.KeyCode.E).Triggered:Connect(function(player)
+    sign(p,def.label.."\nNÚCLEO",def.color,4.5)
+    local extraction=prompt(p,"Extrair",def.label,Enum.KeyCode[Controls.KEYS.extract],"source",0,Controls.RANGE.source)
+    extraction.Triggered:Connect(function(player)
         local state = states[player]
-        if not state or not allowed(player, state, p) or not ready(player, state) then return end
+        if not state or not allowed(player,state,p,extraction,Controls.RANGE.source) or not ready(player, state) then return end
         if not Inventory.discover(player,id) or not selectProperty(player,id) then return end
         msg(player, "Propriedade extraída. Vá à sua bancada.")
         visualEvent(player,"extraction",id,p,nil)
+        tutorial(player,state,"extract")
     end)
 end
 part("ElevatedTarget", Vector3.new(12, 1, 12), Vector3.new(C.TARGET.x,C.TARGET.y,C.TARGET.z), Color3.fromRGB(77, 128, 140), true)
@@ -160,20 +181,27 @@ local function setup(player)
     console.Material=Enum.Material.Metal
     console:SetAttribute("BR_VisualKey","station.console")
     console:SetAttribute("BR_StationIndex",index)
-    local state = {cube = cube, console = console, home = home, index = index, nextAction = 0, token = 0, applied = {}, layout=layout, forwardSign=layout.direction}
+    local state = {cube = cube, console = console, home = home, index = index, tutorial=0, nextAction = 0, token = 0, applied = {}, layout=layout, forwardSign=layout.direction}
     states[player] = state
     player.RespawnLocation = spawn
     player:SetAttribute("BR_Station", index)
     reset(state, player)
-    local label = "Bancada " .. index
+    player:SetAttribute("BR_TutorialStep",0)
+    local label=string.format("Bancada %02d • %s",index,player.DisplayName)
+    sign(console,label,Color3.fromRGB(0,229,255),4)
+    for _,object in ipairs({cube,console}) do object:SetAttribute("BR_OwnerUserId",player.UserId); object:SetAttribute("BR_StationIndex",index) end
     local function control(name, offset, color)
         return part(name .. "_" .. player.UserId, Vector3.new(3, 2, 3), console.Position + Vector3.new(offset, 0, 0), color, true)
     end
     local activate = control("Activate", 5, Color3.fromRGB(45, 140, 85))
     local restart = control("Reset", -5, Color3.fromRGB(145, 65, 65))
     state.activate, state.restart = activate, restart
-    prompt(console, "Aplicar", label, Enum.KeyCode.E).Triggered:Connect(function(actor)
-        if actor ~= player or not allowed(actor, state, console) then return end
+    for _,object in ipairs({activate,restart}) do object:SetAttribute("BR_OwnerUserId",player.UserId); object:SetAttribute("BR_StationIndex",index) end
+    sign(activate,"ATIVAR",Color3.fromRGB(49,219,134),2.2)
+    sign(restart,"REINICIAR",Color3.fromRGB(255,176,32),2.2)
+    local applyPrompt=prompt(console,"Aplicar",label,Enum.KeyCode[Controls.KEYS.apply],"apply",player.UserId,RANGE)
+    applyPrompt.Triggered:Connect(function(actor)
+        if actor ~= player or not allowed(actor,state,console,applyPrompt,RANGE) then return end
         if not state.selected or not Inventory.has(actor,state.selected) then msg(actor, "Extraia ou equipe uma propriedade primeiro."); return end
         local nextIds, reason = Combinations.add(state.applied, state.selected)
         if not nextIds then
@@ -185,6 +213,7 @@ local function setup(player)
         Effects.park(state)
         state.applied = nextIds
         syncApplied(state, actor)
+        tutorial(actor,state,"apply")
         local recipe = Combinations.resolve(nextIds)
         if #nextIds == 2 then
             Inventory.recordRecipe(actor,Combinations.key(nextIds))
@@ -195,8 +224,9 @@ local function setup(player)
             visualEvent(actor,"transfer",state.selected,cube,console)
         end
     end)
-    prompt(activate, "Ativar", label, Enum.KeyCode.F).Triggered:Connect(function(actor)
-        if actor ~= player or not allowed(actor, state, activate) then return end
+    local activation=prompt(activate,"Ativar",label,Enum.KeyCode[Controls.KEYS.activate],"activate",player.UserId,RANGE)
+    activation.Triggered:Connect(function(actor)
+        if actor ~= player or not allowed(actor,state,activate,activation,RANGE) then return end
         local recipe = Combinations.resolve(state.applied)
         if not recipe then msg(actor, "Aplique uma propriedade primeiro."); return end
         if not ready(actor, state) then return end
@@ -209,10 +239,12 @@ local function setup(player)
         end
         cube:SetAttribute("BR_EffectPulse",(cube:GetAttribute("BR_EffectPulse") or 0)+1)
         Inventory.activated(actor,Combinations.key(state.applied))
+        tutorial(actor,state,"activate")
         msg(actor, "Efeito ativado: " .. recipe.label)
     end)
-    prompt(restart, "Reiniciar", label, Enum.KeyCode.R).Triggered:Connect(function(actor)
-        if actor == player and allowed(actor, state, restart) then reset(state, actor) end
+    local resetPrompt=prompt(restart,"Reiniciar",label,Enum.KeyCode[Controls.KEYS.reset],"reset",player.UserId,RANGE)
+    resetPrompt.Triggered:Connect(function(actor)
+        if actor == player and allowed(actor,state,restart,resetPrompt,RANGE) then reset(state, actor) end
     end)
     local function characterAdded(char)
         if state.charConnection then state.charConnection:Disconnect() end
