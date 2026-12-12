@@ -12,6 +12,7 @@ local gui=Instance.new("ScreenGui")
 gui.Name="BR_DuelHUD"
 gui.ResetOnSpawn=false
 gui.DisplayOrder=6
+gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets; gui.ClipToDeviceSafeArea=true
 gui.Parent=player:WaitForChild("PlayerGui")
 
 local panel=Instance.new("Frame")
@@ -72,7 +73,7 @@ local function send(action)
 end
 local function button(text,action,color,order)
     local b=Instance.new("TextButton")
-    b.Name=action
+    b.Name=action; b.Selectable=true
     b.Text=text; b.TextColor3=Color3.fromRGB(255,255,255)
     b.Font=Enum.Font.GothamBold
     b.TextScaled=true; b.TextWrapped=true
@@ -128,11 +129,11 @@ local function refresh()
     stroke.Color=result and U.amber or U.cyan
 end
 UserInputService.InputBegan:Connect(function(input,processed)
-    if processed then return end
+    if processed or UserInputService:GetFocusedTextBox() then return end
     local key=input.KeyCode
     if key==Enum.KeyCode.Q or key==Enum.KeyCode.ButtonY then send("cycle")
-    elseif key==Enum.KeyCode.G or key==Enum.KeyCode.ButtonR2 then send("attack")
-    elseif key==Enum.KeyCode.L or key==Enum.KeyCode.ButtonB then send("leave") end
+    elseif key==Enum.KeyCode.G or (key==Enum.KeyCode.ButtonX and player:GetAttribute("BR_DuelMode")=="match") then send("attack")
+    elseif key==Enum.KeyCode.L then send("leave") end
 end)
 for _,n in ipairs({"Mode","Phase","Round","Score","OtherScore","Other","Recipe","EndsAt","AttackAt","ProtectedAt","Down","Status","ResultUntil"}) do
     player:GetAttributeChangedSignal("BR_Duel"..n):Connect(refresh)
