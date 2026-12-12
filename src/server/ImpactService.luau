@@ -8,7 +8,7 @@ local Impact = {}
 local records, active = {}, {}
 local activeCount = 0
 local started = false
-local floor, resolveRecipe
+local floor, resolveRecipe, blockedByArena
 local pads = {}
 local function tell(player, text)
     player:SetAttribute("BR_ImpactStatus", text)
@@ -87,7 +87,7 @@ local function watch(player)
 end
 local function tryImpact(player, pad, contact)
     local rec = records[player]
-    if not rec or player.Parent ~= Players or not pads[pad] or not pad:IsDescendantOf(workspace) or not pad.Anchored then return end
+    if (blockedByArena and blockedByArena(player)) or not rec or player.Parent ~= Players or not pads[pad] or not pad:IsDescendantOf(workspace) or not pad.Anchored then return end
     local now = os.clock()
     if now - rec.lastRequest < Rules.REQUEST_INTERVAL then return end
     rec.lastRequest = now
@@ -136,10 +136,11 @@ local function part(parent, name, size, position, color)
     p.Parent = parent
     return p
 end
-function Impact.start(world, resolver)
+function Impact.start(world, resolver, blocked)
     assert(not started, "Impact already started")
     started = true
     resolveRecipe = resolver
+    blockedByArena = blocked
     Ragdoll.init()
     local zone = Instance.new("Folder")
     zone.Name = "P03_ImpactZone"
