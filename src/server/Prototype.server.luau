@@ -101,6 +101,7 @@ spawn.Size = Vector3.new(8, 1, 8)
 spawn.Position = Vector3.new(C.SPAWN.x,C.SPAWN.y,C.SPAWN.z)
 spawn.Color = Color3.fromRGB(0,229,255)
 spawn.Material = Enum.Material.SmoothPlastic
+spawn.Transparency = 1
 spawn:SetAttribute("BR_VisualKey","spawn.pad")
 spawn.Anchored = true
 spawn.Neutral = true
@@ -145,6 +146,7 @@ local function setup(player)
     local console = part("Console_" .. player.UserId, Vector3.new(4, 2, 3), Vector3.new(layout.x,layout.y-1,layout.consoleZ), Color3.fromRGB(41, 102, 103), true)
     cube.CollisionGroup = CUBES
     cube:SetAttribute("BR_EffectPulse",0)
+    console.Material=Enum.Material.Metal
     console:SetAttribute("BR_VisualKey","station.console")
     console:SetAttribute("BR_StationIndex",index)
     local state = {cube = cube, console = console, home = home, index = index, nextAction = 0, token = 0, applied = {}, layout=layout, forwardSign=layout.direction}
