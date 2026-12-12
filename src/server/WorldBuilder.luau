@@ -9,6 +9,7 @@ local C=require(shared:WaitForChild("WorldConfig"))
 local Kit=require(script.Parent:WaitForChild("ArchitectureKit"))
 local Plan=require(script.Parent:WaitForChild("WorldPlan"))
 local W={}
+local Guard=require(script.Parent:WaitForChild("ActionGuard"))
 local GUARD="BR_WalkBarrier"
 local function color(key)
     local hex=assert(Kit.PALETTE[key],"unknown palette key")
@@ -168,7 +169,9 @@ function W.startRecovery(spawn,blocked)
                             local h=hum.HipHeight+root.Size.Y/2+1
                             if not C.finite(h) then h=5 end
                             hum.Sit=false
+                            Guard.rebase(player)
                             char:PivotTo(CFrame.new(C.SPAWN.x,C.ZONES.SPAWN.floor+math.clamp(h,4,14),C.SPAWN.z))
+                            Guard.rebase(player)
                             root.AssemblyLinearVelocity=Vector3.zero
                             root.AssemblyAngularVelocity=Vector3.zero
                             player.RespawnLocation=spawn
