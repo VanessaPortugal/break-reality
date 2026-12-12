@@ -67,7 +67,6 @@ local feedback=U.label(top,"Feedback","",13); feedback.Position=UDim2.fromOffset
 local menu=U.button(gui,"OpenMenu","Menu",false); menu.AnchorPoint=Vector2.new(1,0); menu.Position=UDim2.new(1,-8,0,8); menu.Size=UDim2.fromOffset(72,44)
 local slots=U.panelFrame(gui,"Properties"); slots.AnchorPoint=Vector2.new(.5,1); slots.Position=UDim2.new(.5,0,1,-12); slots.Size=UDim2.fromOffset(216,56)
 local slotViews={}
-local catalog=require(shared:WaitForChild("InventoryPresentation"))
 for i,id in ipairs(P.PROPERTIES) do
     local f=U.panelFrame(slots,id); f.Position=UDim2.fromOffset((i-1)*72+3,3); f.Size=UDim2.fromOffset(66,50)
     local icon=U.icon(f,id); icon.Position=UDim2.fromOffset(21,3); icon.Size=UDim2.fromOffset(24,24)
@@ -95,6 +94,8 @@ local function currentZone()
 end
 local Http=game:GetService("HttpService")
 local inv=nil
+local toastUntil=0
+local toastMessage=""
 local function inventory()
     local raw=player:GetAttribute("BR_Inventory")
     if type(raw)~="string" then inv=nil; return end
@@ -103,6 +104,11 @@ local function inventory()
 end
 player:GetAttributeChangedSignal("BR_Inventory"):Connect(inventory)
 inventory()
+player:GetAttributeChangedSignal("BR_InventoryStatus"):Connect(function()
+    local message=player:GetAttribute("BR_InventoryStatus")
+    local kind=P.feedback(message)
+    if kind=="unlock" or kind=="error" then toastMessage=message; toastUntil=os.clock()+3 end
+end)
 local function update()
     local mode=player:GetAttribute("BR_DuelMode")
     local blocked=not P.canOpen(mode,player:GetAttribute("BR_Ragdoll"))
@@ -114,6 +120,7 @@ local function update()
     local remaining=P.remaining(player:GetAttribute("BR_ReadyAt"),now)
     selected.Text=string.format("Selecionada: %s | Aplicado %s/2: %s\nCombinação: %s • %.1fs",tostring(player:GetAttribute("BR_Selected") or "—"),tostring(player:GetAttribute("BR_AppliedCount") or 0),tostring(player:GetAttribute("BR_Applied") or "—"),tostring(player:GetAttribute("BR_Combo") or "—"),remaining)
     local status=tostring(player:GetAttribute("BR_Status") or "")
+    if os.clock()<toastUntil then status=toastMessage end
     if z=="SECTOR ZERO / TRAIN" or player:GetAttribute("BR_Ragdoll")==true then
         status=tostring(player:GetAttribute("BR_ImpactStatus") or status).." • Proteção "..string.format("%.1fs",P.remaining(player:GetAttribute("BR_ImpactReadyAt"),now))
     end
@@ -122,8 +129,9 @@ local function update()
     feedback.Text=status
     for id,f in pairs(slotViews) do
         f.BackgroundColor3=inv and inv.equipped==id and U.edge or U.bg
-        f.Name=inv and inv.discovered[id]==true and id or id.."_Locked"
         f.PropertyIcon.Visible=inv~=nil and inv.discovered[id]==true
+        local label=f:FindFirstChild("Name")
+        if label and label:IsA("TextLabel") then label.TextColor3=inv and inv.discovered[id]==true and U.text or U.muted end
     end
     -- On narrow screens reserve 88 px for the menu so text never overlaps.
     top.Size=UDim2.new(1,-96,0,116)
