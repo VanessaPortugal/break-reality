@@ -15,6 +15,11 @@ function R.travel(dx,dz,dt,walk,credit)
     local distance=math.sqrt(dx*dx+dz*dz)
     return distance<=available,math.max(0,available-distance)
 end
+-- Fast upward displacement only; downward free fall is not cheating.
+function R.vertical(dy,dt)
+    if not R.finite(dy) or not R.finite(dt) or dt<=0 then return false end
+    return dt>1.5 or dy<=75*dt+12
+end
 function R.distance(n,limit)
     return R.finite(n) and R.finite(limit) and n>=0 and n<=limit
 end
