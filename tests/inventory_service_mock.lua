@@ -10,7 +10,7 @@ local mt={}
 local function vector(x,y,z) return setmetatable({X=x,Y=y,Z=z,Magnitude=math.sqrt(x*x+y*y+z*z)},mt) end
 mt.__sub=function(a,b) return vector(a.X-b.X,a.Y-b.Y,a.Z-b.Z) end
 Vector3={new=vector}; Color3={fromRGB=function(...) return {...} end}
-Enum={Material={Neon=1},KeyCode={E=1,ButtonX=2}}
+Enum={Material={Neon=1},KeyCode={E=1,ButtonX=2},ProximityPromptExclusivity={OnePerButton=1}}
 workspace={}; local world={Parent=workspace}; local shared={WaitForChild=function(_,name) return name end}
 local players={PlayerAdded=signal(),PlayerRemoving=signal(),members={}}
 function players:GetPlayers() return self.members end
@@ -19,7 +19,7 @@ local http={JSONEncode=function(_,s) return s end}
 game={GetService=function(_,name) return ({Players=players,ReplicatedStorage=replicated,HttpService=http})[name] end}
 local created={}
 Instance={new=function(class)
-    local o={class=class,OnServerEvent=signal(),Triggered=signal()}
+    local o={class=class,Enabled=true,OnServerEvent=signal(),Triggered=signal()}
     function o:SetAttribute(k,v) self[k]=v end
     function o:IsDescendantOf(target) return self.Parent==world and target==workspace end
     created[class]=o
@@ -111,7 +111,13 @@ a.root.Position=vector(C.TERMINAL.x,C.TERMINAL.y,C.TERMINAL.z); a.blocked=true; 
 check(S.export(a).xp==before,"terminal blocked in combat")
 a.blocked=false; a.hum.Health=0; investigate(a)
 check(S.export(a).xp==before,"terminal dead refused")
-a.hum.Health=100; investigate(a)
+a.hum.Health=100
+created.ProximityPrompt.Enabled=false; investigate(a); check(S.export(a).xp==before,"disabled terminal rejected")
+created.ProximityPrompt.Enabled=true
+created.Part.Anchored=false; investigate(a); check(S.export(a).xp==before,"unanchored terminal rejected")
+created.Part.Anchored=true
+ a.root.Position=vector(C.TERMINAL.x+10,C.TERMINAL.y,C.TERMINAL.z); investigate(a); check(S.export(a).xp==before,"new range enforced")
+ a.root.Position=vector(C.TERMINAL.x,C.TERMINAL.y,C.TERMINAL.z); investigate(a)
 check(S.has(a,"Propulsion") and S.export(a).xp==before+50,"near terminal unlock")
 investigate(a); check(S.export(a).xp==before+50,"terminal reward once")
 check(S.export(b).xp==0 and not S.has(b,"Propulsion"),"second player untouched")
