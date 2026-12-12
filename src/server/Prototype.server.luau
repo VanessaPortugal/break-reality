@@ -53,7 +53,8 @@ local function prompt(parent, action, object, key, kind, owner, range)
     p.ClickablePrompt=true
     p.RequiresLineOfSight = false
     p.Exclusivity = Enum.ProximityPromptExclusivity.OnePerButton
-    p.GamepadKeyCode = key == Enum.KeyCode.E and Enum.KeyCode.ButtonX or (key == Enum.KeyCode.F and Enum.KeyCode.ButtonY or Enum.KeyCode.ButtonB)
+    p.GamepadKeyCode = (kind=="source" or kind=="apply") and Enum.KeyCode.ButtonX or (kind=="activate" and Enum.KeyCode.ButtonY or Enum.KeyCode.ButtonL2)
+    if kind=="activate" then p.UIOffset=Vector2.new(0,-30) elseif kind=="reset" then p.UIOffset=Vector2.new(0,30) end
     p.Parent = parent
     return p
 end
