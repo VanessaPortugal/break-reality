@@ -5,6 +5,7 @@ local UserInputService=game:GetService("UserInputService")
 local player=Players.LocalPlayer
 local shared=ReplicatedStorage:WaitForChild("BreakReality")
 local P=require(shared:WaitForChild("PresentationRules"))
+local Controls=require(shared:WaitForChild("ControlConfig"))
 local remote=shared:WaitForChild("BR_InventoryAction")
 local world=workspace:WaitForChild("BR_Prototype")
 local function apply(item)
@@ -20,7 +21,7 @@ end
 world.DescendantAdded:Connect(apply)
 player:GetAttributeChangedSignal("BR_LocalQuality"):Connect(refresh)
 UserInputService.InputBegan:Connect(function(input,processed)
-    if not processed and input.KeyCode==Enum.KeyCode.K and P.canOpen(player:GetAttribute("BR_DuelMode"),player:GetAttribute("BR_Ragdoll")) then
+    if not processed and input.KeyCode==Enum.KeyCode[Controls.KEYS.quality] and not UserInputService:GetFocusedTextBox() and P.canOpen(player:GetAttribute("BR_DuelMode"),player:GetAttribute("BR_Ragdoll")) then
         remote:FireServer("preference","quality",P.nextQuality(player:GetAttribute("BR_LocalQuality") or "low"))
     end
 end)
