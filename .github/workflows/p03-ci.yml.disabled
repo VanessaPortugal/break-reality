@@ -49,6 +49,8 @@ jobs:
             echo "Compile: $file"
             luau-compile "$file" >/dev/null
           done
+      - name: Luau static analysis of engine-independent rules
+        run: luau-analyze src/server/ImpactRules.luau tests/impact_rules_native.luau
       - name: Native Luau policy tests (no Roblox engine)
         run: luau tests/impact_rules_native.luau
       - name: Regression tests with Lua 5.4 mocks
