@@ -117,15 +117,17 @@ function Inventory.start(world,blocked,onEquip,adapter)
     local prompt=Instance.new("ProximityPrompt")
     prompt.ActionText="Investigar"
     prompt.ObjectText="Terminal de exploração"
-    prompt.MaxActivationDistance=12
+    prompt.MaxActivationDistance=9
+    prompt:SetAttribute("BR_PromptKind","terminal"); prompt:SetAttribute("BR_OwnerUserId",0)
+    prompt.Exclusivity=Enum.ProximityPromptExclusivity.OnePerButton; prompt.ClickablePrompt=true
     prompt.KeyboardKeyCode=Enum.KeyCode.E
     prompt.GamepadKeyCode=Enum.KeyCode.ButtonX
     prompt.RequiresLineOfSight=false
     prompt.Parent=terminal
     prompt.Triggered:Connect(function(player)
-        if not request(player) or blocked(player) or not terminal:IsDescendantOf(workspace) then return end
+        if not request(player) or blocked(player) or not terminal:IsDescendantOf(workspace) or not terminal.Anchored or not prompt.Enabled or prompt.Parent~=terminal then return end
         local root=liveRoot(player)
-        if not root or not ((root.Position-terminal.Position).Magnitude<=12) then return end
+        if not root or not ((root.Position-terminal.Position).Magnitude<=9) then return end
         local s=active(player)
         if not s then return end
         if Rules.explore(s) then sync(player,s); status(player,"Terminal descoberto! Desafio e recompensa registrados.")
