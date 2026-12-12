@@ -122,7 +122,7 @@ for _,id in ipairs({"first_discovery","first_activation","explore_beacon","first
 
 local function setVisible(visible)
     panel.Visible=visible
-    player:SetAttribute("BR_LocalInventoryOpen",visible)
+    if player:GetAttribute("BR_LocalInventoryOpen")~=visible then player:SetAttribute("BR_LocalInventoryOpen",visible) end
     if visible then U.animate(panel,player:GetAttribute("BR_LocalReducedMotion")==true) end
 end
 local function refresh()
@@ -132,12 +132,14 @@ local function refresh()
     local encoded=player:GetAttribute("BR_Inventory")
     if type(encoded)~="string" then summary.Text="Aguardando dados…"; return end
     local ok,s=pcall(function() return HttpService:JSONDecode(encoded) end)
-    if not ok or not P.inventory(s) then return end
+    if not ok or not P.inventory(s) then summary.Text="Dados de pesquisa indisponíveis."; track.Visible=false; return end
     summary.Text=string.format("Nível %d • %d XP / %d XP\nCréditos de pesquisa: %d (sem loja)",s.level,s.xp,s.nextLevelXP,s.credits)
     local ratio=P.progress(s)
     track.Visible=ratio~=nil
     fill.Size=UDim2.fromScale(ratio or 0,1)
     status.Text=tostring(player:GetAttribute("BR_InventoryStatus") or "")
+    local kind=P.feedback(status.Text)
+    status.TextColor3=kind=="error" and U.amber or (kind=="unlock" and U.cyan or muted)
     for id,row in pairs(rows) do
         local unlocked=false
         local stateText=""
