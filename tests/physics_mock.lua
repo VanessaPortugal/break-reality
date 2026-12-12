@@ -47,4 +47,11 @@ check(#cube:GetChildren()==0 and cube.Anchored and cube.CustomPhysicalProperties
 check(cube.CFrame==state.home and cube.AssemblyLinearVelocity==Vector3.zero and cube.AssemblyAngularVelocity==Vector3.zero,'reset location and velocity')
 cube.allowOwner=false
 check(E.activate(state,b,.95)==false and cube.Anchored and #cube:GetChildren()==0,'ownership failure is safe')
+cube.allowOwner=true
+state.forwardSign=-1
+check(E.activate(state,b,.95),'mirrored lane activation')
+check(cube.impulse.Y==33 and cube.impulse.Z==-54,'mirrored horizontal impulse only')
+E.park(state)
+state.forwardSign=1
+check(E.activate(state,b,.95) and cube.impulse.Z==54,'positive lane preserved')
 print('Physics lifecycle mock checks passed: '..n..' (no Roblox physics engine)')
