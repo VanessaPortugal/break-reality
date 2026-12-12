@@ -27,10 +27,9 @@ if old then old:Destroy() end
 local world = Instance.new("Folder")
 world.Name = "BR_Prototype"
 world.Parent = workspace
-local stations = {}
+local Allocation=require(script.Parent:WaitForChild("StationAllocation"))
+local slots=Allocation.new(MAX_STATIONS)
 local states = {}
-local pending = {}
-local pendingSerial=0
 -- Cubes never push avatars or one another; anchored scenery remains solid.
 local CUBES, AVATARS = "BR_Cubes", "BR_Avatars"
 for _, group in {CUBES, AVATARS} do
@@ -174,13 +173,8 @@ part("ElevatedTarget", Vector3.new(12, 1, 12), Vector3.new(C.TARGET.x,C.TARGET.y
 local function setup(player)
     if states[player] then return end
     player.RespawnLocation = spawn
-    local index
-    for i = 1, MAX_STATIONS do if not stations[i] then index = i; break end end
-    if not index then
-        if not pending[player] then pendingSerial+=1; pending[player]=pendingSerial end
-        msg(player, "Laboratório cheio. Aguardando bancada."); return end
-    pending[player] = nil
-    stations[index] = player
+    local index=slots.claim(player)
+    if not index then msg(player,"Laboratório cheio. Aguardando bancada."); return end
     local layout = C.station(index)
     local home = Vector3.new(layout.x, layout.y, layout.z)
     local cube = part("Cube_" .. player.UserId, Vector3.new(3, 3, 3), home, Color3.fromRGB(220, 225, 235), true)
@@ -278,10 +272,10 @@ end
 Players.PlayerAdded:Connect(setup)
 for _, player in Players:GetPlayers() do setup(player) end
 Players.PlayerRemoving:Connect(function(player)
-    pending[player] = nil
+    local nextPlayer=slots.release(player,function(p) return p.Parent==Players end)
     local state = states[player]
     if not state then return end
-    states[player], stations[state.index] = nil, nil
+    states[player]=nil
     if state.charConnection then state.charConnection:Disconnect() end
     if state.spawnConnection then state.spawnConnection:Disconnect() end
     if state.deathConnection then state.deathConnection:Disconnect() end
@@ -290,10 +284,6 @@ Players.PlayerRemoving:Connect(function(player)
     state.console:Destroy()
     state.activate:Destroy()
     state.restart:Destroy()
-    local nextPlayer,nextOrder=nil,math.huge
-    for waiting,order in pending do
-        if waiting.Parent==Players and order<nextOrder then nextPlayer,nextOrder=waiting,order end
-    end
     if nextPlayer then setup(nextPlayer) end
 end)
 
