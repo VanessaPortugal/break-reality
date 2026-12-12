@@ -84,7 +84,7 @@ local rc=modules.RegionConfig
 assert(rc.TARGET_HALF*2==1536 and #rc.PACKAGES==0)
 local alloc=modules.StationAllocation.new(1)
 assert(alloc.claim("a")==1 and alloc.claim("b")==nil)
-assert(alloc.release("a")=="b" and alloc.claim("b")==1)
+assert(alloc.release("a",function() return true end)=="b" and alloc.claim("b")==1)
 local visual=Instance.new("Model")
 local part=Instance.new("Part")
 part.Parent=visual
