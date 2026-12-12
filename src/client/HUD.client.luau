@@ -87,7 +87,7 @@ local function show(which)
     if overlay.Visible then
         scroll.CanvasPosition=Vector2.zero; U.animate(card,reduced())
         if UserInputService.PreferredInput==Enum.PreferredInput.Gamepad and which~="loading" then
-            GuiService.SelectedObject=which=="home" and enter or back
+            GuiService.SelectedObject=which=="home" and enter or (which=="settings" and quality or back)
         end
     elseif GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(overlay) then GuiService.SelectedObject=nil end
 end
@@ -167,6 +167,7 @@ local function update()
     local mode=player:GetAttribute("BR_DuelMode")
     local blocked=not P.canOpen(mode,player:GetAttribute("BR_Ragdoll"))
     if blocked and page~="closed" and loaded then show("closed") end
+    if overlay.Visible then layoutMenu() end
     if cameraState and (spawnRoot()~=cameraState.root or (cameraState.root.Position-cameraState.start).Magnitude>3 or workspace.CurrentCamera~=cameraState.camera) then show("closed") end
     if cameraState and reduced() then restoreCamera() end
     local showingResult=mode=="result" and P.remaining(player:GetAttribute("BR_DuelResultUntil"),workspace:GetServerTimeNow())>0
