@@ -19,6 +19,13 @@ function D.copy(t)
     for k,v in pairs(t) do out[k]=type(v)=="table" and D.copy(v) or v end
     return out
 end
+local profileFields={schemaVersion=true,revision=true,xp=true,credits=true,discovered=true,recipes=true,completed=true,equipped=true}
+local envelopeFields={version=true,generation=true,sequence=true,owner=true,expires=true,profile=true,preferences=true}
+local preferenceFields={quality=true,reducedMotion=true}
+local function known(t,fields)
+    for k in pairs(t) do if not fields[k] then return false end end
+    return true
+end
 local function map(m,allowed)
     if type(m)~="table" then return false end
     for k,v in pairs(m) do if not allowed[k] or v~=true then return false end end
@@ -27,7 +34,7 @@ end
 -- All MVP awards are finite and represented by the existing P05 ledger.
 -- Refuse inconsistent/unknown records rather than silently dropping data.
 function D.validProfile(p)
-    if type(p)~="table" or p.schemaVersion~=1 or not D.integer(p.revision) or not D.integer(p.xp) or not D.integer(p.credits)
+    if type(p)~="table" or not known(p,profileFields) or p.schemaVersion~=1 or not D.integer(p.revision) or not D.integer(p.xp) or not D.integer(p.credits)
         or not map(p.discovered,properties) or not map(p.recipes,recipes) or not map(p.completed,rewards)
         or type(p.equipped)~="string" or (p.equipped~="" and not p.discovered[p.equipped]) then return false end
     local xp,credits=0,0
@@ -49,7 +56,7 @@ function D.defaults()
     return {quality="low",reducedMotion=false}
 end
 function D.validPreferences(p)
-    return type(p)=="table" and (p.quality=="low" or p.quality=="medium" or p.quality=="high") and type(p.reducedMotion)=="boolean"
+    return type(p)=="table" and known(p,preferenceFields) and (p.quality=="low" or p.quality=="medium" or p.quality=="high") and type(p.reducedMotion)=="boolean"
 end
 function D.preference(p,key,value)
     if not D.validPreferences(p) then return nil end
@@ -73,18 +80,22 @@ function D.decode(raw,newProfile)
         return {version=2,generation=0,sequence=0,owner="",expires=0,profile=clean(raw),preferences=D.defaults()}
     end
     if raw.version~=2 then return nil,"unsupported_version" end
-    if not D.integer(raw.generation) or not D.integer(raw.sequence) or not D.integer(raw.expires)
+    if not known(raw,envelopeFields) or not D.integer(raw.generation) or not D.integer(raw.sequence) or not D.integer(raw.expires)
         or type(raw.owner)~="string" or #raw.owner>160
         or (raw.owner=="" and raw.expires~=0) or (raw.owner~="" and raw.expires==0)
         or not D.validProfile(raw.profile) or not D.validPreferences(raw.preferences) then return nil,"invalid_record" end
     return {version=2,generation=raw.generation,sequence=raw.sequence,owner=raw.owner,expires=raw.expires,profile=clean(raw.profile),preferences={quality=raw.preferences.quality,reducedMotion=raw.preferences.reducedMotion}}
 end
-function D.acquire(raw,defaultProfile,token,now)
+function D.acquire(raw,defaultProfile,token,now,recoveryOnly)
     if type(token)~="string" or token=="" or #token>160 or not D.integer(now) then return nil,"invalid_session" end
+    if recoveryOnly and (type(raw)~="table" or raw.version~=2 or raw.owner~=token or not D.integer(raw.expires) or raw.expires<=now) then return nil,"not_owned" end
     local r,why=D.decode(raw,defaultProfile)
     if not r then return nil,why end
     if r.owner~="" and r.owner~=token and r.expires>now then return nil,"locked" end
-    if r.owner~=token or r.expires<=now then r.generation=r.generation+1; r.sequence=0 end
+    if r.owner~=token or r.expires<=now then
+        if r.generation>=9007199254740991 then return nil,"invalid_record" end
+        r.generation=r.generation+1; r.sequence=0
+    end
     r.owner=token; r.expires=now+D.LEASE
     return r
 end
