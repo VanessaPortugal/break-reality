@@ -291,11 +291,11 @@ function Arena.start(world, blocked)
     folder.Name="P04_Arena"; folder.Parent=world
     gate=makePart(folder,"DuelGate",Vector3.new(8,1,8),Vector3.new(C.GATE.x,C.GATE.y,C.GATE.z),Color3.fromRGB(255,145,66))
     assert(location.half==Rules.HALF,"arena competitive dimensions changed")
-    ring=makePart(folder,"DuelRing",Vector3.new(Rules.HALF*2,1,Rules.HALF*2),Vector3.new(location.x,location.floor-0.5,location.z),Color3.fromRGB(45,54,72))
+    ring=makePart(folder,"DuelRing",Vector3.new(Rules.HALF*2,1,Rules.HALF*2),Vector3.new(location.x,location.floor-0.5,location.z),Color3.fromRGB(34,40,51))
     local line=makePart(folder,"CenterLine",Vector3.new(0.2,0.05,Rules.HALF*2),Vector3.new(location.x,location.floor+0.03,location.z),Color3.fromRGB(230,230,235))
     line.CanCollide=false; line.CanTouch=false; line.CanQuery=false
     for _,side in ipairs({-1,1}) do
-        local marker=makePart(folder,"SpawnMark",Vector3.new(5,0.05,5),Vector3.new(location.x+side*9,location.floor+0.04,location.z),side<0 and Color3.fromRGB(80,160,255) or Color3.fromRGB(255,120,80))
+        local marker=makePart(folder,"SpawnMark",Vector3.new(5,0.05,5),Vector3.new(location.x+side*9,location.floor+0.04,location.z),side<0 and Color3.fromRGB(0,229,255) or Color3.fromRGB(255,139,53))
         marker.CanCollide=false; marker.CanTouch=false; marker.CanQuery=false
     end
     local prompt=Instance.new("ProximityPrompt")
