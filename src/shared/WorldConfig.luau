@@ -40,6 +40,22 @@ C.ARENA=table.freeze({x=-160,z=32,floor=16,half=20})
 C.TERMINAL=table.freeze({x=0,y=18.5,z=40})
 C.TARGET=table.freeze({x=0,y=29,z=28})
 C.CORE=table.freeze({x=0,y=38,z=0})
+-- Technical placements. Adjusted capsules and training display samples avoid gameplay lanes.
+C.ART=table.freeze({
+    {id="BR-MCH-001",x=-24,y=16,z=20,yaw=90},
+    {id="BR-MCH-001",x=-24,y=16,z=-20,yaw=90},
+    {id="BR-MCH-002",x=24,y=16,z=20,yaw=-90},
+    {id="BR-MCH-002",x=24,y=16,z=-20,yaw=-90},
+    {id="BR-MCH-003",x=0,y=16,z=28,yaw=0},
+    {id="BR-MCH-004",x=-44,y=16,z=0,yaw=0},
+    {id="BR-MCH-004",x=44,y=16,z=0,yaw=0},
+    {id="BR-MCH-005",x=0,y=16,z=-44,yaw=0},
+    {id="BR-INT-004",x=-16,y=12,z=-176,yaw=90},
+    {id="BR-INT-004",x=16,y=12,z=-176,yaw=-90},
+    {id="BR-INT-007",x=-200,y=16,z=-154,yaw=0},
+    {id="BR-INT-008",x=-195,y=16,z=-154,yaw=0},
+    {id="BR-INT-009",x=-190,y=16,z=-154,yaw=0},
+})
 C.SOURCE_X=table.freeze({-22,0,22})
 C.SOURCE_Y=19
 C.SOURCE_Z=0
