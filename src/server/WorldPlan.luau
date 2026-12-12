@@ -37,18 +37,25 @@ function P.build(C,K)
         if openLow then segment(low,openLow); segment(openHigh,high) else segment(low,high) end
     end
     for _,id in ipairs({"LAB","SPAWN","TRAIN"}) do platform(id) end
-    side("LAB","x",-48,-48,48,-43,-21)
-    side("LAB","x",48,-48,48)
-    side("LAB","z",-48,-48,48,-9,9)
-    side("LAB","z",48,-48,48)
-    side("SPAWN","x",-32,-200,-152)
-    side("SPAWN","x",32,-200,-152)
-    side("SPAWN","z",-200,-32,32)
-    side("SPAWN","z",-152,-32,32,-9,9)
-    side("TRAIN","x",-208,-160,-64)
-    side("TRAIN","x",-112,-160,-64,-123,-101)
-    side("TRAIN","z",-160,-208,-112)
-    side("TRAIN","z",-64,-208,-112)
+    -- Derive perimeter coordinates from the shared technical zone dimensions.
+    local function perimeter(id,west,east,south,north)
+        local z=C.ZONES[id]
+        local minX,maxX=z.x-z.width/2,z.x+z.width/2
+        local minZ,maxZ=z.z-z.depth/2,z.z+z.depth/2
+        local function edge(axis,fixed,lo,hi,opening)
+            if opening then side(id,axis,fixed,lo,hi,opening.center-opening.half,opening.center+opening.half)
+            else side(id,axis,fixed,lo,hi) end
+        end
+        edge("x",minX,minZ,maxZ,west)
+        edge("x",maxX,minZ,maxZ,east)
+        edge("z",minZ,minX,maxX,south)
+        edge("z",maxZ,minX,maxX,north)
+    end
+    local south=C.BRIDGES.SOUTH
+    local training=C.BRIDGES.TRAIN_ACCESS
+    perimeter("LAB",{center=training.az,half=training.width/2+5},nil,{center=south.bx,half=south.width/2+1},nil)
+    perimeter("SPAWN",nil,nil,nil,{center=south.ax,half=south.width/2+1})
+    perimeter("TRAIN",nil,{center=training.bz,half=training.width/2+5},nil,nil)
     local atan2=math.atan2 or math.atan
     local function bridge(id)
         local b=C.BRIDGES[id]
@@ -77,19 +84,19 @@ function P.build(C,K)
     local lab=C.ZONES.LAB
     for _,x in ipairs({-40,40}) do
         for _,z in ipairs({-40,0,40}) do
-            model("BR-ARC-005",x,lab.floor,z,0)
-            solid("Tower",x,lab.floor+24,z,3,24,3,"Concrete","Titanium","decor")
+            model("BR-ARC-005",lab.x+x,lab.floor,lab.z+z,0)
+            solid("Tower",lab.x+x,lab.floor+24,lab.z+z,3,24,3,"Concrete","Titanium","decor")
         end
     end
     for _,x in ipairs({-24,-8,8,24}) do
-        model("BR-ARC-003",x,lab.floor,47,0)
-        if math.abs(x)>8 then model("BR-ARC-003",x,lab.floor,-47,180) end
+        model("BR-ARC-003",lab.x+x,lab.floor,lab.z+lab.depth/2-1,0)
+        if math.abs(x)>8 then model("BR-ARC-003",lab.x+x,lab.floor,lab.z-lab.depth/2+1,180) end
     end
     -- Open central canopy, ring at Y58 (no player-accessible mezzanine).
     for i=0,7 do
         local a=i*math.pi/4
-        solid("CrownSegment",32*math.cos(a),58,32*math.sin(a),25,4,6,"Metal","Graphite","decor",0,90-math.deg(a))
-        solid("CrownLight",32*math.cos(a),55.9,32*math.sin(a),24,0.2,2,"Neon","Violet","detail",0,90-math.deg(a))
+        solid("CrownSegment",lab.x+32*math.cos(a),C.CROWN_Y,lab.z+32*math.sin(a),25,4,6,"Metal","Graphite","decor",0,90-math.deg(a))
+        solid("CrownLight",lab.x+32*math.cos(a),C.CROWN_Y-2.1,lab.z+32*math.sin(a),24,0.2,2,"Neon","Violet","detail",0,90-math.deg(a))
     end
     model("BR-MCH-006",C.CORE.x,C.CORE.y,C.CORE.z,0)
     for _,placement in ipairs(C.ART) do model(placement.id,placement.x,placement.y,placement.z,placement.yaw) end
@@ -106,28 +113,28 @@ function P.build(C,K)
     for i,x in ipairs(C.SOURCE_X) do
         model("BR-INT-006",x,lab.floor+5.6,C.SOURCE_Z,0,colors[i])
     end
-    model("BR-ARC-013",0,lab.floor+8,-42,0,nil,"SECTOR ZERO  /  LAB")
-    model("BR-ARC-013",-45,lab.floor+3,-32,90,nil,"TRAINING")
-    model("BR-ARC-013",0,lab.floor+4,44,180,nil,"RESEARCH  /  TERMINAL")
+    model("BR-ARC-013",lab.x,lab.floor+8,lab.z-lab.depth/2+6,0,nil,"SECTOR ZERO  /  LAB")
+    model("BR-ARC-013",training.ax+3,lab.floor+3,training.az,90,nil,"TRAINING")
+    model("BR-ARC-013",C.TERMINAL.x,lab.floor+4,C.TERMINAL.z+4,180,nil,"RESEARCH  /  TERMINAL")
     -- Spawn: arrival pad is the real SpawnLocation; this is its visual trim.
     local sp=C.ZONES.SPAWN
     model("BR-INT-001",C.SPAWN.x,sp.floor+0.5,C.SPAWN.z,0)
-    model("BR-MCH-005",0,sp.floor,-156,0)
-    model("BR-ARC-013",0,sp.floor+8,-155,0,nil,"SECTOR ZERO  /  LAB →")
-    model("BR-ARC-013",20,sp.floor+3,-190,180,nil,"PVP  /  OPTIONAL")
+    model("BR-MCH-005",sp.x,sp.floor,south.az-4,0)
+    model("BR-ARC-013",sp.x,sp.floor+8,south.az-3,0,nil,"SECTOR ZERO  /  LAB →")
+    model("BR-ARC-013",C.GATE.x,sp.floor+3,C.GATE.z-6,180,nil,"PVP  /  OPTIONAL")
     for _,x in ipairs({-24,24}) do
-        for _,z in ipairs({-194,-158}) do model("BR-ARC-005",x,sp.floor,z,0) end
+        for _,z in ipairs({-18,18}) do model("BR-ARC-005",sp.x+x,sp.floor,sp.z+z,0) end
     end
-    for _,z in ipairs({-190,-162}) do
-        model("BR-ARC-014",0,sp.floor+0.015,z,90)
+    for _,z in ipairs({-14,14}) do
+        model("BR-ARC-014",sp.x,sp.floor+0.015,sp.z+z,90)
     end
     -- Training gallery: visual prototypes outside pad trajectories/recovery.
     local tr=C.ZONES.TRAIN
-    for _,x in ipairs({-200,-120}) do
-        for _,z in ipairs({-152,-72}) do model("BR-ARC-005",x,tr.floor,z,0) end
+    for _,x in ipairs({-40,40}) do
+        for _,z in ipairs({-40,40}) do model("BR-ARC-005",tr.x+x,tr.floor,tr.z+z,0) end
     end
-    model("BR-ARC-013",-115,tr.floor+3,-112,90,nil,"TRAINING  /  LAB")
-    model("BR-ARC-013",-160,tr.floor+5,-154,0,nil,"IMPACTS  /  SAFE ENTRY")
+    model("BR-ARC-013",training.bx-3,tr.floor+3,training.bz,90,nil,"TRAINING  /  LAB")
+    model("BR-ARC-013",tr.x,tr.floor+5,tr.z-tr.depth/2+6,0,nil,"IMPACTS  /  SAFE ENTRY")
     -- Reserved zones are not walkable; only functional 40x40 arena is generated by ArenaService.
     assert(plan.count+C.GAMEPLAY_RESERVE<=C.STATIC_BUDGET,"Sector Zero exceeds static part budget")
     return plan
