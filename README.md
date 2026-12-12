@@ -1,32 +1,34 @@
-# BREAK REALITY — P01
-
-Protótipo de transferência de propriedades físicas. Código original inicial, sem dependências de serviços pagos. Revisado estaticamente, ainda não executado no Roblox Studio; nenhuma promessa de funcionamento ou desempenho.
+# BREAK REALITY — P02 (experimental)
+ 
+Protótipo de extração, transferência e combinação de propriedades. P01 ainda aguarda validação no Studio; P02 não substitui esse gate. Sem serviços pagos, publicação ou persistência.
 
 ## Estrutura
-- `default.project.json`: mapeamento para Rojo (opcional, usar somente no computador autorizado).
-- `src/shared/Properties.luau`: catálogo de três propriedades.
-- `src/server/Prototype.server.luau`: geração do laboratório, estações individuais e efeitos físicos.
-- `src/client/HUD.client.luau`: interface de status.
-- `docs/TESTES.md`: roteiro de validação.
+- `src/shared/Properties.luau`: catálogo das três propriedades originais.
+- `src/shared/Combinations.luau`: receitas de efeitos individuais e pares; validação de dois slots.
+- `src/server/Prototype.server.luau`: laboratório, estações, propriedade de cada jogador, alcance, cooldown e estado.
+- `src/server/PhysicsEffects.luau`: ativação, ownership, força temporária e limpeza.
+- `src/client/HUD.client.luau`: interface com slots, combinação e cooldown.
+- `default.project.json`: mapeamento Rojo original, inclui os novos módulos.
+- `tools/INSTALL_P02.luau`: instalador offline dos cinco scripts; use nesta branch.
+- `tools/TEST_P02.luau`: 37 verificações da lógica pura, sem física.
+- `docs/TESTES.md`: regressões P01; `docs/TESTES_P02.md`: novos testes.
 
-## Executar em casa — opção mais simples, sem Rojo
-1. Abra uma Baseplate NOVA no Roblox Studio, em modo de edição (não Play).
-2. Abra `tools/INSTALL_P01.luau` nesta branch e copie todo o conteúdo pelo botão Raw ou copiar do GitHub.
-3. No Studio, abra View > Command Bar, cole o conteúdo integral e pressione Enter. Confira a mensagem de instalação no Output.
-4. Salve localmente (Save to File), sem publicar. Clique Play. O instalador cria os três scripts e desabilita o spawn padrão; o laboratório é gerado durante Play.
-5. Execute `docs/TESTES.md`. Use E para extrair/aplicar, F para ativar, R para reiniciar; no celular, toque nos prompts.
+## Executar sem Rojo
+1. Para validar P01 separadamente, use uma Baseplate nova e o instalador da branch dev/p01-audit.
+2. Para testar P02, abra OUTRA Baseplate nova no Roblox Studio, em modo de edição. Não publique.
+3. Nesta branch, abra tools/INSTALL_P02.luau e copie o conteúdo integral.
+4. Abra View > Command Bar, cole e pressione Enter. Confira a mensagem no Output; salve localmente.
+5. Ainda em edição, opcionalmente execute tools/TEST_P02.luau na Command Bar. Esperado: 37 verificações da lógica pura aprovadas.
+6. Clique Play e execute os roteiros P01 e P02. O laboratório existe durante Play.
+7. Use E para extrair/aplicar, F para ativar, R para reiniciar, ou toque nos prompts.
 
-O instalador é um snapshot dos três arquivos de código desta revisão; regenere-o quando alterar qualquer um deles. Não execute durante Play nem em um mapa existente.
+O instalador P01 herdado nesta branch é um snapshot histórico; NÃO o use para instalar P02. O instalador P02 cria uma pasta BreakReality em cada serviço e os cinco scripts; não sobrescreve um projeto existente. Regenere o snapshot quando alterar código-fonte.
 
-## Alternativa manual, sem Rojo
-1. Abra uma Baseplate nova no Roblox Studio. Salve localmente; não publique ainda.
-2. Em ReplicatedStorage, crie uma Folder `BreakReality` e dentro um ModuleScript `Properties`. Substitua seu conteúdo pelo arquivo `src/shared/Properties.luau`.
-3. Em ServerScriptService, crie um Script `Prototype` e cole `src/server/Prototype.server.luau`.
-4. Em StarterPlayer > StarterPlayerScripts, crie um LocalScript `HUD` e cole `src/client/HUD.client.luau`.
-5. Clique Play. Use os prompts (E extrair/aplicar, F ativar, R reiniciar; toque no celular). Procure sua bancada pelo número no HUD. Abra Output e observe erros.
-6. Execute o roteiro de testes antes de avançar. O mapa é gerado em tempo de execução e desaparece ao parar.
+## Como combinar
+Extraia uma propriedade e aplique na bancada própria. Extraia uma segunda propriedade diferente (aguarde 2 s de recarga) e aplique. O HUD deve mostrar 2/2 e o nome do par. Ative com F depois da recarga. Para testar outra combinação ou voltar a uma propriedade, reinicie com R. Duplicatas e a terceira propriedade são recusadas sem alterar a receita aplicada. Valores e cores são provisórios.
 
-Opcional: sincronizar o projeto com Rojo usando `default.project.json` depois de configurar a ferramenta no computador pessoal.
+## Alternativa manual / Rojo
+Crie ModuleScripts Properties e Combinations na pasta ReplicatedStorage/BreakReality; ModuleScript PhysicsEffects e Script Prototype na pasta ServerScriptService/BreakReality; LocalScript HUD na pasta StarterPlayer/StarterPlayerScripts/BreakReality. Use os arquivos correspondentes de src. Desabilite o SpawnLocation padrão da Baseplate. Ou utilize Rojo com default.project.json somente em computador autorizado. Nunca publique automaticamente.
 
-## Restrições
-Orçamento adicional R$ 0; nenhum asset pago; sem publicação, instalação ou gastos no computador de trabalho. Não coloque tokens, senhas ou chaves no repositório. PvP, combinações, persistência e monetização são etapas posteriores. P01 comporta até oito bancadas de teste, não define a capacidade final do jogo.
+## Status e limites
+Lógica pura testada via Lua 5.4 com adaptadores; Studio e compilação Luau nativa ainda pendentes. P01/P02 são experimentais. Sem PvP, economia, salvamento, compras, desafios ou outras propriedades nesta etapa. O limite de 8 bancadas, cores, impulso e duração não são parâmetros finais. Orçamento adicional R$ 0. Não inclua credenciais. Não faça merge antes de validar e obter aprovação.
