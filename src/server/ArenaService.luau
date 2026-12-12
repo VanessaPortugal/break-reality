@@ -205,6 +205,7 @@ local function attack(m,a,b)
     if not ar or not br or not ah or not bh or not valid(a) or not valid(b) then return end
     if ah.Sit or bh.Sit or ah.PlatformStand or bh.PlatformStand then return end
     local now=os.clock()
+    if now>=m.deadline then return end
     local direction=br.Position-ar.Position
     local allowed,reason=Rules.canAttack(now,m.phase,a.attackAt,b.protectedAt,a.down~=nil,b.down~=nil,direction.Magnitude,inside(ar),inside(br))
     if not allowed then
@@ -218,7 +219,16 @@ local function attack(m,a,b)
     local recipe=Combinations.recipes[Rules.KIT[a.kit]]
     local profile=ImpactRules.profile(recipe)
     if not profile then snapshot(a,m); return end
-    local state=Ragdoll.begin(bc,bh,br)
+    local began,state=pcall(Ragdoll.begin,bc,bh,br)
+    if not began then
+        warn("[BR P04] Ragdoll begin failed:",state)
+        if b.player.Parent==Players and b.player.Character==bc then
+            task.spawn(function()
+                if b.player.Parent==Players and b.player.Character==bc then pcall(function() b.player:LoadCharacterAsync() end) end
+            end)
+        end
+        endMatch(m,"draw","Falha de preparação física."); return
+    end
     if not state then tell(a.player,"Rig do adversário incompatível."); snapshot(a,m); return end
     state.ends=now+profile.duration
     state.started=now; state.profile=profile; state.direction=direction
@@ -227,7 +237,7 @@ local function attack(m,a,b)
     b.protectedAt=state.ends+Rules.HIT_IMMUNITY
     local ok,applied=pcall(Knockback.apply,state,profile,direction)
     if not ok or not applied then
-        restoreDown(b)
+        if not restoreDown(b) then endMatch(m,"draw","Falha de recuperação."); return end
         tell(a.player,"Impacto cancelado.")
     else
         tell(a.player,"Impacto: "..recipe.label)
