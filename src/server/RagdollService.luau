@@ -63,11 +63,11 @@ function Ragdoll.restore(state, recovery)
             char:PivotTo(recovery * state.rootToPivot)
         end
         zero(state)
-        for _, root in ipairs(assemblies(state.parts)) do
-            if root:CanSetNetworkOwnership() then root:SetNetworkOwnershipAuto() end
-        end
         if hum.Parent and hum.Health > 0 and state.evaluate and not state.platformStand then
             hum:ChangeState(Enum.HumanoidStateType.GettingUp)
+        end
+        for _, root in ipairs(assemblies(state.parts)) do
+            if root:CanSetNetworkOwnership() then root:SetNetworkOwnershipAuto() end
         end
     end
 end
@@ -87,9 +87,11 @@ function Ragdoll.begin(character, humanoid, root)
     end
     table.insert(state.parts, {part=root, collide=root.CanCollide, group=root.CollisionGroup})
     local descendants = character:GetDescendants()
-    local seen = {}
+    local seen, rootJoint = {}, false
     for _, joint in ipairs(descendants) do
-        if JOINTS[joint.Name] and (joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) then
+        local isJoint = joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")
+        if isJoint and joint.Enabled and ((joint.Part0 == root and joint.Part1 == character:FindFirstChild("LowerTorso")) or (joint.Part1 == root and joint.Part0 == character:FindFirstChild("LowerTorso"))) then rootJoint = true end
+        if JOINTS[joint.Name] and isJoint then
             local p0, p1 = joint.Part0, joint.Part1
             if parts[p0] and parts[p1] and joint.Enabled then
                 if seen[joint.Name] then return nil, "rig" end
@@ -109,7 +111,7 @@ function Ragdoll.begin(character, humanoid, root)
         end
     end
     -- Fail closed for custom/advanced rigs or incomplete character loading.
-    if #state.joints ~= 14 then return nil, "rig" end
+    if not rootJoint or #state.joints ~= 14 then return nil, "rig" end
     local function create(class, parent)
         local object = Instance.new(class)
         table.insert(state.created, object)
