@@ -17,14 +17,15 @@ local onLoaded
 local function status(p,value)
     if p.Parent==Players then p:SetAttribute("BR_ProfileStatus",value) end
 end
+local close
 local function fail(p,e,reason)
-    e.phase="failed"
+    if e.session and not e.session.lost and os.time()<e.session.expires then close(e) else e.phase="failed" end
     status(p,"Perfil indisponível. Nenhum dado foi substituído.")
     warn("[BR P08] profile unavailable:",reason)
     if p.Parent==Players then p:Kick("Seu perfil não está disponível com segurança. Tente entrar novamente.") end
 end
-local function close(e)
-    if e.phase=="failed" then return end
+close=function(e)
+    if e.phase=="failed" or e.phase=="closing" then return end
     e.phase="closing"
     e.closeDeadline=os.clock()+25
     e.due=0
@@ -36,6 +37,7 @@ local function process(p,e)
     task.spawn(function()
         local ok,err=pcall(function()
             if e.phase=="loading" then
+                e.attempted=true
                 local session,why=api.open(e.key,e.token)
                 if session then
                     e.session=session
@@ -47,7 +49,6 @@ local function process(p,e)
                         onLoaded(p,session.profile,session.preferences)
                         status(p,"Perfil carregado.")
                     else
-                        close(e)
                         fail(p,e,"expired_load")
                     end
                 elseif e.phase=="closing" then
@@ -77,9 +78,9 @@ local function process(p,e)
                     -- Only retry an attempted open; never create a profile for a
                     -- player who left before any request was issued.
                     if not e.attempted then entries[p]=nil; return end
-                    local session,why=api.open(e.key,e.token)
+                    local session,why=api.open(e.key,e.token,true)
                     if session then e.session=session; session.closing=true
-                    elseif why=="locked" or why=="invalid_record" or why=="unsupported_version" then entries[p]=nil; return
+                    elseif why=="not_owned" or why=="locked" or why=="invalid_record" or why=="unsupported_version" then entries[p]=nil; return
                     else e.due=os.clock()+2; return end
                 end
                 local saved,why=api.flush(e.session,true)
@@ -145,7 +146,7 @@ function Service.start(loaded)
     local function budget(urgent)
         if inflight>=MAX_INFLIGHT then return false end
         if not native then return true end
-        local reserve=urgent and 1 or 3
+        local reserve=(urgent and 1 or 3)+inflight
         local ok,available=pcall(function()
             return native:GetRequestBudgetForRequestType(Enum.DataStoreRequestType.StandardRead)>=reserve
                 and native:GetRequestBudgetForRequestType(Enum.DataStoreRequestType.StandardWrite)>=reserve
@@ -168,7 +169,7 @@ function Service.start(loaded)
         if stopping then return end
         for p,e in pairs(entries) do
             if e.phase=="loading" and not e.running and os.clock()>=e.due then
-                e.attempted=true; process(p,e)
+                process(p,e)
             elseif e.phase=="active" then process(p,e) end
         end
     end
