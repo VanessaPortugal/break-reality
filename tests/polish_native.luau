@@ -38,4 +38,6 @@ end
 check(detected,"sustained speed exhausts credit")
 check(S.travel(80,0,2,16,0),"long scheduling gap tolerated")
 check(S.motion(100,100,.1,16,true),"trusted impulse exemption")
+check(S.vertical(12,.25) and S.vertical(-300,.25),"jump and free fall tolerated")
+check(not S.vertical(100,.25) and not S.vertical(0/0,.25),"upward teleport rejected")
 print("P09 control/security checks passed: "..n)
