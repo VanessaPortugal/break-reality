@@ -16,6 +16,8 @@ local match, waiting, gate, ring
 local requests = {}
 local started = false
 local GROUP = "BR_Duel"
+local Guard=require(script.Parent:WaitForChild("ActionGuard"))
+local Controls=require(shared:WaitForChild("ControlConfig"))
 local function serverTime(deadline)
     return workspace:GetServerTimeNow() + math.max(0, deadline-os.clock())
 end
@@ -74,7 +76,7 @@ local function eligible(p, blocked)
     if not char or hum.RigType~=Enum.HumanoidRigType.R15 or hum.Sit or hum.PlatformStand
         or not hum.EvaluateStateMachine or blocked(p) then return false end
     local dist=(root.Position-gate.Position).Magnitude
-    return Rules.finite(dist) and dist<=Rules.QUEUE_RANGE
+    return Rules.finite(dist) and dist<=math.min(Rules.QUEUE_RANGE,Controls.RANGE.gate) and Guard.allowed(p)
 end
 local function upright(root, hum, x,z, top, faceX)
     local h=hum.HipHeight+root.Size.Y*0.5+0.5
@@ -86,7 +88,9 @@ local function move(e, cf)
     local char,_,root=live(e.player)
     if char~=e.char or not root then return false end
     local relative=root.CFrame:ToObjectSpace(char:GetPivot())
+    Guard.rebase(e.player)
     char:PivotTo(cf*relative)
+    Guard.rebase(e.player)
     root.AssemblyLinearVelocity=Vector3.zero
     root.AssemblyAngularVelocity=Vector3.zero
     return true
@@ -95,7 +99,9 @@ local function restoreDown(e, cf)
     local state=e.down
     if not state then return true end
     e.down=nil
+    if cf then Guard.rebase(e.player) end
     local ok, err=pcall(Ragdoll.restore,state,cf)
+    if cf then Guard.rebase(e.player) end
     if not ok then
         warn("[BR P04] Ragdoll restore failed:",err)
         local p=e.player
@@ -204,7 +210,7 @@ end
 local function attack(m,a,b)
     local _,ah,ar=live(a.player)
     local bc,bh,br=live(b.player)
-    if not ar or not br or not ah or not bh or not valid(a) or not valid(b) then return end
+    if not ar or not br or not ah or not bh or not valid(a) or not valid(b) or not Guard.allowed(a.player) then return end
     if ah.Sit or bh.Sit or ah.PlatformStand or bh.PlatformStand then return end
     local now=os.clock()
     if now>=m.deadline then return end
@@ -300,7 +306,8 @@ function Arena.start(world, blocked)
     end
     local prompt=Instance.new("ProximityPrompt")
     prompt.ActionText="Entrar na fila"; prompt.ObjectText="Arena PvP opcional 1x1"
-    prompt.MaxActivationDistance=Rules.QUEUE_RANGE
+    prompt.MaxActivationDistance=math.min(Rules.QUEUE_RANGE,Controls.RANGE.gate)
+    prompt:SetAttribute("BR_PromptKind","gate"); prompt:SetAttribute("BR_OwnerUserId",0)
     prompt.KeyboardKeyCode=Enum.KeyCode.E
     prompt.GamepadKeyCode=Enum.KeyCode.ButtonX
     prompt.RequiresLineOfSight=false
@@ -309,12 +316,13 @@ function Arena.start(world, blocked)
     remote.Name="BR_DuelAction"
     remote.Parent=shared
     local function request(p)
+        if p.Parent~=Players then return false end
         local now=os.clock()
         if now-(requests[p] or -math.huge)<Rules.REQUEST_INTERVAL then return false end
         requests[p]=now; return true
     end
     prompt.Triggered:Connect(function(p)
-        if not request(p) or Arena.isActive(p) or not eligible(p,blocked) then return end
+        if not prompt.Enabled or prompt.Parent~=gate or not request(p) or Arena.isActive(p) or not eligible(p,blocked) then return end
         if match then clearView(p,"result","Arena ocupada. Tente depois."); return end
         if waiting==p then clearView(p,"queue","Aguardando adversário."); return end
         if waiting and not eligible(waiting,blocked) then clearView(waiting,"idle","Fila cancelada."); waiting=nil end
