@@ -63,7 +63,7 @@ As primeiras receitas experimentais são **Salto flutuante**, **Ricochete** e **
 | P04 — Combate PvP | Build validado em CI; Studio pendente | [PR #4](../../pull/4) |
 | P05 — Inventário e progressão | Build validado em CI; Studio pendente | [PR #5](../../pull/5) |
 | P06 — Mapa e laboratório | Build validado em CI; Studio pendente | [PR #6](../../pull/6) |
-| P07 — Interface e experiência | Planejado | — |
+| P07 — Interface e experiência | Código experimental; CI e Studio pendentes | [PR #7](../../pull/7) |
 | P08 — Persistência de dados | Planejado | — |
 | P09 — Qualidade, segurança e otimização | Planejado | — |
 | P10 — Lançamento inicial | Planejado | — |
@@ -77,6 +77,8 @@ As primeiras receitas experimentais são **Salto flutuante**, **Ricochete** e **
 **P05:** inventário individual, três propriedades e receitas, cinco desafios, XP e créditos; 134 novas verificações com mocks relatadas. [CI P05, execução nº 1](https://github.com/VanessaPortugal/break-reality/actions/runs/48987861365) aprovada: compilação, análise de tipos, testes nativos e de regressão, 16 scripts, build Rojo e XML validados. Testes no Studio pendentes. Persistência planejada para P08. [Auditoria P05](../../blob/dev/p05-inventory/docs/AUDITORIA_P05.md).
 
 **P06:** Sector Zero procedural baseado no ART002, com spawn, laboratório, treinamento e arena isolada; demais regiões reservadas. 21 scripts, 518 verificações simuladas relatadas. [CI P06, execução nº 1](https://github.com/VanessaPortugal/break-reality/actions/runs/48992331442) aprovada: compilação, análise estática, testes nativos e regressões, 21 scripts, build Rojo e XML validados. Testes no Studio pendentes. [Auditoria P06](../../blob/dev/p06-world/docs/AUDITORIA_P06.md).
+
+**P07:** interface responsiva e VFX procedurais baseados no ART003, menu, inventário, HUD, PvP, qualidade gráfica e movimento reduzido. 25 scripts conferidos e 2.030 verificações simuladas relatadas. Áudio preparado, sem assets sonoros ativos. [CI P07 manual](../../actions/workflows/p07-ci.yml) registrada; execução pendente. [Auditoria P07](../../blob/dev/p07-presentation/docs/AUDITORIA_P07.md).
 
 Acompanhe as [branches](../../branches) e as [pull requests](../../pulls) para consultar o trabalho em andamento.
 
