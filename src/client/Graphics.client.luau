@@ -13,16 +13,17 @@ local function apply(item)
     if item:IsA("BasePart") and item:GetAttribute("BR_GraphicDetail")==true
         and item:GetAttribute("BR_Decoration")==true and not item.CanCollide then
         item.LocalTransparencyModifier=low and 1 or 0
-    elseif item:IsA("PointLight") and item.Name=="BR_DetailLight" then item.Enabled=not low end
+    elseif item:IsA("Light") and item.Name=="BR_DetailLight" then item.Enabled=not low end
 end
 local function refresh()
     for _,item in ipairs(world:GetDescendants()) do apply(item) end
 end
-world.DescendantAdded:Connect(apply)
-player:GetAttributeChangedSignal("BR_LocalQuality"):Connect(refresh)
-UserInputService.InputBegan:Connect(function(input,processed)
+local added=world.DescendantAdded:Connect(apply)
+local preference=player:GetAttributeChangedSignal("BR_LocalQuality"):Connect(refresh)
+local inputConnection=UserInputService.InputBegan:Connect(function(input,processed)
     if not processed and input.KeyCode==Enum.KeyCode[Controls.KEYS.quality] and not UserInputService:GetFocusedTextBox() and P.canOpen(player:GetAttribute("BR_DuelMode"),player:GetAttribute("BR_Ragdoll")) then
         remote:FireServer("preference","quality",P.nextQuality(player:GetAttribute("BR_LocalQuality") or "low"))
     end
 end)
+script.Destroying:Connect(function() added:Disconnect(); preference:Disconnect(); inputConnection:Disconnect() end)
 refresh()
