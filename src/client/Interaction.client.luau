@@ -8,6 +8,8 @@ local U=require(shared:WaitForChild("PresentationUI"))
 local P=require(shared:WaitForChild("PresentationRules"))
 local world=workspace:WaitForChild("BR_Prototype")
 local prompts={}
+local connections={}
+local function connect(signal,fn) local c=signal:Connect(fn); table.insert(connections,c); return c end
 local function blocked()
     return player:GetAttribute("BR_LocalMenuOpen")==true or player:GetAttribute("BR_LocalInventoryOpen")==true
         or not P.canOpen(player:GetAttribute("BR_DuelMode"),player:GetAttribute("BR_Ragdoll"))
@@ -28,11 +30,11 @@ end
 local function track(item)
     if item:IsA("ProximityPrompt") and item:GetAttribute("BR_PromptKind") then prompts[item]=true; refresh() end
 end
-world.DescendantAdded:Connect(track)
-world.DescendantRemoving:Connect(function(item) prompts[item]=nil end)
+connect(world.DescendantAdded,track)
+connect(world.DescendantRemoving,function(item) prompts[item]=nil end)
 for _,item in ipairs(world:GetDescendants()) do track(item) end
 for _,name in ipairs({"BR_LocalMenuOpen","BR_LocalInventoryOpen","BR_DuelMode","BR_Ragdoll","BR_Inventory","BR_Selected","BR_SelectedApplicable","BR_AppliedCount"}) do
-    player:GetAttributeChangedSignal(name):Connect(refresh)
+    connect(player:GetAttributeChangedSignal(name),refresh)
 end
 local gui=Instance.new("ScreenGui"); gui.Name="BR_Tutorial"; gui.ResetOnSpawn=false; gui.DisplayOrder=2
 gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets; gui.ClipToDeviceSafeArea=true; gui.Parent=player:WaitForChild("PlayerGui")
@@ -43,16 +45,29 @@ local instruction=U.label(card,"Instruction","",14); instruction.Position=UDim2.
 local marker=Instance.new("BillboardGui"); marker.Name="BR_GuideMarker"; marker.Size=UDim2.fromOffset(120,42); marker.StudsOffset=Vector3.new(0,4.5,0); marker.AlwaysOnTop=true; marker.MaxDistance=250; marker.Parent=gui
 local arrow=U.label(marker,"Arrow","↓ OBJETIVO",14); arrow.TextColor3=U.cyan; arrow.TextStrokeTransparency=.25; arrow.TextXAlignment=Enum.TextXAlignment.Center; arrow.Size=UDim2.fromScale(1,1)
 local hidden=false
+local previouslyCompleted=false
+local initialized=false
+local Http=game:GetService("HttpService")
 local completedAt=nil
 local lastStep=nil
 local function guide()
     local step=player:GetAttribute("BR_TutorialStep") or 0
+    if not initialized then
+        local raw=player:GetAttribute("BR_Inventory")
+        if type(raw)=="string" then
+            local ok,data=pcall(function() return Http:JSONDecode(raw) end)
+            if ok and P.inventory(data) then previouslyCompleted=data.completed.first_activation==true; initialized=true end
+        end
+    end
     if step~=lastStep then
-        hidden=false; lastStep=step
+        if lastStep~=nil then hidden=false end; lastStep=step
         if step==3 then completedAt=os.clock() end
     end
-    if player:GetAttribute("BR_LocalGuideToggle") then player:SetAttribute("BR_LocalGuideToggle",false); hidden=not hidden end
-    local visible=not blocked() and not hidden and (step<3 or (completedAt and os.clock()-completedAt<8))
+    if player:GetAttribute("BR_LocalGuideToggle") then
+        player:SetAttribute("BR_LocalGuideToggle",false)
+        if previouslyCompleted then previouslyCompleted=false; hidden=false else hidden=not hidden end
+    end
+    local visible=not blocked() and not hidden and not previouslyCompleted and (step<3 or (completedAt and os.clock()-completedAt<8))
     card.Visible=visible==true; marker.Enabled=visible==true and step<3
     local target
     if step==0 then
@@ -70,4 +85,9 @@ local function guide()
     if step==2 and (player:GetAttribute("BR_AppliedCount") or 0)==0 then instruction.Text="Aplique uma propriedade novamente antes de ativar."; marker.Adornee=world:FindFirstChild("Console_"..player.UserId) end
 end
 task.spawn(function() while gui.Parent do guide(); task.wait(.25) end end)
+script.Destroying:Connect(function()
+    for _,c in ipairs(connections) do c:Disconnect() end
+    for prompt in pairs(prompts) do if prompt.Parent then prompt.Enabled=true end end
+    gui:Destroy()
+end)
 refresh()
