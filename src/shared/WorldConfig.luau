@@ -40,6 +40,7 @@ C.ARENA=table.freeze({x=-160,z=32,floor=16,half=20})
 C.TERMINAL=table.freeze({x=0,y=18.5,z=40})
 C.TARGET=table.freeze({x=0,y=29,z=28})
 C.CORE=table.freeze({x=0,y=38,z=0})
+C.CROWN_Y=58
 -- Technical placements. Adjusted capsules and training display samples avoid gameplay lanes.
 C.ART=table.freeze({
     {id="BR-MCH-001",x=-24,y=16,z=20,yaw=90},
@@ -61,10 +62,11 @@ C.SOURCE_Y=19
 C.SOURCE_Z=0
 C.STATION_COUNT=8
 C.CUBE_LANE_X=9.5
-C.CUBE_FORWARD=36
+-- Preserve the original 48-stud outbound budget, including flight beyond the edge.
+C.CUBE_FORWARD=48
 C.CUBE_BACK=5
 C.CUBE_MIN_Y=8
-C.CUBE_MAX_Y=76
+C.CUBE_MAX_Y=81
 function C.station(index)
     assert(index>=1 and index<=C.STATION_COUNT and index%1==0,"invalid station")
     local direction=index<=4 and 1 or -1
