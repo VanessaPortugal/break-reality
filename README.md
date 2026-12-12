@@ -14,6 +14,19 @@
 
 ---
 
+## P09 CORE — Continuidade em paralelo ao ART008
+
+**Estado desta branch:** revisão independente da P09A validada (`76b1e0654b166db0da9829a2b31663228dadedfc`). O segundo playtest da P09A confirmou tutorial, inventário, extração, aplicação, ativação, combinação e progressão, conforme relato da equipe. P09 CORE: 199 verificações offline novas aprovadas; Studio, CI nativo e Rojo pendentes. Esta nota prevalece sobre o histórico de marcos abaixo.
+
+- [Instalador cumulativo — 39 scripts](tools/INSTALL_P09_CORE.luau)
+- [Smoke de Studio — 31 módulos](tools/TEST_P09_CORE.luau)
+- [Auditoria técnica](docs/AUDITORIA_P09_CORE.md)
+- [Checklist do Pietro](docs/TESTES_P09_CORE.md)
+- [Integração ART008](docs/ART008_INTEGRACAO.md)
+- [CI desativada](docs/CI_P09_CORE.md)
+
+Revisão técnica: `49cafc6c3074034aa9e284e3947f9663fb33d6ef`. Estética do mapa ativo preservada; envelope 1536 × 1536 reservado à integração futura. Sem publicação, merge, DataStore de produção ou gastos adicionais.
+
 ## O jogo
 
 E se as leis da física pudessem ser coletadas, combinadas e reescritas?

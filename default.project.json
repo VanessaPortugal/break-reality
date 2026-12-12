@@ -2,8 +2,30 @@
   "name": "BreakReality",
   "tree": {
     "$className": "DataModel",
-    "ReplicatedStorage": {"BreakReality": {"$path": "src/shared"}},
-    "ServerScriptService": {"BreakReality": {"$path": "src/server"}},
-    "StarterPlayer": {"StarterPlayerScripts": {"BreakReality": {"$path": "src/client"}}}
+    "ReplicatedStorage": {
+      "BreakReality": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "BreakReality": {
+        "$path": "src/server"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "BreakReality": {
+          "$path": "src/client"
+        }
+      }
+    },
+    "Workspace": {
+      "$className": "Workspace",
+      "$properties": {
+        "StreamingEnabled": true,
+        "StreamingMinRadius": 64,
+        "StreamingTargetRadius": 256
+      }
+    }
   }
 }

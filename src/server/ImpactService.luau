@@ -8,6 +8,8 @@ local Rules = require(script.Parent:WaitForChild("ImpactRules"))
 local Ragdoll = require(script.Parent:WaitForChild("RagdollService"))
 local Knockback = require(script.Parent:WaitForChild("KnockbackService"))
 local Impact = {}
+local Guard=require(script.Parent:WaitForChild("ActionGuard"))
+local Registry=require(script.Parent:WaitForChild("InteractionRegistry"))
 local records, active = {}, {}
 local activeCount = 0
 local started = false
@@ -39,6 +41,7 @@ local function finish(player, move, reason)
     if rec then rec.nextHit = math.max(rec.nextHit, os.clock() + Rules.IMMUNITY) end
     local ok, err = pcall(function()
         Ragdoll.restore(state, move and recovery(state) or nil)
+        Guard.rebase(player)
     end)
     if not ok then
         warn("[BR P03] Recovery error:", err)
@@ -97,7 +100,7 @@ local function tryImpact(player, pad, contact)
     local char = player.Character
     local root = char and char:FindFirstChild("HumanoidRootPart")
     local hum = char and char:FindFirstChildOfClass("Humanoid")
-    if not root or not root:IsA("BasePart") or not hum or hum.Health <= 0 then return end
+    if not root or not root:IsA("BasePart") or root.Anchored or not hum or hum.Health <= 0 then return end
     local allowed, reason = Rules.canImpact(now, rec.nextHit, active[player] ~= nil, activeCount, not inZone(root))
     if not allowed then
         if reason == "safe" then tell(player, "Área protegida.")
@@ -171,7 +174,8 @@ function Impact.start(world, resolver, blocked, trainingFloor)
         prompt.KeyboardKeyCode, prompt.GamepadKeyCode = Enum.KeyCode.E, Enum.KeyCode.ButtonX
         prompt.RequiresLineOfSight = false
         prompt.Parent = pad
-        prompt.Triggered:Connect(function(player) if prompt.Enabled and prompt.Parent==pad then tryImpact(player, pad, false) end end)
+        Registry.register(pad.Name,prompt,pad,0,prompt.MaxActivationDistance)
+        prompt.Triggered:Connect(function(player) if Registry.allowed(pad.Name,player,pad,prompt) then tryImpact(player, pad, false) end end)
     end
     local bumper = part(zone, "ContactBumper", Vector3.new(10,1,4), Vector3.new(C.impactWorld(0,0.5,134)), Color3.fromRGB(235,170,70))
     bumper.CanCollide = false

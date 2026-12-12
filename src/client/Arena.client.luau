@@ -67,9 +67,13 @@ row.Padding=UDim.new(0,5)
 row.Parent=buttons
 
 local function send(action)
+    if action=="cycle" and (player:GetAttribute("BR_DuelPhase")~="round" or player:GetAttribute("BR_DuelDown")==true) then return end
     if action=="attack" and (player:GetAttribute("BR_DuelPhase")~="round" or player:GetAttribute("BR_DuelDown")==true or P.remaining(player:GetAttribute("BR_DuelAttackAt"),workspace:GetServerTimeNow())>0) then return end
     local mode=player:GetAttribute("BR_DuelMode")
-    if mode=="match" or (mode=="queue" and action=="leave") then remote:FireServer(action) end
+    if mode=="match" or (mode=="queue" and action=="leave") then
+        local ticket=player:GetAttribute("BR_DuelTicket")
+        if type(ticket)=="number" and ticket>0 then remote:FireServer(action,ticket) end
+    end
 end
 local function button(text,action,color,order)
     local b=Instance.new("TextButton")
@@ -115,11 +119,13 @@ local function refresh()
     if inMatch then
         local phase=player:GetAttribute("BR_DuelPhase")
         local ready=phase=="round" and not player:GetAttribute("BR_DuelDown") and timeLeft("BR_DuelAttackAt")<=0
+        local canCycle=phase=="round" and not player:GetAttribute("BR_DuelDown")
+        cycle.Active=canCycle; cycle.AutoButtonColor=canCycle
         hit.AutoButtonColor=ready
         hit.Active=ready
         hit.Text=ready and (input==Enum.PreferredInput.Gamepad and "Impacto (X)" or (input==Enum.PreferredInput.Touch and "Impacto" or "Impacto (G)")) or "Aguarde"
         local seconds=math.ceil(timeLeft("BR_DuelEndsAt"))
-        clock.Text=string.format("ARENA 1x1  /  ROUND %s/3  •  %02d:%02d",tostring(player:GetAttribute("BR_DuelRound") or 0),math.floor(seconds/60),seconds%60)
+        clock.Text=phase=="preparing" and "PREPARANDO ARENA" or string.format("ARENA 1x1  /  ROUND %s/3  •  %02d:%02d",tostring(player:GetAttribute("BR_DuelRound") or 0),math.floor(seconds/60),seconds%60)
         score.Text=string.format("%s   :   %s",tostring(player:GetAttribute("BR_DuelScore") or 0),tostring(player:GetAttribute("BR_DuelOtherScore") or 0))
         text=string.format("Você × %s   |   %s\nProteção %.1fs • Recarga %.1fs\n%s",
             tostring(player:GetAttribute("BR_DuelOther") or "Adversário"),
@@ -142,8 +148,9 @@ for _,n in ipairs({"Mode","Phase","Round","Score","OtherScore","Other","Recipe",
     player:GetAttributeChangedSignal("BR_Duel"..n):Connect(refresh)
 end
 local elapsed=0
-RunService.Heartbeat:Connect(function(dt)
+local heartbeat=RunService.Heartbeat:Connect(function(dt)
     elapsed+=dt
     if elapsed>=0.1 then elapsed=0; refresh() end
 end)
+script.Destroying:Connect(function() heartbeat:Disconnect(); gui:Destroy() end)
 refresh()
