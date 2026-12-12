@@ -35,7 +35,7 @@ A proposta combina experimentação livre, progressão por descoberta e combate 
 | Exploração | Descubra propriedades, desafios e novas possibilidades de interação. |
 | Laboratório | Experimente suas invenções em um espaço dedicado. |
 
-O PvP 1x1 opcional já foi implementado em uma branch experimental, ainda sem validação no Roblox Studio. Exploração ampliada e progressão permanecem planejadas.
+O PvP 1x1 opcional já foi implementado em uma branch experimental, ainda sem validação no Roblox Studio. A progressão por descobertas e o mapa procedural também foram implementados experimentalmente; a exploração ampliada e a persistência permanecem planejadas.
 
 ### Propriedades iniciais
 
@@ -62,7 +62,7 @@ As primeiras receitas experimentais são **Salto flutuante**, **Ricochete** e **
 | P03 — Física e ragdoll | Build validado em CI; testes no Studio pendentes | [PR #3](../../pull/3) |
 | P04 — Combate PvP | Build validado em CI; Studio pendente | [PR #4](../../pull/4) |
 | P05 — Inventário e progressão | Build validado em CI; Studio pendente | [PR #5](../../pull/5) |
-| P06 — Mapa e laboratório | Código experimental; CI e Studio pendentes | [PR #6](../../pull/6) |
+| P06 — Mapa e laboratório | Build validado em CI; Studio pendente | [PR #6](../../pull/6) |
 | P07 — Interface e experiência | Planejado | — |
 | P08 — Persistência de dados | Planejado | — |
 | P09 — Qualidade, segurança e otimização | Planejado | — |
@@ -76,7 +76,7 @@ As primeiras receitas experimentais são **Salto flutuante**, **Ricochete** e **
 
 **P05:** inventário individual, três propriedades e receitas, cinco desafios, XP e créditos; 134 novas verificações com mocks relatadas. [CI P05, execução nº 1](https://github.com/VanessaPortugal/break-reality/actions/runs/48987861365) aprovada: compilação, análise de tipos, testes nativos e de regressão, 16 scripts, build Rojo e XML validados. Testes no Studio pendentes. Persistência planejada para P08. [Auditoria P05](../../blob/dev/p05-inventory/docs/AUDITORIA_P05.md).
 
-**P06:** Sector Zero procedural baseado no ART002, com spawn, laboratório, treinamento e arena isolada; demais regiões reservadas. 21 scripts, 518 verificações simuladas relatadas. [CI P06 manual](../../actions/workflows/p06-ci.yml) registrada, ainda não executada. [Auditoria P06](../../blob/dev/p06-world/docs/AUDITORIA_P06.md).
+**P06:** Sector Zero procedural baseado no ART002, com spawn, laboratório, treinamento e arena isolada; demais regiões reservadas. 21 scripts, 518 verificações simuladas relatadas. [CI P06, execução nº 1](https://github.com/VanessaPortugal/break-reality/actions/runs/48992331442) aprovada: compilação, análise estática, testes nativos e regressões, 21 scripts, build Rojo e XML validados. Testes no Studio pendentes. [Auditoria P06](../../blob/dev/p06-world/docs/AUDITORIA_P06.md).
 
 Acompanhe as [branches](../../branches) e as [pull requests](../../pulls) para consultar o trabalho em andamento.
 
