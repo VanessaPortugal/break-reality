@@ -23,7 +23,7 @@ jobs:
       - name: Checkout fixed P04 source and test revision
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          ref: e8db84eaaeb48e6ca777e0491d02bbb594375729
+          ref: ffb47569c4562c9ca5f089e34d571d5175108052
           persist-credentials: false
       - name: Get pinned official tools in ephemeral runner
         shell: bash
