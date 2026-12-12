@@ -9,6 +9,7 @@ VM.__index = function(v,k)
     if k=="Unit" then return vec(v.X/m,v.Y/m,v.Z/m) end
 end
 VM.__mul = function(v,n) return vec(v.X*n,v.Y*n,v.Z*n) end
+VM.__add = function(a,b) return vec(a.X+b.X,a.Y+b.Y,a.Z+b.Z) end
 Vector3 = {new=vec,zero=vec(0,0,0)}
 local CF = setmetatable({ToObjectSpace=function(self,v) return v end},{__mul=function(a,b) return a end})
 local physics={groups={BR_Avatars=true,BR_Cubes=true},pairs={}}
@@ -110,4 +111,13 @@ check(R.begin(c,h,root)==nil,"R6 refused")
 c,h,root=rig(false); root.deny=true; created={}
 check(R.begin(c,h,root)==nil and not h.PlatformStand and h.RequiresNeck,"ownership failure rollback")
 check(all(created,function(o) return o.destroyed end) and all(c.joints,function(j) return j.Enabled end),"rollback removes temporary constraints")
-print("P03 lifecycle mock assertions passed: "..n)
+-- P04: directional impulse is server-derived; vertical component is not aim.
+c,h,root=rig(false); s=assert(R.begin(c,h,root))
+check(K.apply(s,{up=12,forward=18},vec(3,99,4)),"directional impulse")
+check(all(c.parts,function(p) return math.abs(p.impulse.X-21.6)<1e-8 and p.impulse.Y==24 and math.abs(p.impulse.Z-28.8)<1e-8 end),"normalized horizontal direction")
+check(not K.apply(s,{up=12,forward=18},vec(0,5,0)) and root.calls==1,"vertical-only aim rejected")
+check(not K.apply(s,{up=12,forward=18},vec(0/0,0,1)) and root.calls==1,"nonfinite direction rejected")
+check(K.apply(s,{up=12,forward=18},vec(-1,0,0)) and root.impulse.X==-36 and root.impulse.Z==0,"opposite direction")
+R.restore(s,CF)
+check(all(c.joints,function(j) return j.Enabled end),"directional recovery")
+print("P03/P04 lifecycle mock assertions passed: "..n)

@@ -1,5 +1,5 @@
--- P03: cumulative prototype, with isolated environmental impact tests.
--- No paid assets, remotes, persistence, PvP or external services.
+-- P04: cumulative prototype with optional arena.
+-- No paid assets, persistence or external services.
 local Players = game:GetService("Players")
 local PhysicsService = game:GetService("PhysicsService")
 local RunService = game:GetService("RunService")
@@ -9,6 +9,7 @@ local Properties = require(shared:WaitForChild("Properties"))
 local Combinations = require(shared:WaitForChild("Combinations"))
 local Effects = require(script.Parent:WaitForChild("PhysicsEffects"))
 local Impact = require(script.Parent:WaitForChild("ImpactService"))
+local Arena = require(script.Parent:WaitForChild("ArenaService"))
 local RANGE = 12
 local COOLDOWN = 2
 local MAX_STATIONS = 8
@@ -56,7 +57,7 @@ local function msg(player, value)
     player:SetAttribute("BR_Status", value)
 end
 local function allowed(player, state, target)
-    if states[player] ~= state or Impact.isActive(player) then return false end
+    if states[player] ~= state or Impact.isActive(player) or Arena.isActive(player) then return false end
     local now = os.clock()
     if now - (state.lastRequest or -math.huge) < 0.25 then return false end
     state.lastRequest = now
@@ -230,11 +231,12 @@ RunService.Heartbeat:Connect(function(dt)
     end
 end)
 
--- No cross-player target or combat remote exists. Recipe comes from server state.
+-- Environmental and duel impact services are mutually exclusive.
 Impact.start(world, function(player, id)
     if id == "Applied" then
         local state = states[player]
         return state and Combinations.resolve(state.applied) or nil
     end
     return Combinations.recipes[id]
-end)
+end, Arena.isActive)
+Arena.start(world, Impact.isActive)
