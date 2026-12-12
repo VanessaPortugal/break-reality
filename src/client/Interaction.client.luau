@@ -38,7 +38,11 @@ local function track(item)
     if item:IsA("ProximityPrompt") and item:GetAttribute("BR_PromptKind") then prompts[item]=true end
     if item:IsA("BillboardGui") and item.Name=="BR_ObjectSign" and item.Parent and (string.sub(item.Parent.Name,1,9)=="Activate_" or string.sub(item.Parent.Name,1,6)=="Reset_") then signs[item]=true end
 end
-connect(world.DescendantAdded,function(item) track(item); refresh() end)
+connect(world.DescendantAdded,function(item)
+    if item:IsA("ProximityPrompt") or item:IsA("BillboardGui") then
+        task.defer(function() if item:IsDescendantOf(world) then track(item); refresh() end end)
+    end
+end)
 connect(world.DescendantRemoving,function(item) prompts[item]=nil; signs[item]=nil end)
 for _,item in ipairs(world:GetDescendants()) do track(item) end
 for _,name in ipairs({"BR_LocalMenuOpen","BR_LocalInventoryOpen","BR_DuelMode","BR_Ragdoll","BR_Inventory","BR_SelectedKey","BR_SelectedApplicable","BR_AppliedCount"}) do
@@ -86,8 +90,7 @@ local function update()
         title.Text="AGUARDANDO BANCADA"; instruction.Text="O laboratório está cheio. Aguarde uma bancada livre."; marker.Adornee=nil; return
     end
     local count=player:GetAttribute("BR_AppliedCount") or 0
-    local cube=world:FindFirstChild("Cube_"..player.UserId)
-    local applied=cube and cube:GetAttribute("BR_RecipeKey") or ""
+    local applied=player:GetAttribute("BR_AppliedKey") or ""
     local goal,id=C.goal(step,count,player:GetAttribute("BR_SelectedKey") or "",player:GetAttribute("BR_SelectedApplicable")==true,applied)
     title.Text=step>=5 and "EXPERIMENTO CONCLUÍDO" or string.format("PRIMEIRO EXPERIMENTO • %d/5",step+1)
     title.TextColor3=step>=5 and U.green or U.cyan
