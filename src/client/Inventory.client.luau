@@ -70,18 +70,22 @@ local status=text(panel,"Status","",13,muted)
 status.Position=UDim2.fromOffset(12,105); status.Size=UDim2.new(1,-24,0,38)
 local scroll=Instance.new("ScrollingFrame")
 scroll.Name="Items"; scroll.BackgroundTransparency=1; scroll.BorderSizePixel=0
-scroll.Position=UDim2.fromOffset(10,196); scroll.Size=UDim2.new(1,-20,1,-206)
+scroll.Position=UDim2.fromOffset(10,106); scroll.Size=UDim2.new(1,-20,1,-116)
 scroll.CanvasSize=UDim2.new(); scroll.AutomaticCanvasSize=Enum.AutomaticSize.Y
 scroll.ScrollBarThickness=6; scroll.Parent=panel
 local list=Instance.new("UIListLayout")
 list.Padding=UDim.new(0,5); list.SortOrder=Enum.SortOrder.LayoutOrder; list.Parent=scroll
+-- Scroll telemetry with item content; small landscape screens retain usable item area.
+summary.Parent=scroll; summary.LayoutOrder=-3; summary.Size=UDim2.new(1,-8,0,48)
+track.Parent=scroll; track.LayoutOrder=-2; track.Size=UDim2.new(1,-8,0,8); track.Visible=false
+status.Parent=scroll; status.LayoutOrder=-1; status.Size=UDim2.new(1,-8,0,44)
 local rows={}
 local headings={}
 local view="items"
 local itemsTab=button(panel,"ItemsTab","Inventário",U.edge)
-itemsTab.Position=UDim2.new(0,12,0,144); itemsTab.Size=UDim2.new(.5,-16,0,44)
+itemsTab.Position=UDim2.new(0,12,0,56); itemsTab.Size=UDim2.new(.5,-16,0,44)
 local progressTab=button(panel,"ProgressTab","Progressão",U.edge)
-progressTab.Position=UDim2.new(.5,4,0,144); progressTab.Size=UDim2.new(.5,-16,0,44)
+progressTab.Position=UDim2.new(.5,4,0,56); progressTab.Size=UDim2.new(.5,-16,0,44)
 local order=0
 local function heading(label,category)
     order+=1
@@ -107,6 +111,7 @@ local function addRow(category,id,def)
     if category=="properties" then
         b=button(row,"Equip","Bloqueado",blue)
         b.Position=UDim2.new(1,-102,0.5,-21); b.Size=UDim2.fromOffset(94,44)
+        b.Active=false; b.AutoButtonColor=false
         b.Activated:Connect(function()
             if b.Active and panel.Visible then remote:FireServer("equip",id) end
         end)
@@ -130,9 +135,17 @@ local function refresh()
     gui.Enabled=not blocked
     if blocked then setVisible(false) end
     local encoded=player:GetAttribute("BR_Inventory")
-    if type(encoded)~="string" then summary.Text="Aguardando dados…"; return end
     local ok,s=pcall(function() return HttpService:JSONDecode(encoded) end)
-    if not ok or not P.inventory(s) then summary.Text="Dados de pesquisa indisponíveis."; track.Visible=false; return end
+    if not ok or not P.inventory(s) then
+        summary.Text=type(encoded)=="string" and "Dados de pesquisa indisponíveis." or "Aguardando dados…"
+        track.Visible=false; status.Text=""
+        for _,row in pairs(rows) do
+            row.frame.Visible=(view=="items" and row.category~="challenges") or (view=="progress" and row.category=="challenges")
+            row.details.Text=row.def.label.." • Aguardando dados"
+            if row.button then row.button.Active=false; row.button.AutoButtonColor=false; row.button.Text="Indisponível" end
+        end
+        return
+    end
     summary.Text=string.format("Nível %d • %d XP / %d XP\nCréditos de pesquisa: %d (sem loja)",s.level,s.xp,s.nextLevelXP,s.credits)
     local ratio=P.progress(s)
     track.Visible=ratio~=nil
