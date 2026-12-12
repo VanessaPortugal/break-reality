@@ -131,5 +131,17 @@ check(deckMatches("TRAIN_ACCESS"),"training deck exact endpoints and clearance")
 for _,id in ipairs({"WEST","EAST","NORTH","NE","TRAIN"}) do
     check(not C.BRIDGES[id].enabled and decks[id.."Deck"]==nil,"reserved bridge closed "..id)
 end
+local essential={"LabFloorPanel","GalleryWindow","GalleryAmberBand","ReactorRingSignal","BenchScreen","SourceCrystal","ArrivalArrow","LabGuardCap"}
+for _,name in ipairs(essential) do
+    local found=0
+    for _,part in ipairs(plan.parts) do
+        if part.name==name then
+            check(part.kind=="decor","essential cue persists in low graphics: "..name)
+            found=found+1
+        end
+    end
+    check(found>0,"essential cue exists: "..name)
+end
+check(physical==25,"original structural part count preserved")
 check(P.build(C,K).count==count,"repeatable generation")
 print("P06 world assertions passed: "..n.."; plan BaseParts="..count.."; physical structures="..physical)
