@@ -80,7 +80,7 @@ end
 function P.feedback(status)
     if type(status)~="string" then return "neutral" end
     if string.find(status,"Propriedade extraída",1,true) or string.find(status,"Aplicado!",1,true)
-        or string.find(status,"Efeito ativado:",1,true) then return "success" end
+        or string.find(status,"Efeito ativado:",1,true) or string.find(status,"Bancada reiniciada.",1,true) then return "success" end
     if string.find(status,"Combinação criada:",1,true) or string.find(status,"descoberta!",1,true)
         or string.find(status,"Desafio concluído!",1,true) or string.find(status,"Terminal descoberto!",1,true)
         or string.find(status,"Nova receita registrada!",1,true) then return "unlock" end
