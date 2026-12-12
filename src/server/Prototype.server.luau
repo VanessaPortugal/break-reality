@@ -37,6 +37,7 @@ local function prompt(parent, action, object, key)
     p.KeyboardKeyCode = key
     p.MaxActivationDistance = RANGE
     p.RequiresLineOfSight = false
+    p.Exclusivity = Enum.ProximityPromptExclusivity.OnePerButton
     p.GamepadKeyCode = key == Enum.KeyCode.E and Enum.KeyCode.ButtonX or (key == Enum.KeyCode.F and Enum.KeyCode.ButtonY or Enum.KeyCode.ButtonB)
     p.Parent = parent
     return p
@@ -87,7 +88,7 @@ local function reset(state, player)
     msg(player, "Extraia uma propriedade de um núcleo colorido.")
 end
 
-part("Floor", Vector3.new(180, 1, 160), Vector3.new(0, -0.5, 0), Color3.fromRGB(35, 44, 61), true)
+part("Floor", Vector3.new(250, 1, 160), Vector3.new(0, -0.5, 0), Color3.fromRGB(35, 44, 61), true)
 local spawn = Instance.new("SpawnLocation")
 spawn.Name = "BR_Spawn"
 spawn.Size = Vector3.new(8, 1, 8)
@@ -117,8 +118,8 @@ local function setup(player)
     if not index then pending[player] = true; msg(player, "Laboratório cheio. Aguardando bancada."); return end
     pending[player] = nil
     stations[index] = player
-    local x = ((index - 1) % 4 - 1.5) * 28
-    local z = math.floor((index - 1) / 4) * 26 + 3
+    local x = (index - 4.5) * 28
+    local z = 3
     local home = Vector3.new(x, 3, z)
     local cube = part("Cube_" .. player.UserId, Vector3.new(3, 3, 3), home, Color3.fromRGB(220, 225, 235), true)
     local console = part("Console_" .. player.UserId, Vector3.new(4, 2, 3), home + Vector3.new(0, -1, -6), Color3.fromRGB(41, 102, 103), true)
@@ -166,7 +167,7 @@ local function setup(player)
         local def = Properties[id]
         if id == "Elasticity" then
             cube.CustomPhysicalProperties = PhysicalProperties.new(0.7, 0.3, def.bounce, 1, 100)
-            cube:ApplyImpulse(Vector3.new(0, 60, 0) * mass)
+            cube:ApplyImpulse(Vector3.new(0, 60, 0) * cube.AssemblyMass)
         elseif id == "Antigravity" then
             local a = Instance.new("Attachment")
             a.Name, a.Parent = "BR_Attachment", cube
@@ -192,11 +193,16 @@ local function setup(player)
     end)
     local function characterAdded(char)
         if state.charConnection then state.charConnection:Disconnect() end
+        if state.deathConnection then state.deathConnection:Disconnect() end
         local function classify(item)
             if item:IsA("BasePart") then item.CollisionGroup = AVATARS end
         end
         state.charConnection = char.DescendantAdded:Connect(classify)
         for _, item in char:GetDescendants() do classify(item) end
+        local hum = char:FindFirstChildOfClass("Humanoid")
+        if hum then state.deathConnection = hum.Died:Connect(function()
+            if states[player] == state then reset(state, player) end
+        end) end
         if states[player] == state then reset(state, player) end
     end
     state.spawnConnection = player.CharacterAdded:Connect(characterAdded)
@@ -211,6 +217,7 @@ Players.PlayerRemoving:Connect(function(player)
     states[player], stations[state.index] = nil, nil
     if state.charConnection then state.charConnection:Disconnect() end
     if state.spawnConnection then state.spawnConnection:Disconnect() end
+    if state.deathConnection then state.deathConnection:Disconnect() end
     clearEffects(state)
     state.cube:Destroy()
     state.console:Destroy()
