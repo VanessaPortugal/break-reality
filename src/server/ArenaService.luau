@@ -148,7 +148,7 @@ local function exit(e, message, moveBack)
     local ok,err=pcall(function()
         undoGroups(e)
         local char,hum,root=live(e.player)
-        if moveBack and char and char==e.char then
+        if moveBack and e.entered and char and char==e.char then
             move(e,upright(root,hum,C.GATE.x+(e.side*4),C.GATE.returnZ,C.GATE.returnY,1))
         end
     end)
@@ -187,7 +187,9 @@ local function positionRound(e)
             end
         end)
     end
-    return move(e,target)
+    local moved=move(e,target)
+    if moved then e.entered=true end
+    return moved
 end
 local function startRound(m)
     local a,b=positionRound(m.a),positionRound(m.b)
@@ -215,9 +217,7 @@ local function beginMatch(a,b)
     -- Preload is best effort; authoritative eligibility and deadline are checked again.
     local function prepare(e,flag)
         task.spawn(function()
-            if workspace.StreamingEnabled then
-                pcall(function() e.player:RequestStreamAroundAsync(Vector3.new(location.x,location.floor,location.z),4) end)
-            end
+            pcall(function() e.player:RequestStreamAroundAsync(Vector3.new(location.x,location.floor,location.z),4) end)
             if match==m then m[flag]=true end
         end)
     end
@@ -315,7 +315,7 @@ local function makePart(parent,name,size,pos,color)
     p.Anchored=true; p.Parent=parent
     return p
 end
-function Arena.start(world, blocked)
+function Arena.start(world, blocked, impactActive)
     assert(not started,"Arena already started")
     started=true
     if not PhysicsService:IsCollisionGroupRegistered(GROUP) then PhysicsService:RegisterCollisionGroup(GROUP) end
@@ -394,7 +394,7 @@ function Arena.start(world, blocked)
         if intrusionElapsed>=0.5 then
             intrusionElapsed=0
             for _, p in ipairs(Players:GetPlayers()) do
-                if not Arena.isActive(p) then
+                if not Arena.isActive(p) and not (impactActive and impactActive(p)) then
                     local char,hum,root=live(p)
                     if char and Rules.nearRing(C.arenaLocal(root.Position.X,root.Position.Y,root.Position.Z,Rules.CENTER_X,Rules.TOP_Y,Rules.CENTER_Z)) then
                         local ok,err=pcall(move,{player=p,char=char},upright(root,hum,C.GATE.x,C.GATE.returnZ,C.GATE.returnY,1))
