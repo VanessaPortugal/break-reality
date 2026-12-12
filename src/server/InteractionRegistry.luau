@@ -2,6 +2,8 @@
 local R={}
 local records={}
 function R.register(id,prompt,part,owner,range)
+    local old=records[id]
+    if old and (not old.part.Parent or not old.prompt.Parent) then records[id]=nil end
     assert(type(id)=="string" and not records[id] and part:IsA("BasePart") and part.Anchored and prompt:IsA("ProximityPrompt") and prompt.Parent==part,"invalid interaction")
     assert(type(range)=="number" and range>0 and range<=20,"invalid interaction range")
     local entry={part=part,prompt=prompt,owner=owner,range=range}
