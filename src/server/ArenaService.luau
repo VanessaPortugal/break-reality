@@ -340,12 +340,25 @@ function Arena.start(world, blocked)
         local a=entry(p)
         if a then endMatch(match,a==match.a and "b" or "a","Adversário desconectado.") end
     end)
-    local elapsed=0
+    local elapsed, intrusionElapsed=0,0
     RunService.Heartbeat:Connect(function(dt)
         elapsed+=dt
+        intrusionElapsed+=dt
         if elapsed<0.1 then return end
         elapsed=0
         if waiting and not eligible(waiting,blocked) then clearView(waiting,"idle","Fila cancelada."); waiting=nil end
+        if intrusionElapsed>=0.5 then
+            intrusionElapsed=0
+            for _, p in ipairs(Players:GetPlayers()) do
+                if not Arena.isActive(p) and not blocked(p) then
+                    local char,hum,root=live(p)
+                    if char and Rules.nearRing(root.Position.X,root.Position.Y,root.Position.Z) then
+                        local ok,err=pcall(move,{player=p,char=char},upright(root,hum,gate.Position.X,gate.Position.Z+7,0,1))
+                        if not ok then warn("[BR P04] Intruder recovery:",err) end
+                    end
+                end
+            end
+        end
         local m=match
         if not m then return end
         local ok,err=pcall(function()
