@@ -1,10 +1,13 @@
--- P01: server-authoritative extraction, transfer, activation and reset.
+-- P02: server-authoritative extraction, transfer, combinations, activation and reset.
 -- No paid assets, remotes, persistence, PvP or external services.
 local Players = game:GetService("Players")
 local PhysicsService = game:GetService("PhysicsService")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Properties = require(ReplicatedStorage:WaitForChild("BreakReality"):WaitForChild("Properties"))
+local shared = ReplicatedStorage:WaitForChild("BreakReality")
+local Properties = require(shared:WaitForChild("Properties"))
+local Combinations = require(shared:WaitForChild("Combinations"))
+local Effects = require(script.Parent:WaitForChild("PhysicsEffects"))
 local RANGE = 12
 local COOLDOWN = 2
 local MAX_STATIONS = 8
@@ -66,25 +69,19 @@ local function ready(player, state)
     player:SetAttribute("BR_ReadyAt", state.nextAction)
     return true
 end
-local function clearEffects(state)
-    state.token += 1
-    for _, child in state.cube:GetChildren() do
-        if child.Name == "BR_Force" or child.Name == "BR_Attachment" then child:Destroy() end
-    end
-    state.cube.CustomPhysicalProperties = nil
+local function syncApplied(state, player)
+    local recipe = Combinations.resolve(state.applied)
+    player:SetAttribute("BR_Applied", #state.applied > 0 and Combinations.labels(state.applied) or "—")
+    player:SetAttribute("BR_AppliedCount", #state.applied)
+    player:SetAttribute("BR_Combo", #state.applied == 2 and recipe and recipe.label or "—")
+    state.cube.Color = recipe and recipe.color or Color3.fromRGB(220, 225, 235)
 end
 local function reset(state, player)
-    clearEffects(state)
-    local cube = state.cube
-    cube.Anchored = true
-    cube.CFrame = CFrame.new(state.home)
-    cube.AssemblyLinearVelocity = Vector3.zero
-    cube.AssemblyAngularVelocity = Vector3.zero
-    cube.Color = Color3.fromRGB(220, 225, 235)
-    state.selected, state.applied = nil, nil
+    Effects.park(state)
+    state.selected, state.applied = nil, {}
     player:SetAttribute("BR_ReadyAt", state.nextAction)
     player:SetAttribute("BR_Selected", "—")
-    player:SetAttribute("BR_Applied", "—")
+    syncApplied(state, player)
     msg(player, "Extraia uma propriedade de um núcleo colorido.")
 end
 
@@ -124,7 +121,7 @@ local function setup(player)
     local cube = part("Cube_" .. player.UserId, Vector3.new(3, 3, 3), home, Color3.fromRGB(220, 225, 235), true)
     local console = part("Console_" .. player.UserId, Vector3.new(4, 2, 3), home + Vector3.new(0, -1, -6), Color3.fromRGB(41, 102, 103), true)
     cube.CollisionGroup = CUBES
-    local state = {cube = cube, console = console, home = home, index = index, nextAction = 0, token = 0}
+    local state = {cube = cube, console = console, home = home, index = index, nextAction = 0, token = 0, applied = {}}
     states[player] = state
     player.RespawnLocation = spawn
     player:SetAttribute("BR_Station", index)
@@ -139,54 +136,36 @@ local function setup(player)
     prompt(console, "Aplicar", label, Enum.KeyCode.E).Triggered:Connect(function(actor)
         if actor ~= player or not allowed(actor, state, console) then return end
         if not state.selected then msg(actor, "Extraia uma propriedade primeiro."); return end
-        clearEffects(state)
-        cube.Anchored = true
-        cube.CFrame = CFrame.new(home)
-        cube.AssemblyLinearVelocity = Vector3.zero
-        cube.AssemblyAngularVelocity = Vector3.zero
-        state.applied = state.selected
-        cube.Color = Properties[state.applied].color
-        actor:SetAttribute("BR_Applied", Properties[state.applied].label)
-        msg(actor, "Aplicado! Ative com F.")
+        local nextIds, reason = Combinations.add(state.applied, state.selected)
+        if not nextIds then
+            if reason == "duplicate" then msg(actor, "Propriedade já aplicada.")
+            elseif reason == "full" then msg(actor, "Limite de 2. Reinicie com R para trocar.")
+            else msg(actor, "Combinação incompatível.") end
+            return
+        end
+        Effects.park(state)
+        state.applied = nextIds
+        syncApplied(state, actor)
+        local recipe = Combinations.resolve(nextIds)
+        if #nextIds == 2 then
+            msg(actor, "Combinação criada: " .. recipe.label .. ". Ative com F.")
+        else
+            msg(actor, "Aplicado! Ative com F ou extraia outra propriedade.")
+        end
     end)
     prompt(activate, "Ativar", label, Enum.KeyCode.F).Triggered:Connect(function(actor)
         if actor ~= player or not allowed(actor, state, activate) then return end
-        if not state.applied then msg(actor, "Aplique uma propriedade primeiro."); return end
+        local recipe = Combinations.resolve(state.applied)
+        if not recipe then msg(actor, "Aplique uma propriedade primeiro."); return end
         if not ready(actor, state) then return end
-        clearEffects(state)
-        cube.Anchored = true
-        cube.CFrame = CFrame.new(home)
-        cube.AssemblyLinearVelocity = Vector3.zero
-        cube.AssemblyAngularVelocity = Vector3.zero
-        cube.Anchored = false
-        local canSet = cube:CanSetNetworkOwnership()
-        if not canSet then reset(state, actor); msg(actor, "Objeto indisponível; tente novamente."); return end
-        cube:SetNetworkOwner(nil)
-        local mass = cube.AssemblyMass
-        local id = state.applied
-        local def = Properties[id]
-        if id == "Elasticity" then
-            cube.CustomPhysicalProperties = PhysicalProperties.new(0.7, 0.3, def.bounce, 1, 100)
-            cube:ApplyImpulse(Vector3.new(0, 60, 0) * cube.AssemblyMass)
-        elseif id == "Antigravity" then
-            local a = Instance.new("Attachment")
-            a.Name, a.Parent = "BR_Attachment", cube
-            local force = Instance.new("VectorForce")
-            force.Name = "BR_Force"
-            force.Attachment0 = a
-            force.RelativeTo = Enum.ActuatorRelativeTo.World
-            force.ApplyAtCenterOfMass = true
-            force.Force = Vector3.new(0, mass * workspace.Gravity, 0)
-            force.Parent = cube
-            cube:ApplyImpulse(Vector3.new(0, 10, 0) * mass)
-            local token = state.token
-            task.delay(def.duration, function()
-                if states[player] == state and state.token == token then clearEffects(state) end
-            end)
-        elseif id == "Propulsion" then
-            cube:ApplyImpulse(Vector3.new(0, 12, def.speed) * mass)
+        local ok, activated = pcall(Effects.activate, state, recipe, Properties.Elasticity.bounce)
+        if not ok or not activated then
+            if not ok then warn("[BREAK REALITY] Falha ao ativar efeito:", activated) end
+            Effects.park(state)
+            msg(actor, "Objeto indisponível; tente novamente.")
+            return
         end
-        msg(actor, "Efeito ativado: " .. def.label)
+        msg(actor, "Efeito ativado: " .. recipe.label)
     end)
     prompt(restart, "Reiniciar", label, Enum.KeyCode.R).Triggered:Connect(function(actor)
         if actor == player and allowed(actor, state, restart) then reset(state, actor) end
@@ -218,7 +197,7 @@ Players.PlayerRemoving:Connect(function(player)
     if state.charConnection then state.charConnection:Disconnect() end
     if state.spawnConnection then state.spawnConnection:Disconnect() end
     if state.deathConnection then state.deathConnection:Disconnect() end
-    clearEffects(state)
+    Effects.clear(state)
     state.cube:Destroy()
     state.console:Destroy()
     state.activate:Destroy()
