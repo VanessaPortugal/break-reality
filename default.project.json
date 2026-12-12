@@ -1,0 +1,9 @@
+{
+  "name": "BreakReality",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {"BreakReality": {"$path": "src/shared"}},
+    "ServerScriptService": {"BreakReality": {"$path": "src/server"}},
+    "StarterPlayer": {"StarterPlayerScripts": {"BreakReality": {"$path": "src/client"}}}
+  }
+}
