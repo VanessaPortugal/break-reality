@@ -11,7 +11,7 @@ local S={}
 local allowed={Model=true,Folder=true,Part=true,WedgePart=true,CornerWedgePart=true,MeshPart=true,
     SurfaceAppearance=true,Texture=true,Decal=true,SpecialMesh=true,Attachment=true,PointLight=true,SpotLight=true,SurfaceLight=true}
 local function validate(model,limit)
-    if not model:IsA("Model") or not model.Archivable then return nil end
+    if not model or not model:IsA("Model") or not model.Archivable or not R.finite(limit) or limit<1 or limit%1~=0 or limit>R.MAX_REGION_PARTS then return nil end
     local descendants=model:GetDescendants()
     if #descendants>R.MAX_DESCENDANTS then return nil end
     local count,lights=0,0
