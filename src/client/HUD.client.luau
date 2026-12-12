@@ -135,7 +135,7 @@ local function update()
         if label and label:IsA("TextLabel") then label.TextColor3=inv and inv.discovered[id]==true and U.text or U.muted end
     end
     -- On narrow screens reserve 88 px for the menu so text never overlaps.
-    top.Size=UDim2.new(1,-96,0,116)
+    top.Size=UDim2.new(1,-108,0,116)
 end
 top.Visible=false; menu.Visible=false; slots.Visible=false
 preferences(); show("loading")
