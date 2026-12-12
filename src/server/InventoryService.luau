@@ -79,7 +79,7 @@ local function request(player)
     requests[player]=now
     return true
 end
-function Inventory.start(world,blocked,onEquip,adapter)
+function Inventory.start(world,blocked,onEquip,adapter,registry)
     assert(not started,"Inventory already started")
     started=true
     persistence=assert(adapter,"Missing persistence adapter")
@@ -90,7 +90,7 @@ function Inventory.start(world,blocked,onEquip,adapter)
     remote.Parent=shared
     remote.OnServerEvent:Connect(function(player,action,id,...)
         if action=="preference" then
-            if select("#",...)~=1 or not active(player) or blocked(player) then return end
+            if player.Parent~=Players or select("#",...)~=1 or not active(player) or blocked(player) then return end
             local now=os.clock()
             if now-(preferenceRequests[player] or -math.huge)<0.25 then return end
             preferenceRequests[player]=now
@@ -124,8 +124,9 @@ function Inventory.start(world,blocked,onEquip,adapter)
     prompt.GamepadKeyCode=Enum.KeyCode.ButtonX
     prompt.RequiresLineOfSight=false
     prompt.Parent=terminal
+    if registry then registry.register("ExplorationBeacon",prompt,terminal,0,9) end
     prompt.Triggered:Connect(function(player)
-        if not request(player) or blocked(player) or not terminal:IsDescendantOf(workspace) or not terminal.Anchored or not prompt.Enabled or prompt.Parent~=terminal then return end
+        if not request(player) or blocked(player) or (registry and not registry.allowed("ExplorationBeacon",player,terminal,prompt)) or not terminal:IsDescendantOf(workspace) or not terminal.Anchored or not prompt.Enabled or prompt.Parent~=terminal then return end
         local root=liveRoot(player)
         if not root or not ((root.Position-terminal.Position).Magnitude<=9) then return end
         local s=active(player)
