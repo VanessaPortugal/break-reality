@@ -59,7 +59,7 @@ As primeiras receitas experimentais são **Salto flutuante**, **Ricochete** e **
 | P00 — Estrutura e arquitetura | Base criada | [Código principal](../../tree/main) |
 | P01 — Transferência de propriedades | Código revisado; testes reais pendentes | [PR #1](../../pull/1) |
 | P02 — Combinações de propriedades | Código experimental; testes reais pendentes | [PR #2](../../pull/2) |
-| P03 — Física e ragdoll | Código experimental; testes reais pendentes | [PR #3](../../pull/3) |
+| P03 — Física e ragdoll | Build validado em CI; testes no Studio pendentes | [PR #3](../../pull/3) |
 | P04 — Combate PvP | Planejado | — |
 | P05 — Inventário e progressão | Planejado | — |
 | P06 — Mapa e laboratório | Planejado | — |
@@ -68,7 +68,7 @@ As primeiras receitas experimentais são **Salto flutuante**, **Ricochete** e **
 | P09 — Qualidade, segurança e otimização | Planejado | — |
 | P10 — Lançamento inicial | Planejado | — |
 
-**Validação:** o relatório cumulativo do P03 registra 138 verificações aprovadas em Lua 5.4 com mocks (53 de regressão e 85 novas). Compilação Luau nativa, build Rojo e testes no motor Roblox permanecem pendentes. A infraestrutura de CI está preparada, porém desativada. As branches experimentais permanecem separadas da versão principal até a validação.
+**Validação:** em 12/12/2026, a [execução nº 2 da CI](https://github.com/VanessaPortugal/break-reality/actions/runs/48981960055) concluiu com sucesso a compilação Luau nativa, análise estática das regras independentes do motor, testes nativos e de regressão com mocks, validação dos nove scripts do instalador, build Rojo e conferência do XML gerado. O artefato `BREAK_REALITY_P03.rbxlx` foi disponibilizado por um dia. A execução no Roblox Studio, física real, multiplayer e desempenho permanecem pendentes. As branches experimentais permanecem separadas da versão principal até a validação.
 
 [Auditoria P03](../../blob/dev/p03-ragdoll/docs/AUDITORIA_P03.md) · [Roteiro de testes P03](../../blob/dev/p03-ragdoll/docs/TESTES_P03.md)
 
