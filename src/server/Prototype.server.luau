@@ -1,6 +1,7 @@
 -- P06: Sector Zero cumulative gameplay; layout is data-driven.
 -- No paid assets, persistence or external services.
 local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
 local PhysicsService = game:GetService("PhysicsService")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -58,6 +59,13 @@ local function near(player, target)
 end
 local function msg(player, value)
     player:SetAttribute("BR_Status", value)
+end
+-- Read-only confirmed presentation signal. No client-supplied targets, no new RemoteEvent.
+local function visualEvent(player,kind,key,target,origin)
+    player:SetAttribute("BR_PresentationEvent",HttpService:JSONEncode({
+        kind=kind,key=key,target=target.Name,origin=origin and origin.Name or "",
+        at=workspace:GetServerTimeNow(),
+    }))
 end
 local function allowed(player, state, target)
     if states[player] ~= state or Impact.isActive(player) or Arena.isActive(player) then return false end
@@ -128,6 +136,7 @@ for i, id in ipairs(sourceIds) do
         if not state or not allowed(player, state, p) or not ready(player, state) then return end
         if not Inventory.discover(player,id) or not selectProperty(player,id) then return end
         msg(player, "Propriedade extraída. Vá à sua bancada.")
+        visualEvent(player,"extraction",id,p,nil)
     end)
 end
 part("ElevatedTarget", Vector3.new(12, 1, 12), Vector3.new(C.TARGET.x,C.TARGET.y,C.TARGET.z), Color3.fromRGB(77, 128, 140), true)
@@ -178,8 +187,10 @@ local function setup(player)
         if #nextIds == 2 then
             Inventory.recordRecipe(actor,Combinations.key(nextIds))
             msg(actor, "Combinação criada: " .. recipe.label .. ". Ative com F.")
+            visualEvent(actor,"combination",Combinations.key(nextIds),cube,console)
         else
             msg(actor, "Aplicado! Ative com F ou extraia outra propriedade.")
+            visualEvent(actor,"transfer",state.selected,cube,console)
         end
     end)
     prompt(activate, "Ativar", label, Enum.KeyCode.F).Triggered:Connect(function(actor)
