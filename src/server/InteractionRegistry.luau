@@ -17,7 +17,12 @@ function R.allowed(id,player,part,prompt)
     local e=records[id]
     if not e or e.part~=part or e.prompt~=prompt or (e.owner~=0 and e.owner~=player.UserId)
         or not part.Anchored or not part:IsDescendantOf(workspace) or prompt.Parent~=part or not prompt.Enabled then return false end
-    return true
+    local char=player.Character
+    local hum=char and char:FindFirstChildOfClass("Humanoid")
+    local root=char and char:FindFirstChild("HumanoidRootPart")
+    if not hum or hum.Health<=0 or not root or not root:IsA("BasePart") or root.Anchored then return false end
+    local distance=(root.Position-part.Position).Magnitude
+    return distance==distance and distance<=e.range
 end
 function R.count()
     local n=0
