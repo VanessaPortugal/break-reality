@@ -7,12 +7,15 @@ local player=Players.LocalPlayer
 local shared=ReplicatedStorage:WaitForChild("BreakReality")
 local Presentation=require(shared:WaitForChild("InventoryPresentation"))
 local P=require(shared:WaitForChild("PresentationRules"))
+local C=require(shared:WaitForChild("ControlConfig"))
+local GuiService=game:GetService("GuiService")
 local U=require(shared:WaitForChild("PresentationUI"))
 local remote=shared:WaitForChild("BR_InventoryAction")
 local gui=Instance.new("ScreenGui")
 gui.Name="BR_InventoryHUD"
 gui.ResetOnSpawn=false
 gui.DisplayOrder=5
+gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets; gui.ClipToDeviceSafeArea=true
 gui.Parent=player:WaitForChild("PlayerGui")
 local function rounded(object,radius)
     local c=Instance.new("UICorner")
@@ -34,21 +37,22 @@ local function button(parent,name,value,color)
     b.Font=Enum.Font.GothamBold; b.TextSize=15
     b.TextColor3=Color3.fromRGB(245,248,255)
     b.BackgroundColor3=color; b.TextWrapped=true
-    b.Parent=parent; rounded(b,8)
+    b.Selectable=true; b.Parent=parent; rounded(b,8)
     return b
 end
 local white=U.text
 local muted=U.muted
 local blue=U.edge
-local toggle=button(gui,"Toggle","Inventário (I)",blue)
+local toggle=button(gui,"Toggle","Inventário (B)",blue)
 toggle.AnchorPoint=Vector2.new(1,0)
 toggle.Position=UDim2.new(1,-8,0,60); toggle.Size=UDim2.fromOffset(84,48)
-toggle.Text="Pesquisa (I)"
+toggle.Text="Pesquisa ("..C.KEYS.inventory..")"
+toggle.Visible=false
 local panel=Instance.new("Frame")
 panel.Name="InventoryPanel"
 panel.AnchorPoint=Vector2.new(0.5,0.5)
-panel.Position=UDim2.fromScale(0.5,0.52)
-panel.Size=UDim2.fromScale(0.94,0.84)
+panel.Position=UDim2.new(.5,0,.5,28)
+panel.Size=UDim2.new(.94,0,.94,-64)
 panel.BackgroundColor3=U.bg
 panel.Visible=false
 panel.Parent=gui; rounded(panel,12)
@@ -128,7 +132,10 @@ for _,id in ipairs({"first_discovery","first_activation","explore_beacon","first
 local function setVisible(visible)
     panel.Visible=visible
     if player:GetAttribute("BR_LocalInventoryOpen")~=visible then player:SetAttribute("BR_LocalInventoryOpen",visible) end
-    if visible then U.animate(panel,player:GetAttribute("BR_LocalReducedMotion")==true) end
+    if visible then
+        U.animate(panel,player:GetAttribute("BR_LocalReducedMotion")==true)
+        if UserInputService.PreferredInput==Enum.PreferredInput.Gamepad then GuiService.SelectedObject=itemsTab end
+    elseif GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(panel) then GuiService.SelectedObject=nil end
 end
 local function refresh()
     local blocked=not P.canOpen(player:GetAttribute("BR_DuelMode"),player:GetAttribute("BR_Ragdoll")) or player:GetAttribute("BR_LocalMenuOpen")==true
@@ -186,9 +193,10 @@ end
 itemsTab.Activated:Connect(function() switch("items") end)
 progressTab.Activated:Connect(function() switch("progress") end)
 toggle.Activated:Connect(changeVisibility)
+player:GetAttributeChangedSignal("BR_LocalInventoryToggle"):Connect(changeVisibility)
 close.Activated:Connect(function() setVisible(false) end)
 UserInputService.InputBegan:Connect(function(input,processed)
-    if not processed and input.KeyCode==Enum.KeyCode.I then changeVisibility() end
+    if not processed and input.KeyCode==Enum.KeyCode[C.KEYS.inventory] and not UserInputService:GetFocusedTextBox() then changeVisibility() end
 end)
 for _,name in ipairs({"BR_Inventory","BR_InventoryStatus","BR_DuelMode","BR_Ragdoll","BR_LocalMenuOpen"}) do
     player:GetAttributeChangedSignal(name):Connect(refresh)
