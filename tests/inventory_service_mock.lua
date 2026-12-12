@@ -19,7 +19,7 @@ local http={JSONEncode=function(_,s) return s end}
 game={GetService=function(_,name) return ({Players=players,ReplicatedStorage=replicated,HttpService=http})[name] end}
 local created={}
 Instance={new=function(class)
-    local o={class=class,OnServerEvent=signal(),Triggered=signal()}
+    local o={class=class,Enabled=true,OnServerEvent=signal(),Triggered=signal()}
     function o:SetAttribute(k,v) self[k]=v end
     function o:IsDescendantOf(target) return self.Parent==world and target==workspace end
     created[class]=o
