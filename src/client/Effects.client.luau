@@ -83,7 +83,7 @@ local function orbit(target)
     local key=target:GetAttribute("BR_RecipeKey")
     local components=P.components(key)
     if not components or not table.find(components,"Antigravity") then return end
-    local count,period=P.budget("antigravity",player:GetAttribute("BR_LocalQuality"),player:GetAttribute("BR_LocalReducedMotion")==true,active+orbitCount)
+    local count,period=P.activationBudget(key,player:GetAttribute("BR_LocalQuality"),player:GetAttribute("BR_LocalReducedMotion")==true,active+orbitCount,true)
     if count==0 then return end
     local gui=Instance.new("BillboardGui"); gui.Name="BR_GravityOrbit"; gui.Adornee=target
     gui.Size=UDim2.fromOffset(72,72); gui.AlwaysOnTop=false; gui.LightInfluence=0; gui.MaxDistance=100; gui.Parent=folder
@@ -109,8 +109,13 @@ local function effect(kind,key,target,origin)
     if not target or not target:IsA("BasePart") or not target:IsDescendantOf(world) or not nearby(target.Position) then return end
     local components=P.components(key)
     if not components then return end
-    local budgetKind=kind=="activation" and P.activationKind(key) or kind
-    local count,duration=P.budget(budgetKind,player:GetAttribute("BR_LocalQuality"),player:GetAttribute("BR_LocalReducedMotion")==true,active+orbitCount)
+    local quality=player:GetAttribute("BR_LocalQuality")
+    local count,duration
+    if kind=="activation" then
+        count,duration=P.activationBudget(key,quality,player:GetAttribute("BR_LocalReducedMotion")==true,active+orbitCount,false)
+    else
+        count,duration=P.budget(kind,quality,player:GetAttribute("BR_LocalReducedMotion")==true,active+orbitCount)
+    end
     local reduced=player:GetAttribute("BR_LocalReducedMotion")==true
     if target.Name=="Cube_"..player.UserId or kind~="activation" then
         playCue(kind=="activation" and Audio.activationCue(key) or kind,target)
@@ -122,6 +127,7 @@ local function effect(kind,key,target,origin)
         local p=e.part; local token=e.token
         local a=i*math.pi*2/math.max(count,1)
         local id=components[(i-1)%#components+1]
+        if kind=="activation" and #components==2 and id=="Antigravity" then id=components[1]=="Antigravity" and components[2] or components[1] end
         local radial=Vector3.new(math.cos(a),.25*math.sin(a*2),math.sin(a))
         local start=center+radial*(kind=="extraction" and 4 or 1.8)
         local finish=center+radial*(kind=="extraction" and .4 or 5)
