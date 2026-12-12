@@ -113,6 +113,8 @@ function W.build(world)
             local model=Instance.new("Model")
             model.Name=m.id.."_"..i
             model:SetAttribute("BR_ArtID",m.id)
+            local dims=Kit.DIMENSIONS[m.id]
+            model:SetAttribute("BR_NominalSize",Vector3.new(dims[1],dims[2],dims[3]))
             model.Parent=visual
             local base=CFrame.new(m.x,m.y,m.z)*CFrame.Angles(0,math.rad(m.yaw),0)
             for _,s in ipairs(m.parts) do
