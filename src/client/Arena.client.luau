@@ -29,28 +29,34 @@ local corner=Instance.new("UICorner")
 corner.CornerRadius=UDim.new(0,6)
 corner.Parent=panel
 local stroke=Instance.new("UIStroke"); stroke.Color=U.cyan; stroke.Thickness=1; stroke.Parent=panel
+local score=U.label(panel,"Score","",27)
+score.Font=Enum.Font.GothamBold; score.TextXAlignment=Enum.TextXAlignment.Center
+score.Position=UDim2.fromOffset(8,24); score.Size=UDim2.new(1,-16,0,32)
+local clock=U.label(panel,"Clock","",13); clock.TextColor3=U.cyan; clock.TextXAlignment=Enum.TextXAlignment.Center
+clock.Position=UDim2.fromOffset(8,3); clock.Size=UDim2.new(1,-16,0,22)
 local label=Instance.new("TextLabel")
 label.BackgroundTransparency=1
-label.Size=UDim2.new(1,-16,1,-12)
-label.Position=UDim2.fromOffset(8,6)
+label.Size=UDim2.new(1,-16,1,-60)
+label.Position=UDim2.fromOffset(8,58)
 label.TextColor3=U.text
 label.Font=Enum.Font.GothamMedium
-label.TextScaled=true
+label.TextSize=13
+label.TextScaled=false
 label.TextWrapped=true
 label.Parent=panel
 local textLimit=Instance.new("UITextSizeConstraint")
-textLimit.MinTextSize=10; textLimit.MaxTextSize=19
+textLimit.MinTextSize=10; textLimit.MaxTextSize=16
 textLimit.Parent=label
 
 local buttons=Instance.new("Frame")
 buttons.AnchorPoint=Vector2.new(0.5,1)
 buttons.Position=UDim2.new(0.5,0,1,-14)
-buttons.Size=UDim2.new(0.60,0,0,50)
+buttons.Size=UDim2.new(0.54,0,0,50)
 buttons.BackgroundTransparency=1
 buttons.Parent=gui
 local buttonLimit=Instance.new("UISizeConstraint")
-buttonLimit.MinSize=Vector2.new(204,50)
-buttonLimit.MaxSize=Vector2.new(510,50)
+buttonLimit.MinSize=Vector2.new(150,50)
+buttonLimit.MaxSize=Vector2.new(330,50)
 buttonLimit.Parent=buttons
 local row=Instance.new("UIListLayout")
 row.FillDirection=Enum.FillDirection.Horizontal
@@ -94,7 +100,10 @@ local function refresh()
     if not gui.Enabled then return end
     -- Keep queue/result panel below the laboratory HUD; match uses the top.
     panel.Position=inMatch and UDim2.new(0.5,0,0,8) or UDim2.new(0.5,0,0.36,0)
-    panel.Size=inMatch and UDim2.new(0.94,0,0.27,0) or UDim2.new(0.88,0,0,72)
+    panel.Size=inMatch and UDim2.new(0.94,0,0,132) or UDim2.new(0.88,0,0,98)
+    score.Visible=inMatch; clock.Visible=inMatch
+    label.Position=inMatch and UDim2.fromOffset(8,58) or UDim2.fromOffset(8,8)
+    label.Size=inMatch and UDim2.new(1,-16,1,-62) or UDim2.new(1,-16,1,-16)
     buttons.Visible=inMatch or queued
     cycle.Visible=inMatch; hit.Visible=inMatch; leave.Visible=inMatch or queued
     local status=tostring(player:GetAttribute("BR_DuelStatus") or "")
@@ -105,15 +114,18 @@ local function refresh()
         hit.AutoButtonColor=ready
         hit.Active=ready
         hit.Text=ready and "Impacto (G)" or "Aguarde"
-        text=string.format("ARENA 1x1 • Round %d/3 | %s\nVocê %d x %d %s\n%s | Proteção %.1fs | Recarga %.1fs\n%s",
-            player:GetAttribute("BR_DuelRound") or 0, tostring(math.ceil(timeLeft("BR_DuelEndsAt"))).."s",
-            player:GetAttribute("BR_DuelScore") or 0, player:GetAttribute("BR_DuelOtherScore") or 0,
+        local seconds=math.ceil(timeLeft("BR_DuelEndsAt"))
+        clock.Text=string.format("ARENA 1x1  /  ROUND %s/3  •  %02d:%02d",tostring(player:GetAttribute("BR_DuelRound") or 0),math.floor(seconds/60),seconds%60)
+        score.Text=string.format("%s   :   %s",tostring(player:GetAttribute("BR_DuelScore") or 0),tostring(player:GetAttribute("BR_DuelOtherScore") or 0))
+        text=string.format("Você × %s   |   %s\nProteção %.1fs • Recarga %.1fs\n%s",
             tostring(player:GetAttribute("BR_DuelOther") or "Adversário"),
             tostring(player:GetAttribute("BR_DuelRecipe") or "—"), timeLeft("BR_DuelProtectedAt"),timeLeft("BR_DuelAttackAt"),status)
+
     else
         text=(result and "RESULTADO / ARENA 1x1" or "FILA / ARENA 1x1").."\n"..status
     end
     if label.Text~=text then label.Text=text end
+    stroke.Color=result and U.amber or U.cyan
 end
 UserInputService.InputBegan:Connect(function(input,processed)
     if processed then return end
