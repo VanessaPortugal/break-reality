@@ -10,10 +10,14 @@ local other=R.new()
 check(s.schemaVersion==1 and s.revision==0,"versioned record")
 check(s.xp==0 and s.credits==0 and s.equipped=="","fresh profile")
 check(R.level(0)==1 and R.level(99)==1 and R.level(100)==2 and R.level(325)==4,"level boundaries")
-for _,id in ipairs({"unknown","",42,{},"Elasticity+Propulsion"}) do
+for _,id in ipairs({"unknown","","Elasticity+Propulsion"}) do
     check(not R.discover(s,id),"invalid discovery")
     check(not R.equip(s,id),"invalid equip")
 end
+check(not R.discover(s,42),"numeric discovery rejected")
+check(not R.equip(s,42),"numeric equip rejected")
+check(not R.discover(s,{}),"table discovery rejected")
+check(not R.equip(s,{}),"table equip rejected")
 check(not R.discover(s,nil) and not R.equip(s,nil),"nil id")
 check(not R.equip(s,"Elasticity"),"locked equipment")
 check(not R.activated(s,"Elasticity"),"activation without discovery")
