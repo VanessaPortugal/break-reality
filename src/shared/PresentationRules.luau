@@ -36,6 +36,24 @@ function P.budget(event,quality,reduced,active)
     local count=reduced and 0 or math.min(e.counts[i],math.max(0,P.LIMIT-math.ceil(active)))
     return count,e.duration
 end
+-- Split one activation budget across burst and confirmed gravity orbit.
+function P.activationBudget(key,quality,reduced,active,orbit)
+    local components=P.components(key)
+    if not components then return 0,0 end
+    local gravity=key=="Antigravity" or key=="Antigravity+Elasticity" or key=="Antigravity+Propulsion"
+    if orbit then
+        if not gravity then return 0,0 end
+        local n,t=P.budget("antigravity",quality,reduced,active)
+        return #components==2 and math.floor(n/2) or n,t
+    end
+    local n,t=P.budget(P.activationKind(key),quality,reduced,active)
+    if key=="Antigravity" then return 0,t end
+    if gravity then
+        local cap=quality=="high" and 4 or 2
+        return math.min(n,cap),t
+    end
+    return n,t
+end
 function P.nextQuality(q)
     if q=="low" then return "medium" elseif q=="medium" then return "high" end
     return "low"
