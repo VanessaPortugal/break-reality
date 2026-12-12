@@ -12,6 +12,7 @@ local Effects = require(script.Parent:WaitForChild("PhysicsEffects"))
 local Impact = require(script.Parent:WaitForChild("ImpactService"))
 local Arena = require(script.Parent:WaitForChild("ArenaService"))
 local Inventory = require(script.Parent:WaitForChild("InventoryService"))
+local Persistence = require(script.Parent:WaitForChild("PersistenceService"))
 local C = require(shared:WaitForChild("WorldConfig"))
 local World = require(script.Parent:WaitForChild("WorldBuilder"))
 local RANGE = 12
@@ -69,6 +70,7 @@ local function visualEvent(player,kind,key,target,origin)
 end
 local function allowed(player, state, target)
     if states[player] ~= state or Impact.isActive(player) or Arena.isActive(player) then return false end
+    if not Inventory.ready(player) then msg(player,"Aguarde o carregamento seguro do perfil."); return false end
     local now = os.clock()
     if now - (state.lastRequest or -math.huge) < 0.25 then return false end
     state.lastRequest = now
@@ -117,14 +119,14 @@ spawn.Parent = world
 -- Session selection is synchronized with inventory; applications still require the owned station.
 local function selectProperty(player,id)
     local state=states[player]
-    if not state or not Inventory.equip(player,id) then return false end
+    if not state or not Inventory.ready(player) or not Inventory.equip(player,id) then return false end
     state.selected=id
     player:SetAttribute("BR_Selected",Properties[id].label)
     return true
 end
 Inventory.start(world,function(player)
     return Impact.isActive(player) or Arena.isActive(player)
-end,selectProperty)
+end,selectProperty,Persistence)
 local sourceIds = {"Elasticity", "Antigravity", "Propulsion"}
 for i, id in ipairs(sourceIds) do
     local def = Properties[id]
