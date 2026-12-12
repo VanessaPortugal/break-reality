@@ -8,6 +8,8 @@ R.IDLE_SECONDS=30
 R.MAX_REGION_PARTS=400
 R.MAX_MOUNTED_PARTS=800
 R.MAX_DESCENDANTS=1500
+R.MAX_LIGHTS=16
+R.EXTRA_REGIONS=table.freeze({})
 -- No ART008 placements until the approved technical manifest arrives.
 R.PACKAGES=table.freeze({})
 function R.finite(n) return type(n)=="number" and n==n and n>-math.huge and n<math.huge end
@@ -20,6 +22,11 @@ end
 function R.regions(config)
     local out={}
     for id,z in pairs(config.ZONES) do
+        out[id]={x=z.x,z=z.z,width=z.width,depth=z.depth,floor=z.floor}
+    end
+    for id,z in pairs(R.EXTRA_REGIONS) do
+        assert(type(id)=="string" and not out[id] and R.finite(z.x) and R.finite(z.z) and R.finite(z.width) and R.finite(z.depth) and R.finite(z.floor),"invalid new region")
+        assert(z.width>0 and z.depth>0 and math.abs(z.x)+z.width/2<=R.TARGET_HALF and math.abs(z.z)+z.depth/2<=R.TARGET_HALF,"region exceeds planned envelope")
         out[id]={x=z.x,z=z.z,width=z.width,depth=z.depth,floor=z.floor}
     end
     return out
