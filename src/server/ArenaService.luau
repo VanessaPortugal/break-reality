@@ -74,7 +74,7 @@ local function eligible(p, blocked)
     if not char or hum.RigType~=Enum.HumanoidRigType.R15 or hum.Sit or hum.PlatformStand
         or not hum.EvaluateStateMachine or blocked(p) then return false end
     local dist=(root.Position-gate.Position).Magnitude
-    return Rules.finite(dist) and dist<=Rules.QUEUE_RANGE
+    return Rules.finite(dist) and dist<=math.min(Rules.QUEUE_RANGE,10)
 end
 local function upright(root, hum, x,z, top, faceX)
     local h=hum.HipHeight+root.Size.Y*0.5+0.5
@@ -300,7 +300,9 @@ function Arena.start(world, blocked)
     end
     local prompt=Instance.new("ProximityPrompt")
     prompt.ActionText="Entrar na fila"; prompt.ObjectText="Arena PvP opcional 1x1"
-    prompt.MaxActivationDistance=Rules.QUEUE_RANGE
+    prompt.MaxActivationDistance=math.min(Rules.QUEUE_RANGE,10)
+    prompt:SetAttribute("BR_PromptKind","gate"); prompt:SetAttribute("BR_OwnerUserId",0)
+    prompt.Exclusivity=Enum.ProximityPromptExclusivity.OnePerButton; prompt.ClickablePrompt=true
     prompt.KeyboardKeyCode=Enum.KeyCode.E
     prompt.GamepadKeyCode=Enum.KeyCode.ButtonX
     prompt.RequiresLineOfSight=false
@@ -314,7 +316,7 @@ function Arena.start(world, blocked)
         requests[p]=now; return true
     end
     prompt.Triggered:Connect(function(p)
-        if not request(p) or Arena.isActive(p) or not eligible(p,blocked) then return end
+        if not prompt.Enabled or prompt.Parent~=gate or not gate.Anchored or not request(p) or Arena.isActive(p) or not eligible(p,blocked) then return end
         if match then clearView(p,"result","Arena ocupada. Tente depois."); return end
         if waiting==p then clearView(p,"queue","Aguardando adversário."); return end
         if waiting and not eligible(waiting,blocked) then clearView(waiting,"idle","Fila cancelada."); waiting=nil end
