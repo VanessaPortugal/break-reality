@@ -67,6 +67,7 @@ row.Padding=UDim.new(0,5)
 row.Parent=buttons
 
 local function send(action)
+    if action=="cycle" and (player:GetAttribute("BR_DuelPhase")~="round" or player:GetAttribute("BR_DuelDown")==true) then return end
     if action=="attack" and (player:GetAttribute("BR_DuelPhase")~="round" or player:GetAttribute("BR_DuelDown")==true or P.remaining(player:GetAttribute("BR_DuelAttackAt"),workspace:GetServerTimeNow())>0) then return end
     local mode=player:GetAttribute("BR_DuelMode")
     if mode=="match" or (mode=="queue" and action=="leave") then
@@ -118,6 +119,8 @@ local function refresh()
     if inMatch then
         local phase=player:GetAttribute("BR_DuelPhase")
         local ready=phase=="round" and not player:GetAttribute("BR_DuelDown") and timeLeft("BR_DuelAttackAt")<=0
+        local canCycle=phase=="round" and not player:GetAttribute("BR_DuelDown")
+        cycle.Active=canCycle; cycle.AutoButtonColor=canCycle
         hit.AutoButtonColor=ready
         hit.Active=ready
         hit.Text=ready and (input==Enum.PreferredInput.Gamepad and "Impacto (X)" or (input==Enum.PreferredInput.Touch and "Impacto" or "Impacto (G)")) or "Aguarde"
