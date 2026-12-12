@@ -55,6 +55,7 @@ a.exempt=true; now=3.1; a.move(150,40,0); check(G.allowed(a),"legitimate impulse
 a.exempt=false; G.rebase(a); a.move(0,19,0); check(G.allowed(a),"trusted server transition")
 a.competition=true; now=3.4; a.move(90,19,0); check(not G.allowed(a),"arena attack blocked on anomaly")
 now=4.3; check(not G.allowed(a) and a.root.Position.X==90,"no competitive correction")
+now=5.1; check(not G.allowed(a),"sustained suspicious destination not accepted as scheduler gap")
 G.rebase(a); a.move(0,19,0); check(G.allowed(a),"new round trusted reset")
 a.root.AssemblyLinearVelocity=vec(0/0,0,0); check(not G.allowed(a),"nonfinite velocity rejected")
 a.root.AssemblyLinearVelocity=Vector3.zero
