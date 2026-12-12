@@ -35,7 +35,7 @@ C.BRIDGES=table.freeze({
     TRAIN_ACCESS=bridge(-48,16,-32,-112,16,-112,12,true),
 })
 C.SPAWN=table.freeze({x=0,y=12.5,z=-176})
-C.GATE=table.freeze({x=20,y=12.5,z=-184,returnY=12,returnZ=-177})
+C.GATE=table.freeze({x=20,y=12.5,z=-184,returnY=12,returnZ=-168})
 C.ARENA=table.freeze({x=-160,z=32,floor=16,half=20})
 C.TERMINAL=table.freeze({x=0,y=18.5,z=40})
 C.TARGET=table.freeze({x=0,y=29,z=28})
