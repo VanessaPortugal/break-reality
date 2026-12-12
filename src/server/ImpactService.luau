@@ -155,9 +155,9 @@ function Impact.start(world, resolver, blocked, trainingFloor)
     local stripe = part(zone, "ImpactBoundary", Vector3.new(76,0.15,1), Vector3.new(C.impactWorld(0,0.08,96)), Color3.fromRGB(240,179,61))
     stripe.CanCollide = false; stripe.CanTouch=false; stripe.CanQuery=false
     local specs = {
-        {"Elasticity","Elasticidade",Color3.fromRGB(174,95,255)},
-        {"Antigravity","Antigravidade",Color3.fromRGB(64,200,255)},
-        {"Propulsion","Propulsão",Color3.fromRGB(255,157,62)},
+        {"Elasticity","Elasticidade",Color3.fromRGB(49,219,134)},
+        {"Antigravity","Antigravidade",Color3.fromRGB(146,84,255)},
+        {"Propulsion","Propulsão",Color3.fromRGB(255,139,53)},
         {"Applied","Receita da bancada",Color3.fromRGB(130,220,160)},
     }
     for i, spec in ipairs(specs) do
