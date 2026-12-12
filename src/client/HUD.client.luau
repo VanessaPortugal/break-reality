@@ -1,53 +1,143 @@
-local RunService = game:GetService("RunService")
-local Players = game:GetService("Players")
-local player = Players.LocalPlayer
-local gui = Instance.new("ScreenGui")
-gui.Name = "BR_HUD"
-gui.ResetOnSpawn = false
-gui.Parent = player:WaitForChild("PlayerGui")
-local label = Instance.new("TextLabel")
-label.Size = UDim2.new(0.94, 0, 0.36, 0)
-local sizeLimit = Instance.new("UISizeConstraint")
-sizeLimit.MaxSize = Vector2.new(760, 184)
-sizeLimit.Parent = label
-label.AnchorPoint = Vector2.new(0.5, 0)
-label.Position = UDim2.new(0.5, 0, 0, 8)
-label.BackgroundColor3 = Color3.fromRGB(18, 27, 43)
-label.BackgroundTransparency = 0.13
-label.TextColor3 = Color3.fromRGB(235, 245, 255)
-label.TextWrapped = true
-label.TextScaled = true
-local constraint = Instance.new("UITextSizeConstraint")
-constraint.MinTextSize, constraint.MaxTextSize = 10, 18
-constraint.Parent = label
-label.Font = Enum.Font.GothamMedium
-label.Parent = gui
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 12)
-corner.Parent = label
-local function refresh()
-    gui.Enabled = player:GetAttribute("BR_DuelMode") ~= "match"
-    local remaining = math.max(0, (player:GetAttribute("BR_ReadyAt") or 0) - workspace:GetServerTimeNow())
-    local text = string.format("SECTOR ZERO | P06 • Bancada %s\nExtraído: %s | Aplicado (%d/2): %s\nCombinação: %s | Recarga: %.1fs\n%s",
-        tostring(player:GetAttribute("BR_Station") or "—"),
-        tostring(player:GetAttribute("BR_Selected") or "—"),
-        player:GetAttribute("BR_AppliedCount") or 0,
-        tostring(player:GetAttribute("BR_Applied") or "—"),
-        tostring(player:GetAttribute("BR_Combo") or "—"),
-        remaining,
-        tostring(player:GetAttribute("BR_Status") or "Carregando…"))
-    local protected = math.max(0, (player:GetAttribute("BR_ImpactReadyAt") or 0) - workspace:GetServerTimeNow())
-    local impactStatus = tostring(player:GetAttribute("BR_ImpactStatus") or "—")
-    text ..= string.format("\n%s | Proteção: %.1fs\n%s", player:GetAttribute("BR_Ragdoll") and "Ragdoll" or "Impactos", protected, impactStatus)
-    if label.Text ~= text then label.Text = text end
+-- ART003 shell. Menu and loading are client presentation only; gameplay continues on server.
+local Players=game:GetService("Players")
+local ReplicatedStorage=game:GetService("ReplicatedStorage")
+local UserInputService=game:GetService("UserInputService")
+local player=Players.LocalPlayer
+local shared=ReplicatedStorage:WaitForChild("BreakReality")
+local P=require(shared:WaitForChild("PresentationRules"))
+local U=require(shared:WaitForChild("PresentationUI"))
+local C=require(shared:WaitForChild("WorldConfig"))
+local gui=Instance.new("ScreenGui"); gui.Name="BR_HUD"; gui.ResetOnSpawn=false; gui.DisplayOrder=3
+gui.Parent=player:WaitForChild("PlayerGui")
+local overlay=Instance.new("Frame"); overlay.Name="MenuOverlay"; overlay.Size=UDim2.fromScale(1,1)
+overlay.BackgroundColor3=U.bg; overlay.BackgroundTransparency=.08; overlay.BorderSizePixel=0; overlay.Active=true; overlay.Parent=gui
+local card=U.panelFrame(overlay,"Menu")
+card.AnchorPoint=Vector2.new(.5,.5); card.Position=UDim2.fromScale(.5,.5); card.Size=UDim2.new(.94,0,.94,0)
+local cap=Instance.new("UISizeConstraint"); cap.MaxSize=Vector2.new(520,500); cap.Parent=card
+local scroll=Instance.new("ScrollingFrame"); scroll.Name="MenuContent"; scroll.Size=UDim2.new(1,-24,1,-24)
+scroll.Position=UDim2.fromOffset(12,12); scroll.BackgroundTransparency=1; scroll.BorderSizePixel=0
+scroll.CanvasSize=UDim2.new(); scroll.AutomaticCanvasSize=Enum.AutomaticSize.Y; scroll.ScrollBarThickness=4; scroll.Parent=card
+local list=Instance.new("UIListLayout"); list.Padding=UDim.new(0,8); list.SortOrder=Enum.SortOrder.LayoutOrder; list.Parent=scroll
+local order=0
+local function add(o,h)
+    order+=1; o.LayoutOrder=order; o.Size=UDim2.new(1,-6,0,h); return o
 end
-for _, name in {"BR_Station", "BR_Selected", "BR_Applied", "BR_AppliedCount", "BR_Combo", "BR_Status", "BR_ReadyAt", "BR_Ragdoll", "BR_ImpactReadyAt", "BR_ImpactStatus", "BR_DuelMode"} do
-    player:GetAttributeChangedSignal(name):Connect(refresh)
+local studio=add(U.label(scroll,"Studio","PLAY VOLTAGE!   /   SECTOR ZERO",13),24); studio.TextColor3=U.cyan
+local title=add(U.label(scroll,"Title","BREAK REALITY",32),64); title.Font=Enum.Font.GothamBold
+local subtitle=add(U.label(scroll,"Subtitle","Preparando Sector Zero…",16),50)
+local enter=add(U.button(scroll,"Continue","Continuar",true),48)
+local settings=add(U.button(scroll,"Settings","Configurações",false),48)
+local help=add(U.button(scroll,"Help","Como jogar",false),48)
+local quality=add(U.button(scroll,"Quality","Qualidade: baixa (K)",false),48)
+local motion=add(U.button(scroll,"Motion","Movimento reduzido: desligado",false),48)
+local helpText=add(U.label(scroll,"HelpText","Explore os núcleos coloridos. E: extrair/aplicar; F: ativar; R: reiniciar. I: inventário; K: gráficos. No toque, use os prompts e botões. Arena voluntária no spawn: Q/G/L ou botões para poder, impacto e saída.",14),150)
+local back=add(U.button(scroll,"Back","Voltar",false),48)
+local loaded=false; local page="loading"
+local function reduced() return player:GetAttribute("BR_LocalReducedMotion")==true end
+local function show(which)
+    page=which
+    overlay.Visible=which~="closed"
+    player:SetAttribute("BR_LocalMenuOpen",overlay.Visible)
+    subtitle.Text=which=="loading" and "Aguardando mundo e dados de pesquisa…" or (which=="settings" and "Preferências desta sessão • sem impacto nas regras" or "Descubra. Extraia. Combine.")
+    enter.Visible=which=="home"; settings.Visible=which=="home"; help.Visible=which=="home"
+    quality.Visible=which=="settings"; motion.Visible=which=="settings"; helpText.Visible=which=="help"; back.Visible=which=="settings" or which=="help"
+    if overlay.Visible then scroll.CanvasPosition=Vector2.zero; U.animate(card,reduced()) end
 end
-refresh()
-
-local elapsed = 0
-RunService.Heartbeat:Connect(function(dt)
-    elapsed += dt
-    if elapsed >= 0.1 then elapsed = 0; refresh() end
+local function preferences()
+    local q=player:GetAttribute("BR_LocalQuality")
+    quality.Text="Qualidade: "..(q=="high" and "alta" or (q=="medium" and "média" or "baixa")).." (K)"
+    motion.Text="Movimento reduzido: "..(reduced() and "ligado" or "desligado")
+end
+if player:GetAttribute("BR_LocalQuality")==nil then player:SetAttribute("BR_LocalQuality","low") end
+if player:GetAttribute("BR_LocalReducedMotion")==nil then player:SetAttribute("BR_LocalReducedMotion",false) end
+quality.Activated:Connect(function() player:SetAttribute("BR_LocalQuality",P.nextQuality(player:GetAttribute("BR_LocalQuality"))) end)
+motion.Activated:Connect(function() player:SetAttribute("BR_LocalReducedMotion",not reduced()) end)
+player:GetAttributeChangedSignal("BR_LocalQuality"):Connect(preferences)
+player:GetAttributeChangedSignal("BR_LocalReducedMotion"):Connect(preferences)
+enter.Activated:Connect(function() if loaded then show("closed") end end)
+settings.Activated:Connect(function() show("settings") end)
+help.Activated:Connect(function() show("help") end)
+back.Activated:Connect(function() show("home") end)
+local top=U.panelFrame(gui,"Telemetry"); top.Position=UDim2.fromOffset(8,8); top.Size=UDim2.new(.94,0,0,116)
+local limit=Instance.new("UISizeConstraint"); limit.MaxSize=Vector2.new(440,116); limit.Parent=top
+local zone=U.label(top,"Zone","SECTOR ZERO",14); zone.TextColor3=U.cyan
+zone.Position=UDim2.fromOffset(10,3); zone.Size=UDim2.new(1,-20,0,24)
+local selected=U.label(top,"Selection","",13); selected.Position=UDim2.fromOffset(10,27); selected.Size=UDim2.new(1,-20,0,50)
+local feedback=U.label(top,"Feedback","",13); feedback.Position=UDim2.fromOffset(10,78); feedback.Size=UDim2.new(1,-20,0,34)
+local menu=U.button(gui,"OpenMenu","Menu",false); menu.AnchorPoint=Vector2.new(1,0); menu.Position=UDim2.new(1,-8,0,8); menu.Size=UDim2.fromOffset(72,44)
+local slots=U.panelFrame(gui,"Properties"); slots.AnchorPoint=Vector2.new(.5,1); slots.Position=UDim2.new(.5,0,1,-12); slots.Size=UDim2.fromOffset(216,56)
+local slotViews={}
+local catalog=require(shared:WaitForChild("InventoryPresentation"))
+for i,id in ipairs(P.PROPERTIES) do
+    local f=U.panelFrame(slots,id); f.Position=UDim2.fromOffset((i-1)*72+3,3); f.Size=UDim2.fromOffset(66,50)
+    local icon=U.icon(f,id); icon.Position=UDim2.fromOffset(21,3); icon.Size=UDim2.fromOffset(24,24)
+    local name=U.label(f,"Name",({ "ELAS","ANTI","PROP" })[i],10); name.TextXAlignment=Enum.TextXAlignment.Center; name.Position=UDim2.fromOffset(0,29); name.Size=UDim2.new(1,0,0,16)
+    slotViews[id]=f
+end
+local function openMenu()
+    if loaded and P.canOpen(player:GetAttribute("BR_DuelMode"),player:GetAttribute("BR_Ragdoll")) then show(page=="closed" and "home" or "closed") end
+end
+menu.Activated:Connect(openMenu)
+UserInputService.InputBegan:Connect(function(input,processed)
+    if not processed and input.KeyCode==Enum.KeyCode.M then openMenu() end
 end)
+local function currentZone()
+    local char=player.Character; local root=char and char:FindFirstChild("HumanoidRootPart")
+    if not root or not root:IsA("BasePart") then return "SECTOR ZERO" end
+    local pos=root.Position
+    for _,id in ipairs({"LAB","SPAWN","TRAIN"}) do
+        local z=C.ZONES[id]
+        if math.abs(pos.X-z.x)<=z.width/2 and math.abs(pos.Z-z.z)<=z.depth/2 then
+            return "SECTOR ZERO / "..id
+        end
+    end
+    return "SECTOR ZERO / TRÂNSITO"
+end
+local Http=game:GetService("HttpService")
+local inv=nil
+local function inventory()
+    local raw=player:GetAttribute("BR_Inventory")
+    if type(raw)~="string" then inv=nil; return end
+    local ok,s=pcall(function() return Http:JSONDecode(raw) end)
+    inv=ok and P.inventory(s) or nil
+end
+player:GetAttributeChangedSignal("BR_Inventory"):Connect(inventory)
+inventory()
+local function update()
+    local mode=player:GetAttribute("BR_DuelMode")
+    local blocked=not P.canOpen(mode,player:GetAttribute("BR_Ragdoll"))
+    if blocked and page~="closed" and loaded then show("closed") end
+    local visible=loaded and page=="closed" and mode~="match" and mode~="queue" and player:GetAttribute("BR_LocalInventoryOpen")~=true
+    top.Visible=visible; menu.Visible=visible and not blocked; slots.Visible=visible and not blocked and mode~="result"
+    local z=currentZone(); zone.Text=z.."  •  BANCADA "..tostring(player:GetAttribute("BR_Station") or "—")
+    local now=workspace:GetServerTimeNow()
+    local remaining=P.remaining(player:GetAttribute("BR_ReadyAt"),now)
+    selected.Text=string.format("Selecionada: %s | Aplicado %s/2: %s\nCombinação: %s • %.1fs",tostring(player:GetAttribute("BR_Selected") or "—"),tostring(player:GetAttribute("BR_AppliedCount") or 0),tostring(player:GetAttribute("BR_Applied") or "—"),tostring(player:GetAttribute("BR_Combo") or "—"),remaining)
+    local status=tostring(player:GetAttribute("BR_Status") or "")
+    if z=="SECTOR ZERO / TRAIN" or player:GetAttribute("BR_Ragdoll")==true then
+        status=tostring(player:GetAttribute("BR_ImpactStatus") or status).." • Proteção "..string.format("%.1fs",P.remaining(player:GetAttribute("BR_ImpactReadyAt"),now))
+    end
+    local kind=P.feedback(status)
+    feedback.TextColor3=kind=="error" and U.amber or (kind=="success" and U.green or (kind=="unlock" and U.cyan or U.muted))
+    feedback.Text=status
+    for id,f in pairs(slotViews) do
+        f.BackgroundColor3=inv and inv.equipped==id and U.edge or U.bg
+        f.Name=inv and inv.discovered[id]==true and id or id.."_Locked"
+        f.PropertyIcon.Visible=inv~=nil and inv.discovered[id]==true
+    end
+    -- On narrow screens reserve 88 px for the menu so text never overlaps.
+    top.Size=UDim2.new(1,-96,0,116)
+end
+preferences(); show("loading")
+task.spawn(function()
+    -- Readiness is real, not a fabricated percentage. Timeout allows a functional retry/continue.
+    local deadline=os.clock()+30
+    repeat
+        local world=workspace:FindFirstChild("BR_Prototype")
+        if world and world:FindFirstChild("SectorZero") and inv then loaded=true; break end
+        task.wait(.2)
+    until os.clock()>=deadline
+    loaded=true; show("home")
+    if not inv then subtitle.Text="Dados ainda indisponíveis. Você pode continuar e aguardar a sincronização." end
+end)
+task.spawn(function() while gui.Parent do update(); task.wait(.2) end end)
