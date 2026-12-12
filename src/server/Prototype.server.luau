@@ -115,6 +115,7 @@ spawn.Transparency = 1
 spawn:SetAttribute("BR_VisualKey","spawn.pad")
 spawn.Anchored = true
 spawn.Neutral = true
+spawn.Duration=0
 spawn.Parent = world
 -- Session selection is synchronized with inventory; applications still require the owned station.
 local function selectProperty(player,id)
@@ -134,7 +135,9 @@ for i, id in ipairs(sourceIds) do
     local p = part("Source_" .. id, Vector3.new(6, 5, 6), Vector3.new(C.SOURCE_X[i], C.SOURCE_Y, C.SOURCE_Z), def.color, true)
     p.Material = Enum.Material.Neon
     p:SetAttribute("BR_VisualKey", "property."..id)
-    p.CanCollide=false; p.CanTouch=false; p.CanQuery=false
+    p.CanCollide=false; p.CanTouch=false; p.CanQuery=false; p.Transparency=1
+    local sign=Instance.new("BillboardGui"); sign.Name="BR_SourceSign"; sign.Size=UDim2.fromOffset(140,42); sign.StudsOffset=Vector3.new(0,4,0); sign.MaxDistance=42; sign.Parent=p
+    local label=Instance.new("TextLabel"); label.Size=UDim2.fromScale(1,1); label.BackgroundColor3=Color3.fromRGB(21,25,34); label.TextColor3=def.color; label.TextScaled=true; label.Font=Enum.Font.GothamBold; label.Text=def.label; label.Parent=sign
     local extraction=prompt(p,"Extrair",def.label,Enum.KeyCode.E,"source",0,Controls.RANGE.source)
     extraction.Triggered:Connect(function(player)
         local state = states[player]
@@ -162,6 +165,7 @@ local function setup(player)
     cube.CollisionGroup = CUBES
     cube:SetAttribute("BR_EffectPulse",0)
     console.Material=Enum.Material.Metal
+    console.Color=Color3.fromRGB(52,61,73)
     console:SetAttribute("BR_VisualKey","station.console")
     console:SetAttribute("BR_StationIndex",index)
     local state = {cube = cube, console = console, home = home, index = index, nextAction = 0, token = 0, applied = {}, layout=layout, forwardSign=layout.direction}
@@ -285,7 +289,9 @@ RunService.Heartbeat:Connect(function(dt)
                 else
                     if velocity.Magnitude > 90 then cube.AssemblyLinearVelocity = velocity.Unit * 90 end
                     if angular.Magnitude > 25 then cube.AssemblyAngularVelocity=angular.Unit*25 end
-                    if cube:GetNetworkOwner()~=nil then cube:SetNetworkOwner(nil) end
+                    if cube:CanSetNetworkOwnership() then
+                        if cube:GetNetworkOwner()~=nil then cube:SetNetworkOwner(nil) end
+                    else reset(state,player) end
                 end
             end
         end
