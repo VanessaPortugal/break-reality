@@ -30,7 +30,7 @@ local settings=add(U.button(scroll,"Settings","Configurações",false),48)
 local help=add(U.button(scroll,"Help","Como jogar",false),48)
 local quality=add(U.button(scroll,"Quality","Qualidade: baixa (K)",false),48)
 local motion=add(U.button(scroll,"Motion","Movimento reduzido: desligado",false),48)
-local helpText=add(U.label(scroll,"HelpText","Explore os núcleos coloridos. E: extrair/aplicar; F: ativar; R: reiniciar. I: inventário; K: gráficos. No toque, use os prompts e botões. Arena voluntária no spawn: Q/G/L ou botões para poder, impacto e saída.",14),150)
+local helpText=add(U.label(scroll,"HelpText","Explore os núcleos coloridos. E: extrair/aplicar; F: ativar; R: reiniciar. I: inventário; M: menu; K: gráficos. No toque, use os prompts e botões. Arena voluntária no spawn: Q/G/L ou botões para poder, impacto e saída.",14),150)
 local back=add(U.button(scroll,"Back","Voltar",false),48)
 local loaded=false; local page="loading"
 local function reduced() return player:GetAttribute("BR_LocalReducedMotion")==true end
@@ -113,8 +113,9 @@ local function update()
     local mode=player:GetAttribute("BR_DuelMode")
     local blocked=not P.canOpen(mode,player:GetAttribute("BR_Ragdoll"))
     if blocked and page~="closed" and loaded then show("closed") end
-    local visible=loaded and page=="closed" and mode~="match" and mode~="queue" and player:GetAttribute("BR_LocalInventoryOpen")~=true
-    top.Visible=visible; menu.Visible=visible and not blocked; slots.Visible=visible and not blocked and mode~="result"
+    local showingResult=mode=="result" and P.remaining(player:GetAttribute("BR_DuelResultUntil"),workspace:GetServerTimeNow())>0
+    local visible=loaded and page=="closed" and mode~="match" and mode~="queue" and not showingResult and player:GetAttribute("BR_LocalInventoryOpen")~=true
+    top.Visible=visible; menu.Visible=visible and not blocked; slots.Visible=visible and not blocked
     local z=currentZone(); zone.Text=z.."  •  BANCADA "..tostring(player:GetAttribute("BR_Station") or "—")
     local now=workspace:GetServerTimeNow()
     local remaining=P.remaining(player:GetAttribute("BR_ReadyAt"),now)
@@ -136,6 +137,7 @@ local function update()
     -- On narrow screens reserve 88 px for the menu so text never overlaps.
     top.Size=UDim2.new(1,-96,0,116)
 end
+top.Visible=false; menu.Visible=false; slots.Visible=false
 preferences(); show("loading")
 task.spawn(function()
     -- Readiness is real, not a fabricated percentage. Timeout allows a functional retry/continue.
@@ -145,7 +147,8 @@ task.spawn(function()
         if world and world:FindFirstChild("SectorZero") and inv then loaded=true; break end
         task.wait(.2)
     until os.clock()>=deadline
+    local ready=loaded
     loaded=true; show("home")
-    if not inv then subtitle.Text="Dados ainda indisponíveis. Você pode continuar e aguardar a sincronização." end
+    if not ready then subtitle.Text="Mundo ou dados ainda indisponíveis. Você pode continuar enquanto sincronizam." end
 end)
 task.spawn(function() while gui.Parent do update(); task.wait(.2) end end)
