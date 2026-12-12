@@ -85,7 +85,7 @@ local function send(action)
 end
 local function button(text,action,color,order)
     local b=Instance.new("TextButton")
-    b.Name=action
+    b.Name=action; b.Selectable=true
     b.Text=text; b.TextColor3=Color3.fromRGB(255,255,255)
     b.Font=Enum.Font.GothamBold
     b.TextScaled=true; b.TextWrapped=true
@@ -145,16 +145,17 @@ UserInputService.InputBegan:Connect(function(input,processed)
     local key=input.KeyCode
     if key==Enum.KeyCode.Q or key==Enum.KeyCode.ButtonY then send("cycle")
     elseif key==Enum.KeyCode.G or key==Enum.KeyCode.ButtonR2 then send("attack")
-    elseif key==Enum.KeyCode.L or key==Enum.KeyCode.ButtonB then send("leave") end
+    elseif key==Enum.KeyCode.L then send("leave") end
 end)
 for _,n in ipairs({"Mode","Phase","Round","Score","OtherScore","Other","Recipe","EndsAt","AttackAt","ProtectedAt","Down","Status","ResultUntil"}) do
     player:GetAttributeChangedSignal("BR_Duel"..n):Connect(refresh)
 end
 local elapsed=0
-RunService.Heartbeat:Connect(function(dt)
+local heartbeat=RunService.Heartbeat:Connect(function(dt)
     elapsed+=dt
     if elapsed>=0.1 then elapsed=0; refresh() end
 end)
+script.Destroying:Connect(function() heartbeat:Disconnect() end)
 refresh()
 ]====]},
     {parent = sp, class = "LocalScript", name = "Effects", source = [====[
@@ -400,6 +401,7 @@ refresh()
 local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local UserInputService=game:GetService("UserInputService")
+local GuiService=game:GetService("GuiService")
 local player=Players.LocalPlayer
 local shared=ReplicatedStorage:WaitForChild("BreakReality")
 local P=require(shared:WaitForChild("PresentationRules"))
@@ -424,7 +426,8 @@ local function add(o,h)
     order+=1; o.LayoutOrder=order; o.Size=UDim2.new(1,-6,0,h); return o
 end
 local studio=add(U.label(scroll,"Studio","PLAY VOLTAGE!   /   SECTOR ZERO",13),24); studio.TextColor3=U.cyan
-local title=add(U.label(scroll,"Title","BREAK REALITY",32),64); title.Font=Enum.Font.GothamBold
+local title=add(U.label(scroll,"Title","BREAK\nREALITY",32),82); title.Font=Enum.Font.GothamBold
+ title.RichText=true; title.Text='BREAK\n<font color="#00E5FF">REALITY</font>'
 local subtitle=add(U.label(scroll,"Subtitle","Preparando Sector Zero…",16),50)
 local enter=add(U.button(scroll,"Continue","Continuar",true),48)
 local settings=add(U.button(scroll,"Settings","Configurações",false),48)
@@ -435,6 +438,15 @@ local helpText=add(U.label(scroll,"HelpText","Explore os núcleos coloridos. E: 
 local back=add(U.button(scroll,"Back","Voltar",false),48)
 local loaded=false; local page="loading"
 local cameraState=nil
+local function layoutMenu()
+    local cam=workspace.CurrentCamera
+    local wide=cam and cam.ViewportSize.X>=720 and cam.ViewportSize.X>cam.ViewportSize.Y
+    if wide and page~="loading" then
+        card.AnchorPoint=Vector2.new(0,.5); card.Position=UDim2.fromScale(.04,.5); card.Size=UDim2.new(.40,0,.92,0)
+    else
+        card.AnchorPoint=Vector2.new(.5,.5); card.Position=UDim2.fromScale(.5,.5); card.Size=UDim2.new(.94,0,.94,0)
+    end
+end
 local function spawnRoot()
     local char=player.Character; local root=char and char:FindFirstChild("HumanoidRootPart")
     if not root or not root:IsA("BasePart") then return nil end
@@ -448,15 +460,15 @@ local function restoreCamera()
     local cam=old.camera
     if cam==workspace.CurrentCamera then
         local hum=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-        if hum then cam.CameraSubject=hum end
-        cam.CameraType=Enum.CameraType.Custom
+        if hum then cam.CameraSubject=hum elseif old.subject and old.subject.Parent then cam.CameraSubject=old.subject end
+        cam.CameraType=old.cameraType
     end
 end
 local function cinematic()
     if cameraState or player:GetAttribute("BR_LocalReducedMotion")==true then return end
     local root=spawnRoot(); local cam=workspace.CurrentCamera
-    if not root or not cam then return end
-    cameraState={camera=cam,root=root,start=root.Position}
+    if not root or not cam or cam.CameraType==Enum.CameraType.Scriptable then return end
+    cameraState={camera=cam,root=root,start=root.Position,cameraType=cam.CameraType,subject=cam.CameraSubject}
     cam.CameraType=Enum.CameraType.Scriptable
     cam.CFrame=CFrame.lookAt(Vector3.new(72,84,-112),Vector3.new(0,30,0))
     cam.Focus=CFrame.new(0,30,0)
@@ -464,13 +476,19 @@ end
 local function reduced() return player:GetAttribute("BR_LocalReducedMotion")==true end
 local function show(which)
     page=which
+    layoutMenu()
     overlay.Visible=which~="closed"
     if which=="closed" then restoreCamera() elseif which~="loading" then cinematic() end
     player:SetAttribute("BR_LocalMenuOpen",overlay.Visible)
     subtitle.Text=which=="loading" and "Aguardando mundo e dados de pesquisa…" or (which=="settings" and "Preferências do perfil • sem impacto nas regras" or "Descubra. Extraia. Combine.")
     enter.Visible=which=="home"; settings.Visible=which=="home"; help.Visible=which=="home"
     quality.Visible=which=="settings"; motion.Visible=which=="settings"; helpText.Visible=which=="help"; back.Visible=which=="settings" or which=="help"
-    if overlay.Visible then scroll.CanvasPosition=Vector2.zero; U.animate(card,reduced()) end
+    if overlay.Visible then
+        scroll.CanvasPosition=Vector2.zero; U.animate(card,reduced())
+        if UserInputService.PreferredInput==Enum.PreferredInput.Gamepad and which~="loading" then
+            GuiService.SelectedObject=which=="home" and enter or (which=="settings" and quality or back)
+        end
+    elseif GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(overlay) then GuiService.SelectedObject=nil end
 end
 local function preferences()
     local q=player:GetAttribute("BR_LocalQuality")
@@ -485,16 +503,19 @@ enter.Activated:Connect(function() if loaded then show("closed") end end)
 settings.Activated:Connect(function() show("settings") end)
 help.Activated:Connect(function() show("help") end)
 back.Activated:Connect(function() show("home") end)
-local top=U.panelFrame(gui,"Telemetry"); top.Position=UDim2.fromOffset(8,8); top.Size=UDim2.new(.94,0,0,116)
+local top=U.panelFrame(gui,"Telemetry"); top.Position=UDim2.fromOffset(8,64); top.Size=UDim2.new(.94,0,0,116)
 local limit=Instance.new("UISizeConstraint"); limit.MaxSize=Vector2.new(440,116); limit.Parent=top
 local zone=U.label(top,"Zone","SECTOR ZERO",14); zone.TextColor3=U.cyan
 zone.Position=UDim2.fromOffset(10,3); zone.Size=UDim2.new(1,-20,0,24)
 local selected=U.label(top,"Selection","",13); selected.Position=UDim2.fromOffset(10,27); selected.Size=UDim2.new(1,-20,0,50)
 local feedback=U.label(top,"Feedback","",13); feedback.Position=UDim2.fromOffset(10,78); feedback.Size=UDim2.new(1,-20,0,34)
-local nav=U.panelFrame(gui,"Navigation"); nav.AnchorPoint=Vector2.new(1,0); nav.Position=UDim2.new(1,-8,0,8); nav.Size=UDim2.fromOffset(96,150)
-local menu=U.button(nav,"OpenMenu","Menu",false); menu.Position=UDim2.fromOffset(4,4); menu.Size=UDim2.fromOffset(88,44)
-local research=U.button(nav,"Research","Pesquisa (B)",false); research.Position=UDim2.fromOffset(4,52); research.Size=UDim2.fromOffset(88,44)
-local guide=U.button(nav,"Guide","Guia",false); guide.Position=UDim2.fromOffset(4,100); guide.Size=UDim2.fromOffset(88,44)
+local navGui=Instance.new("ScreenGui"); navGui.Name="BR_Navigation"; navGui.ResetOnSpawn=false; navGui.DisplayOrder=7
+navGui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets; navGui.ClipToDeviceSafeArea=true; navGui.Parent=gui.Parent
+local nav=U.panelFrame(navGui,"Navigation"); nav.AnchorPoint=Vector2.new(.5,0); nav.Position=UDim2.new(.5,0,0,6); nav.Size=UDim2.new(.94,0,0,52)
+local navCap=Instance.new("UISizeConstraint"); navCap.MaxSize=Vector2.new(340,52); navCap.Parent=nav
+local menu=U.button(nav,"OpenMenu","Menu",false); menu.Position=UDim2.new(0,4,0,4); menu.Size=UDim2.new(1/3,-7,0,44)
+local research=U.button(nav,"Research","Pesquisa ("..Controls.KEYS.inventory..")",true); research.Position=UDim2.new(1/3,3,0,4); research.Size=UDim2.new(1/3,-6,0,44)
+local guide=U.button(nav,"Guide","Guia",false); guide.Position=UDim2.new(2/3,3,0,4); guide.Size=UDim2.new(1/3,-7,0,44)
 research.Activated:Connect(function() player:SetAttribute("BR_LocalInventoryToggle",not player:GetAttribute("BR_LocalInventoryToggle")) end)
 guide.Activated:Connect(function() player:SetAttribute("BR_LocalGuideToggle",true) end)
 local slots=U.panelFrame(gui,"Properties"); slots.AnchorPoint=Vector2.new(.5,1); slots.Position=UDim2.new(.5,0,1,-12); slots.Size=UDim2.fromOffset(216,56)
@@ -545,12 +566,13 @@ local function update()
     local mode=player:GetAttribute("BR_DuelMode")
     local blocked=not P.canOpen(mode,player:GetAttribute("BR_Ragdoll"))
     if blocked and page~="closed" and loaded then show("closed") end
+    if overlay.Visible then layoutMenu() end
     if cameraState and (spawnRoot()~=cameraState.root or (cameraState.root.Position-cameraState.start).Magnitude>3 or workspace.CurrentCamera~=cameraState.camera) then show("closed") end
     if cameraState and reduced() then restoreCamera() end
     local showingResult=mode=="result" and P.remaining(player:GetAttribute("BR_DuelResultUntil"),workspace:GetServerTimeNow())>0
     local visible=loaded and page=="closed" and mode~="match" and mode~="queue" and not showingResult and player:GetAttribute("BR_LocalInventoryOpen")~=true
     top.Visible=visible; nav.Visible=loaded and page=="closed" and not blocked and not showingResult; slots.Visible=visible and not blocked
-    research.Text=player:GetAttribute("BR_LocalInventoryOpen")==true and "Fechar (B)" or "Pesquisa (B)"
+    research.Text=(player:GetAttribute("BR_LocalInventoryOpen")==true and "Fechar" or "Pesquisa").." ("..Controls.KEYS.inventory..")"
     local z=currentZone(); zone.Text=z.."  •  BANCADA "..tostring(player:GetAttribute("BR_Station") or "—")
     local now=workspace:GetServerTimeNow()
     local remaining=P.remaining(player:GetAttribute("BR_ReadyAt"),now)
@@ -572,7 +594,7 @@ local function update()
         if label and label:IsA("TextLabel") then label.TextColor3=inv and inv.discovered[id]==true and U.text or U.muted end
     end
     -- On narrow screens reserve 88 px for the menu so text never overlaps.
-    top.Size=UDim2.new(1,-114,0,116)
+    top.Size=UDim2.new(1,-16,0,116)
 end
 top.Visible=false; nav.Visible=false; slots.Visible=false
 preferences(); show("loading")
@@ -589,7 +611,7 @@ task.spawn(function()
     if not ready then subtitle.Text="Mundo ou perfil ainda indisponíveis. Experimentos aguardam perfil seguro." end
 end)
 player.CharacterRemoving:Connect(function() if page~="closed" and loaded then show("closed") else restoreCamera() end end)
-script.Destroying:Connect(restoreCamera)
+script.Destroying:Connect(function() restoreCamera(); navGui:Destroy() end)
 task.spawn(function() while gui.Parent do update(); task.wait(.2) end; restoreCamera() end)
 ]====]},
     {parent = sp, class = "LocalScript", name = "InputAudit", source = [====[
@@ -630,6 +652,8 @@ local U=require(shared:WaitForChild("PresentationUI"))
 local P=require(shared:WaitForChild("PresentationRules"))
 local world=workspace:WaitForChild("BR_Prototype")
 local prompts={}
+local connections={}
+local function connect(signal,fn) local c=signal:Connect(fn); table.insert(connections,c); return c end
 local function blocked()
     return player:GetAttribute("BR_LocalMenuOpen")==true or player:GetAttribute("BR_LocalInventoryOpen")==true
         or not P.canOpen(player:GetAttribute("BR_DuelMode"),player:GetAttribute("BR_Ragdoll"))
@@ -650,11 +674,11 @@ end
 local function track(item)
     if item:IsA("ProximityPrompt") and item:GetAttribute("BR_PromptKind") then prompts[item]=true; refresh() end
 end
-world.DescendantAdded:Connect(track)
-world.DescendantRemoving:Connect(function(item) prompts[item]=nil end)
+connect(world.DescendantAdded,track)
+connect(world.DescendantRemoving,function(item) prompts[item]=nil end)
 for _,item in ipairs(world:GetDescendants()) do track(item) end
 for _,name in ipairs({"BR_LocalMenuOpen","BR_LocalInventoryOpen","BR_DuelMode","BR_Ragdoll","BR_Inventory","BR_Selected","BR_SelectedApplicable","BR_AppliedCount"}) do
-    player:GetAttributeChangedSignal(name):Connect(refresh)
+    connect(player:GetAttributeChangedSignal(name),refresh)
 end
 local gui=Instance.new("ScreenGui"); gui.Name="BR_Tutorial"; gui.ResetOnSpawn=false; gui.DisplayOrder=2
 gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets; gui.ClipToDeviceSafeArea=true; gui.Parent=player:WaitForChild("PlayerGui")
@@ -665,16 +689,29 @@ local instruction=U.label(card,"Instruction","",14); instruction.Position=UDim2.
 local marker=Instance.new("BillboardGui"); marker.Name="BR_GuideMarker"; marker.Size=UDim2.fromOffset(120,42); marker.StudsOffset=Vector3.new(0,4.5,0); marker.AlwaysOnTop=true; marker.MaxDistance=250; marker.Parent=gui
 local arrow=U.label(marker,"Arrow","↓ OBJETIVO",14); arrow.TextColor3=U.cyan; arrow.TextStrokeTransparency=.25; arrow.TextXAlignment=Enum.TextXAlignment.Center; arrow.Size=UDim2.fromScale(1,1)
 local hidden=false
+local previouslyCompleted=false
+local initialized=false
+local Http=game:GetService("HttpService")
 local completedAt=nil
 local lastStep=nil
 local function guide()
     local step=player:GetAttribute("BR_TutorialStep") or 0
+    if not initialized then
+        local raw=player:GetAttribute("BR_Inventory")
+        if type(raw)=="string" then
+            local ok,data=pcall(function() return Http:JSONDecode(raw) end)
+            if ok and P.inventory(data) then previouslyCompleted=data.completed.first_activation==true; initialized=true end
+        end
+    end
     if step~=lastStep then
-        hidden=false; lastStep=step
+        if lastStep~=nil then hidden=false end; lastStep=step
         if step==3 then completedAt=os.clock() end
     end
-    if player:GetAttribute("BR_LocalGuideToggle") then player:SetAttribute("BR_LocalGuideToggle",false); hidden=not hidden end
-    local visible=not blocked() and not hidden and (step<3 or (completedAt and os.clock()-completedAt<8))
+    if player:GetAttribute("BR_LocalGuideToggle") then
+        player:SetAttribute("BR_LocalGuideToggle",false)
+        if previouslyCompleted then previouslyCompleted=false; hidden=false else hidden=not hidden end
+    end
+    local visible=not blocked() and not hidden and not previouslyCompleted and (step<3 or (completedAt and os.clock()-completedAt<8))
     card.Visible=visible==true; marker.Enabled=visible==true and step<3
     local target
     if step==0 then
@@ -692,6 +729,11 @@ local function guide()
     if step==2 and (player:GetAttribute("BR_AppliedCount") or 0)==0 then instruction.Text="Aplique uma propriedade novamente antes de ativar."; marker.Adornee=world:FindFirstChild("Console_"..player.UserId) end
 end
 task.spawn(function() while gui.Parent do guide(); task.wait(.25) end end)
+script.Destroying:Connect(function()
+    for _,c in ipairs(connections) do c:Disconnect() end
+    for prompt in pairs(prompts) do if prompt.Parent then prompt.Enabled=true end end
+    gui:Destroy()
+end)
 refresh()
 ]====]},
     {parent = sp, class = "LocalScript", name = "Inventory", source = [====[
@@ -700,6 +742,7 @@ local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local HttpService=game:GetService("HttpService")
 local UserInputService=game:GetService("UserInputService")
+local GuiService=game:GetService("GuiService")
 local player=Players.LocalPlayer
 local shared=ReplicatedStorage:WaitForChild("BreakReality")
 local Presentation=require(shared:WaitForChild("InventoryPresentation"))
@@ -747,8 +790,8 @@ toggle.Visible=false
 local panel=Instance.new("Frame")
 panel.Name="InventoryPanel"
 panel.AnchorPoint=Vector2.new(0.5,0.5)
-panel.Position=UDim2.fromScale(0.5,0.52)
-panel.Size=UDim2.fromScale(0.94,0.84)
+panel.Position=UDim2.new(.5,0,.5,28)
+panel.Size=UDim2.new(.94,0,.94,-64)
 panel.BackgroundColor3=U.bg
 panel.Visible=false
 panel.Parent=gui; rounded(panel,12)
@@ -828,7 +871,10 @@ for _,id in ipairs({"first_discovery","first_activation","explore_beacon","first
 local function setVisible(visible)
     panel.Visible=visible
     if player:GetAttribute("BR_LocalInventoryOpen")~=visible then player:SetAttribute("BR_LocalInventoryOpen",visible) end
-    if visible then U.animate(panel,player:GetAttribute("BR_LocalReducedMotion")==true) end
+    if visible then
+        U.animate(panel,player:GetAttribute("BR_LocalReducedMotion")==true)
+        if UserInputService.PreferredInput==Enum.PreferredInput.Gamepad then GuiService.SelectedObject=itemsTab end
+    elseif GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(panel) then GuiService.SelectedObject=nil end
 end
 local function refresh()
     local blocked=not P.canOpen(player:GetAttribute("BR_DuelMode"),player:GetAttribute("BR_Ragdoll")) or player:GetAttribute("BR_LocalMenuOpen")==true
@@ -919,6 +965,8 @@ local function sample(p)
     if not root then records[p]=nil; return false end
     local pos=root.Position; local now=os.clock()
     if not R.vector(pos.X,pos.Y,pos.Z) then return false end
+    local v=root.AssemblyLinearVelocity
+    if not R.vector(v.X,v.Y,v.Z) then return false end
     local s=records[p]
     if not s or s.root~=root then
         records[p]={root=root,pos=pos,at=now,credit=12,blockedUntil=0,ground=hum.FloorMaterial~=Enum.Material.Air and root.CFrame or nil}
@@ -933,7 +981,7 @@ local function sample(p)
     if dt<=0 then return now>=s.blockedUntil and not s.suspect end
     local dx,dz=pos.X-s.pos.X,pos.Z-s.pos.Z
     local ok,credit=R.travel(dx,dz,dt,hum.WalkSpeed,s.credit)
-    if not ok then
+    if not ok or not R.vertical(pos.Y-s.pos.Y,dt) then
         s.suspect=s.suspect or now
         s.blockedUntil=now+1.5
         -- Do not accept an implausible destination as the new baseline.
@@ -941,10 +989,12 @@ local function sample(p)
         if now-s.suspect>=.75 and s.ground and not (competitive and competitive(p)) then
             local char=p.Character
             if char and root.Parent==char then
-                local relative=root.CFrame:ToObjectSpace(char:GetPivot())
-                char:PivotTo(s.ground*relative)
-                root.AssemblyLinearVelocity=Vector3.zero; root.AssemblyAngularVelocity=Vector3.zero
-                s.pos=root.Position; s.at=now; s.credit=12; s.suspect=nil
+                local corrected=pcall(function()
+                    local relative=root.CFrame:ToObjectSpace(char:GetPivot())
+                    char:PivotTo(s.ground*relative)
+                    root.AssemblyLinearVelocity=Vector3.zero; root.AssemblyAngularVelocity=Vector3.zero
+                end)
+                if corrected then s.pos=root.Position; s.at=now; s.credit=12; s.suspect=nil end
             end
         end
         return false
@@ -954,7 +1004,7 @@ local function sample(p)
             -- Long server scheduling gaps without an established trusted ground
             -- cannot prove cheating. Keep the temporary action quarantine.
             s.suspect=nil
-        elseif math.abs(dx)+math.abs(dz)>4 then return false
+        elseif math.abs(dx)+math.abs(dz)+math.max(0,pos.Y-s.pos.Y)>4 then return false
         else s.suspect=nil end
     end
     s.pos=pos; s.at=now; s.credit=credit
@@ -974,7 +1024,7 @@ function G.start(legitimate,inCompetition)
     Players.PlayerRemoving:Connect(function(p) records[p]=nil end)
     local elapsed=0
     RunService.Heartbeat:Connect(function(dt)
-        elapsed+=dt
+        elapsed=elapsed+dt
         if elapsed<.25 then return end
         elapsed=0
         for _,p in ipairs(Players:GetPlayers()) do sample(p) end
@@ -2624,7 +2674,8 @@ local function prompt(parent, action, object, key, kind, owner, range)
     p.ClickablePrompt=true
     p.RequiresLineOfSight = false
     p.Exclusivity = Enum.ProximityPromptExclusivity.OnePerButton
-    p.GamepadKeyCode = key == Enum.KeyCode.E and Enum.KeyCode.ButtonX or (key == Enum.KeyCode.F and Enum.KeyCode.ButtonY or Enum.KeyCode.ButtonB)
+    p.GamepadKeyCode = (kind=="source" or kind=="apply") and Enum.KeyCode.ButtonX or (kind=="activate" and Enum.KeyCode.ButtonY or Enum.KeyCode.ButtonL2)
+    if kind=="activate" then p.UIOffset=Vector2.new(0,-30) elseif kind=="reset" then p.UIOffset=Vector2.new(0,30) end
     p.Parent = parent
     return p
 end
@@ -2709,7 +2760,7 @@ for i, id in ipairs(sourceIds) do
     p.CanCollide=false; p.CanTouch=false; p.CanQuery=false; p.Transparency=1
     local sign=Instance.new("BillboardGui"); sign.Name="BR_SourceSign"; sign.Size=UDim2.fromOffset(140,42); sign.StudsOffset=Vector3.new(0,4,0); sign.MaxDistance=42; sign.Parent=p
     local label=Instance.new("TextLabel"); label.Size=UDim2.fromScale(1,1); label.BackgroundColor3=Color3.fromRGB(21,25,34); label.TextColor3=def.color; label.TextScaled=true; label.Font=Enum.Font.GothamBold; label.Text=def.label; label.Parent=sign
-    local extraction=prompt(p,"Extrair",def.label,Enum.KeyCode.E,"source",0,Controls.RANGE.source)
+    local extraction=prompt(p,"Extrair",def.label,Enum.KeyCode[Controls.KEYS.extract],"source",0,Controls.RANGE.source)
     extraction.Triggered:Connect(function(player)
         local state = states[player]
         if not state or not allowed(player, state, p, extraction) or not ready(player, state) then return end
@@ -2756,7 +2807,7 @@ local function setup(player)
     local restart = control("Reset", -5, Color3.fromRGB(145, 65, 65))
     state.activate, state.restart = activate, restart
     for _,object in ipairs({activate,restart}) do object:SetAttribute("BR_OwnerUserId",player.UserId); object.CanCollide=false; object.CanTouch=false; object.CanQuery=false end
-    local applyPrompt=prompt(console,"Aplicar",label,Enum.KeyCode.E,"apply",player.UserId,RANGE)
+    local applyPrompt=prompt(console,"Aplicar",label,Enum.KeyCode[Controls.KEYS.apply],"apply",player.UserId,RANGE)
     applyPrompt.Triggered:Connect(function(actor)
         if actor ~= player or not allowed(actor, state, console, applyPrompt) then return end
         if not state.selected or not Inventory.has(actor,state.selected) then msg(actor, "Extraia ou equipe uma propriedade primeiro."); return end
@@ -2781,7 +2832,7 @@ local function setup(player)
             visualEvent(actor,"transfer",state.selected,cube,console)
         end
     end)
-    local activation=prompt(activate,"Ativar",label,Enum.KeyCode.F,"activate",player.UserId,RANGE)
+    local activation=prompt(activate,"Ativar",label,Enum.KeyCode[Controls.KEYS.activate],"activate",player.UserId,RANGE)
     activation.Triggered:Connect(function(actor)
         if actor ~= player or not allowed(actor, state, activate, activation) then return end
         local recipe = Combinations.resolve(state.applied)
@@ -2799,7 +2850,7 @@ local function setup(player)
         actor:SetAttribute("BR_TutorialStep",Controls.tutorial(actor:GetAttribute("BR_TutorialStep") or 0,"activate"))
         msg(actor, "Efeito ativado: " .. recipe.label)
     end)
-    local resetPrompt=prompt(restart,"Reiniciar",label,Enum.KeyCode.R,"reset",player.UserId,RANGE)
+    local resetPrompt=prompt(restart,"Reiniciar",label,Enum.KeyCode[Controls.KEYS.reset],"reset",player.UserId,RANGE)
     resetPrompt.Triggered:Connect(function(actor)
         if actor == player and allowed(actor, state, restart, resetPrompt) then reset(state, actor) end
     end)
@@ -3060,6 +3111,11 @@ function R.travel(dx,dz,dt,walk,credit)
     local available=math.min(24,math.max(0,credit)+math.clamp(walk,16,32)*dt)
     local distance=math.sqrt(dx*dx+dz*dz)
     return distance<=available,math.max(0,available-distance)
+end
+-- Fast upward displacement only; downward free fall is not cheating.
+function R.vertical(dy,dt)
+    if not R.finite(dy) or not R.finite(dt) or dt<=0 then return false end
+    return dt>1.5 or dy<=75*dt+12
 end
 function R.distance(n,limit)
     return R.finite(n) and R.finite(limit) and n>=0 and n<=limit
@@ -3369,9 +3425,7 @@ function P.build(C,K)
         solid("StationNumber_"..i,s.x,lab.floor+0.03,s.consoleZ,4,0.04,3,"Metal","Graphite","detail")
     end
     local colors={"Green","Violet","Orange"}
-    for i,x in ipairs(C.SOURCE_X) do
-        model("BR-INT-006",x,lab.floor+5.6,C.SOURCE_Z,0,colors[i])
-    end
+    -- Crystal geometry is integrated into the individual source pedestals below.
     model("BR-ARC-013",lab.x,lab.floor+8,lab.z-lab.depth/2+6,0,nil,"SECTOR ZERO  /  LAB")
     model("BR-ARC-013",training.ax+3,lab.floor+3,training.az,90,nil,"TRAINING")
     model("BR-ARC-013",C.TERMINAL.x,lab.floor+4,C.TERMINAL.z+4,180,nil,"RESEARCH  /  TERMINAL")
@@ -3399,7 +3453,7 @@ function P.build(C,K)
     local y=lab.floor
     for _,x in ipairs({-36,-12,12,36}) do
         for _,z in ipairs({-36,-12,12,36}) do
-            solid("LabFloorPanel",x,y+.012,z,23.7,.024,23.7,"Metal","Titanium","decor")
+            solid("LabFloorPanel",x,y+.012,z,23.7,.024,23.7,"Concrete","Concrete","decor")
             solid("PanelSeam",x,y+.028,z-11.8,23.4,.025,.11,"Metal","Graphite","decor")
         end
     end
@@ -3426,6 +3480,24 @@ function P.build(C,K)
             solid("Brace",x,y+20,z,2,14,2,"Metal","Titanium","decor",0,0,x<0 and -28 or 28)
         end
     end
+    -- Raised visual galleries, upper glazing and amber structural bands.
+    -- They are exterior cladding, not an accessible second floor.
+    for _,x in ipairs({-46,46}) do
+        for _,z in ipairs({-31,-10,10,31}) do
+            solid("GalleryWindowFrame",x,y+17,z,1.2,7,18,"Metal","Graphite","decor")
+            solid("GalleryWindow",x*.985,y+17,z,.18,5.4,15.8,"Glass","Glass","decor")
+            solid("GallerySill",x*.97,y+13.4,z,1.4,.4,18,"Metal","Titanium","decor")
+            solid("GalleryAmberBand",x*.965,y+12.8,z,.18,.18,17.6,"Neon","Amber","decor")
+        end
+    end
+    -- Lower solid rail caps follow the existing guarded segments, including their openings.
+    local guardCount=#plan.parts
+    for i=1,guardCount do
+        local p=plan.parts[i]
+        if p.name=="LABGuard" then
+            solid("LabGuardCap",p.x,p.y+1.42,p.z,p.sx+.12,.18,p.sz+.12,"Metal","Amber","decor")
+        end
+    end
     -- Suspended reactor: layered containment housing around existing core.
     for i=0,7 do
         local a=i*math.pi/4
@@ -3434,6 +3506,17 @@ function P.build(C,K)
         solid("ReactorRingUpper",x,C.CORE.y+15,z,8,1.5,2,"Metal","Graphite","decor",0,90-math.deg(a))
         solid("ReactorRingSignal",x,C.CORE.y+4,z,7.6,.18,1.3,"Neon","Violet","decor",0,90-math.deg(a))
         if i%2==0 then solid("ReactorFeed",x,C.CORE.y+19,z,1.1,7,1.1,"Metal","Titanium","decor") end
+    end
+    -- Projected containment circle and directional marks on the lab deck.
+    for i=0,7 do
+        local a=i*math.pi/4
+        solid("CoreFloorRing",7*math.cos(a),y+.075,7*math.sin(a),5.4,.04,.22,"Neon","Violet","decor",0,90-math.deg(a))
+    end
+    for _,z in ipairs({-138,-116,-94,-72}) do
+        local deckY=12+(z+152)*4/104
+        for _,side in ipairs({-1,1}) do
+            solid("ArrivalArrow",side*.85,deckY+.075,z,2.4,.06,.22,"Neon","Cyan","decor",0,side*35)
+        end
     end
     -- Actual experiment terminals are aligned to these shells, not replaced by them.
     for i=1,C.STATION_COUNT do
