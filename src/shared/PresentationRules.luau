@@ -12,13 +12,19 @@ local keys=table.freeze({
     ["Elasticity+Propulsion"]={"Elasticity","Propulsion"},
     ["Antigravity+Propulsion"]={"Antigravity","Propulsion"},
 })
+P.ART_LABELS=table.freeze({Elasticity="elasticidade",Antigravity="antigravidade",Propulsion="propulsao",["Antigravity+Elasticity"]="elasticidade_antigravidade",["Elasticity+Propulsion"]="elasticidade_propulsao",["Antigravity+Propulsion"]="antigravidade_propulsao"})
 local events=table.freeze({
     extraction={duration=0.5,counts={4,8,12}},transfer={duration=0.35,counts={0,4,8}},
     combination={duration=0.8,counts={4,8,12}},activation={duration=0.25,counts={2,4,8}},
+    antigravity={duration=1.8,counts={0,4,8}},propulsion={duration=.2,counts={2,4,8}},
     failure={duration=0.2,counts={0,0,0}},
 })
 function P.components(key)
     return keys[key]
+end
+function P.activationKind(key)
+    if key=="Propulsion" then return "propulsion" end
+    return "activation"
 end
 function P.finite(n)
     return type(n)=="number" and n==n and n>-math.huge and n<math.huge
