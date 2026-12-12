@@ -16,7 +16,7 @@ for key, (directory, service) in GROUPS.items():
         if (key, name) in SOURCE:
             raise ValueError("duplicate source name: " + name)
         SOURCE[key, name] = (cls, p.read_text(encoding="utf-8"))
-installer = (ROOT / "tools/INSTALL_P09A.luau").read_text(encoding="utf-8")
+installer = (ROOT / "tools/INSTALL_P09_CORE.luau").read_text(encoding="utf-8")
 entries = {}
 pattern = r'\{parent = (\w+), class = "([^"]+)", name = "([^"]+)", source = \[(=*)\[\n([\s\S]*?)\]\4\]\},'
 for m in re.finditer(pattern, installer):
@@ -29,6 +29,7 @@ assert tree["$className"] == "DataModel"
 assert tree["ReplicatedStorage"]["BreakReality"]["$path"] == "src/shared"
 assert tree["ServerScriptService"]["BreakReality"]["$path"] == "src/server"
 assert tree["StarterPlayer"]["StarterPlayerScripts"]["BreakReality"]["$path"] == "src/client"
+assert tree["Workspace"]["$properties"] == {"StreamingEnabled": True, "StreamingMinRadius": 64, "StreamingTargetRadius": 256}
 for (key, name), (cls, code) in SOURCE.items():
     for m in re.finditer(r'require\((script\.Parent|shared):WaitForChild\("([^"]+)"\)\)', code):
         group = key if m[1] == "script.Parent" else "rs"
@@ -43,6 +44,8 @@ if len(sys.argv) == 2:
         matches = [i for i in item.findall("Item") if name(i) == wanted]
         assert len(matches) == 1, f"missing/duplicate {wanted}"
         return matches[0]
+    ws = child(xml, "Workspace")
+    assert ws.findtext("Properties/bool[@name='StreamingEnabled']") == "true", "Streaming disabled in build"
     for key, (_, service) in GROUPS.items():
         group = child(xml, service)
         if key == "sp":
