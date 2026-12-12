@@ -16,6 +16,9 @@ local Persistence = require(script.Parent:WaitForChild("PersistenceService"))
 local C = require(shared:WaitForChild("WorldConfig"))
 local World = require(script.Parent:WaitForChild("WorldBuilder"))
 local Controls=require(shared:WaitForChild("ControlConfig"))
+local Guard=require(script.Parent:WaitForChild("ActionGuard"))
+local Registry=require(script.Parent:WaitForChild("InteractionRegistry"))
+local Regions=require(script.Parent:WaitForChild("RegionService"))
 local RANGE=Controls.RANGE.station
 local COOLDOWN = 2
 local MAX_STATIONS = C.STATION_COUNT
@@ -27,6 +30,7 @@ world.Parent = workspace
 local stations = {}
 local states = {}
 local pending = {}
+local pendingSerial=0
 -- Cubes never push avatars or one another; anchored scenery remains solid.
 local CUBES, AVATARS = "BR_Cubes", "BR_Avatars"
 for _, group in {CUBES, AVATARS} do
@@ -54,6 +58,7 @@ local function prompt(parent, action, object, key, kind, owner, range)
     p.Exclusivity = Enum.ProximityPromptExclusivity.OnePerButton
     p.GamepadKeyCode=kind=="activate" and Enum.KeyCode.ButtonY or Enum.KeyCode.ButtonX
     p.Parent = parent
+    Registry.register(parent.Name,p,parent,owner or 0,range)
     return p
 end
 local function near(player, target, trigger, range)
@@ -75,12 +80,12 @@ local function visualEvent(player,kind,key,target,origin)
     }))
 end
 local function allowed(player, state, target, trigger, range)
-    if states[player] ~= state or Impact.isActive(player) or Arena.isActive(player) then return false end
+    if states[player] ~= state or Impact.isActive(player) or Arena.isEngaged(player) then return false end
     if not Inventory.ready(player) then msg(player,"Aguarde o carregamento seguro do perfil."); return false end
     local now = os.clock()
     if now - (state.lastRequest or -math.huge) < 0.25 then return false end
     state.lastRequest = now
-    if not near(player,target,trigger,range) then msg(player, "Aproxime-se da estação."); return false end
+    if not near(player,target,trigger,range) or not Guard.allowed(player) then msg(player, "Aproxime-se da estação."); return false end
     return true
 end
 local function ready(player, state)
@@ -135,7 +140,7 @@ local function selectProperty(player,id)
     return true
 end
 Inventory.start(world,function(player)
-    return Impact.isActive(player) or Arena.isActive(player)
+    return Impact.isActive(player) or Arena.isEngaged(player) or not Guard.allowed(player)
 end,selectProperty,Persistence)
 local function sign(part,content,color,offset)
     local gui=Instance.new("BillboardGui"); gui.Name="BR_ObjectSign"; gui.Size=UDim2.fromOffset(150,42); gui.StudsOffset=Vector3.new(0,offset,0); gui.MaxDistance=42; gui.Parent=part
@@ -169,7 +174,9 @@ local function setup(player)
     player.RespawnLocation = spawn
     local index
     for i = 1, MAX_STATIONS do if not stations[i] then index = i; break end end
-    if not index then pending[player] = true; msg(player, "Laboratório cheio. Aguardando bancada."); return end
+    if not index then
+        if not pending[player] then pendingSerial+=1; pending[player]=pendingSerial end
+        msg(player, "Laboratório cheio. Aguardando bancada."); return end
     pending[player] = nil
     stations[index] = player
     local layout = C.station(index)
@@ -281,9 +288,11 @@ Players.PlayerRemoving:Connect(function(player)
     state.console:Destroy()
     state.activate:Destroy()
     state.restart:Destroy()
-    for waiting in pending do
-        if waiting.Parent == Players then setup(waiting); break end
+    local nextPlayer,nextOrder=nil,math.huge
+    for waiting,order in pending do
+        if waiting.Parent==Players and order<nextOrder then nextPlayer,nextOrder=waiting,order end
     end
+    if nextPlayer then setup(nextPlayer) end
 end)
 
 -- Bound simulation and recover escaped cubes. One shared 10 Hz monitor.
@@ -301,7 +310,14 @@ RunService.Heartbeat:Connect(function(dt)
                 msg(player, "Cubo recuperado. Extraia novamente.")
             else
                 local velocity = cube.AssemblyLinearVelocity
-                if velocity.Magnitude > 90 then cube.AssemblyLinearVelocity = velocity.Unit * 90 end
+                local angular=cube.AssemblyAngularVelocity
+                if not C.finite(velocity.Magnitude) or not C.finite(angular.Magnitude) then reset(state,player)
+                elseif not cube:CanSetNetworkOwnership() then reset(state,player)
+                else
+                    if cube:GetNetworkOwner()~=nil then cube:SetNetworkOwner(nil) end
+                    if velocity.Magnitude > 90 then cube.AssemblyLinearVelocity = velocity.Unit * 90 end
+                    if angular.Magnitude>25 then cube.AssemblyAngularVelocity=angular.Unit*25 end
+                end
             end
         end
     end
@@ -314,7 +330,9 @@ Impact.start(world, function(player, id)
         return state and Combinations.resolve(state.applied) or nil
     end
     return Combinations.recipes[id]
-end, function(player) return Arena.isActive(player) or not Inventory.ready(player) end, floors.TRAIN)
+end, function(player) return Arena.isEngaged(player) or not Inventory.ready(player) or not Guard.allowed(player) end, floors.TRAIN)
 Arena.start(world, function(player) return Impact.isActive(player) or not Inventory.ready(player) end)
+Guard.start(function(p) return Impact.isActive(p) or Arena.isDown(p) end,Arena.isActive)
+Regions.start(world)
 World.finalizeCollisionGroups()
 World.startRecovery(spawn,function(player) return Impact.isActive(player) or Arena.isActive(player) end)
