@@ -1,34 +1,22 @@
-# BREAK REALITY — P02 (experimental)
- 
-Protótipo de extração, transferência e combinação de propriedades. P01 ainda aguarda validação no Studio; P02 não substitui esse gate. Sem serviços pagos, publicação ou persistência.
+# BREAK REALITY — P03 experimental
+Protótipo cumulativo P01/P02/P03. Não publicado. P01/P02 ainda aguardam testes reais, P03 desenvolvido em branch isolada. Sem PvP, despesas, Codex ou serviços pagos.
+
+## Instalação no Studio sem Rojo
+Em uma Baseplate NOVA local, modo edição, copie integralmente tools/INSTALL_P03.luau na Command Bar, pressione Enter, salve localmente. O instalador cria 9 scripts em 3 pastas. Não usar em projeto existente e não publicar. Utilize avatar R15. Clique Play para gerar o mapa. Para validar P01/P02 separadamente, use seus respectivos instaladores históricos nas branches correspondentes.
+Opcional antes de Play: tools/TEST_P03.luau na Command Bar verifica carregamento de 7 módulos e 6 receitas em engine real; ainda não executado.
+
+## Jogar
+E extrai/aplica, F ativa, R reinicia; toque nos prompts no mobile. Duas propriedades distintas por cubo; duplicatas/terceira recusadas. Caminhe para o fundo do laboratório, siga a faixa verde até a área experimental. E nos pads coloridos para testar impacto próprio ou atravesse o bumper. O pad Receita da bancada usa a combinação aplicada no seu cubo. Ragdoll temporário com recuperação automática e proteção contra repetição. Spawn/laboratório protegidos; não há PvP.
 
 ## Estrutura
-- `src/shared/Properties.luau`: catálogo das três propriedades originais.
-- `src/shared/Combinations.luau`: receitas de efeitos individuais e pares; validação de dois slots.
-- `src/server/Prototype.server.luau`: laboratório, estações, propriedade de cada jogador, alcance, cooldown e estado.
-- `src/server/PhysicsEffects.luau`: ativação, ownership, força temporária e limpeza.
-- `src/client/HUD.client.luau`: interface com slots, combinação e cooldown.
-- `default.project.json`: mapeamento Rojo original, inclui os novos módulos.
-- `tools/INSTALL_P02.luau`: instalador offline dos cinco scripts; use nesta branch.
-- `tools/TEST_P02.luau`: 37 verificações da lógica pura, sem física.
-- `docs/TESTES.md`: regressões P01; `docs/TESTES_P02.md`: novos testes.
+- src/shared: Properties, Combinations.
+- src/server: Prototype, PhysicsEffects, ImpactRules, RagdollService, KnockbackService, ImpactService.
+- src/client: HUD.
+- tools: instaladores P01/P02 históricos, INSTALL_P03 e testes Studio.
+- tests: mocks Lua 5.4 e teste CLI Luau preparado.
+- ci/validate_build.py: validação estrutural e XML.
+- .github/workflows/*.yml.disabled: templates INATIVOS; não executar/renomear sem autorização e verificação do bloqueio financeiro.
+- default.project.json: Rojo preservado.
 
-## Executar sem Rojo
-1. Para validar P01 separadamente, use uma Baseplate nova e o instalador da branch dev/p01-audit.
-2. Para testar P02, abra OUTRA Baseplate nova no Roblox Studio, em modo de edição. Não publique.
-3. Nesta branch, abra tools/INSTALL_P02.luau e copie o conteúdo integral.
-4. Abra View > Command Bar, cole e pressione Enter. Confira a mensagem no Output; salve localmente.
-5. Ainda em edição, opcionalmente execute tools/TEST_P02.luau na Command Bar. Esperado: 37 verificações da lógica pura aprovadas.
-6. Clique Play e execute os roteiros P01 e P02. O laboratório existe durante Play.
-7. Use E para extrair/aplicar, F para ativar, R para reiniciar, ou toque nos prompts.
-
-O instalador P01 herdado nesta branch é um snapshot histórico; NÃO o use para instalar P02. O instalador P02 cria uma pasta BreakReality em cada serviço e os cinco scripts; não sobrescreve um projeto existente. Regenere o snapshot quando alterar código-fonte.
-
-## Como combinar
-Extraia uma propriedade e aplique na bancada própria. Extraia uma segunda propriedade diferente (aguarde 2 s de recarga) e aplique. O HUD deve mostrar 2/2 e o nome do par. Ative com F depois da recarga. Para testar outra combinação ou voltar a uma propriedade, reinicie com R. Duplicatas e a terceira propriedade são recusadas sem alterar a receita aplicada. Valores e cores são provisórios.
-
-## Alternativa manual / Rojo
-Crie ModuleScripts Properties e Combinations na pasta ReplicatedStorage/BreakReality; ModuleScript PhysicsEffects e Script Prototype na pasta ServerScriptService/BreakReality; LocalScript HUD na pasta StarterPlayer/StarterPlayerScripts/BreakReality. Use os arquivos correspondentes de src. Desabilite o SpawnLocation padrão da Baseplate. Ou utilize Rojo com default.project.json somente em computador autorizado. Nunca publique automaticamente.
-
-## Status e limites
-Lógica pura testada via Lua 5.4 com adaptadores; Studio e compilação Luau nativa ainda pendentes. P01/P02 são experimentais. Sem PvP, economia, salvamento, compras, desafios ou outras propriedades nesta etapa. O limite de 8 bancadas, cores, impulso e duração não são parâmetros finais. Orçamento adicional R$ 0. Não inclua credenciais. Não faça merge antes de validar e obter aprovação.
+## Testes
+138 assertions em Lua 5.4 com mocks aprovadas (53 regressões P02 e 85 P03); engine/compilação Luau/build Rojo/GitHub Actions/Open Cloud ainda não executados. Consulte docs/AUDITORIA_P03.md, docs/TESTES_P03.md e docs/CI_ZERO_SPEND.md. Nenhum merge ou publicação antes dos gates. Use somente ferramentas gratuitas e ativos originais/licenciados. Não solicite nem grave credenciais.
