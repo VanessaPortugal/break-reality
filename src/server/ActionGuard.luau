@@ -79,7 +79,7 @@ function G.start(legitimate,inCompetition)
     Players.PlayerRemoving:Connect(function(p) records[p]=nil end)
     local elapsed=0
     RunService.Heartbeat:Connect(function(dt)
-        elapsed+=dt
+        elapsed=elapsed+dt
         if elapsed<.25 then return end
         elapsed=0
         for _,p in ipairs(Players:GetPlayers()) do sample(p) end
