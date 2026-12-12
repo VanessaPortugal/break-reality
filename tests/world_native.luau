@@ -30,7 +30,7 @@ check(inZone(C.TARGET.x,C.TARGET.z,C.ZONES.LAB),"target in lab")
 for _,z in pairs(C.ZONES) do
     check(z.x-z.width/2>=C.MIN and z.x+z.width/2<=C.MAX and z.z-z.depth/2>=C.MIN and z.z+z.depth/2<=C.MAX,"zone inside bounds")
 end
-check(C.STATION_COUNT==8,"eight stations")
+check(C.STATION_COUNT==8 and C.CUBE_FORWARD==48,"eight stations and original outbound range")
 for i=1,8 do
     local s=C.station(i)
     check(inZone(s.x,s.z,C.ZONES.LAB),"station on lab")
@@ -42,7 +42,7 @@ for i=1,8 do
     check(not C.cubeInside(s.x,C.CUBE_MIN_Y-1,s.z,s),"cube fall rejection")
     check(not C.cubeInside(0/0,s.y,s.z,s),"cube NaN rejection")
     check(s.direction==(i<=4 and 1 or -1),"mirrored direction")
-    check(math.abs(s.z+s.direction*C.CUBE_FORWARD)<=C.ZONES.LAB.depth/2-2,"lane ends before edge")
+    check(math.abs(s.z+s.direction*C.CUBE_FORWARD)<=C.MAX and math.abs(s.z+s.direction*C.CUBE_FORWARD)>C.ZONES.LAB.depth/2,"outbound travel retains flight beyond deck before recovery")
 end
 check(not C.outsideWorld(0,16,0),"lab safe")
 check(C.outsideWorld(0,C.FALL_Y-1,0),"fall recovery")
