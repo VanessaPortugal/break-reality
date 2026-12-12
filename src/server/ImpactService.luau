@@ -106,7 +106,7 @@ local function tryImpact(player, pad, contact)
         return
     end
     local distance = (root.Position - pad.Position).Magnitude
-    if not Rules.finite(distance) or distance > Rules.RANGE then return end
+    if not Rules.finite(distance) or distance > (contact and Rules.RANGE or math.min(Rules.RANGE,9)) then return end
     -- Contact is a hint only: check actual root position in the bumper's volume.
     if contact then
         local offset = pad.CFrame:PointToObjectSpace(root.Position)
@@ -165,11 +165,13 @@ function Impact.start(world, resolver, blocked, trainingFloor)
         pads[pad] = spec[1]
         local prompt = Instance.new("ProximityPrompt")
         prompt.ActionText, prompt.ObjectText = "Testar impacto", spec[2]
-        prompt.MaxActivationDistance = Rules.RANGE
+        prompt.MaxActivationDistance = math.min(Rules.RANGE,9)
+        prompt:SetAttribute("BR_PromptKind","impact"); prompt:SetAttribute("BR_OwnerUserId",0)
+        prompt.Exclusivity=Enum.ProximityPromptExclusivity.OnePerButton; prompt.ClickablePrompt=true
         prompt.KeyboardKeyCode, prompt.GamepadKeyCode = Enum.KeyCode.E, Enum.KeyCode.ButtonX
         prompt.RequiresLineOfSight = false
         prompt.Parent = pad
-        prompt.Triggered:Connect(function(player) tryImpact(player, pad, false) end)
+        prompt.Triggered:Connect(function(player) if prompt.Enabled and prompt.Parent==pad then tryImpact(player, pad, false) end end)
     end
     local bumper = part(zone, "ContactBumper", Vector3.new(10,1,4), Vector3.new(C.impactWorld(0,0.5,134)), Color3.fromRGB(235,170,70))
     bumper.CanCollide = false
