@@ -17,6 +17,7 @@ local Registry=require(script.Parent:WaitForChild("InteractionRegistry"))
 local Arena = {}
 local match, waiting, gate, ring
 local requests = {}
+local preloads = {}
 local waitingTicket=0
 local serial=0
 local function ticket() serial+=1; return serial end
@@ -216,8 +217,10 @@ local function beginMatch(a,b)
     tell(a,"Preparando arena…"); tell(b,"Preparando arena…"); refresh(m)
     -- Preload is best effort; authoritative eligibility and deadline are checked again.
     local function prepare(e,flag)
+        preloads[e.player]=m
         task.spawn(function()
             pcall(function() e.player:RequestStreamAroundAsync(Vector3.new(location.x,location.floor,location.z),4) end)
+            if preloads[e.player]==m then preloads[e.player]=nil end
             if match==m then m[flag]=true end
         end)
     end
@@ -353,7 +356,7 @@ function Arena.start(world, blocked, impactActive)
         requests[p]=now; return true
     end
     prompt.Triggered:Connect(function(p)
-        if not Registry.allowed("DuelGate",p,gate,prompt) or not request(p) or Arena.isActive(p) or not eligible(p,blocked) or not Guard.allowed(p) then return end
+        if not request(p) or preloads[p] or not Registry.allowed("DuelGate",p,gate,prompt) or Arena.isActive(p) or not eligible(p,blocked) or not Guard.allowed(p) then return end
         if match then clearView(p,"result","Arena ocupada. Tente depois."); return end
         if waiting==p then clearView(p,"queue","Aguardando adversário."); return end
         if waiting and not eligible(waiting,blocked) then clearView(waiting,"idle","Fila cancelada."); waiting=nil end
@@ -370,7 +373,7 @@ function Arena.start(world, blocked, impactActive)
             if a then endMatch(match,a==match.a and "b" or "a","Desistência.") end
             return
         end
-        if not a or not match or match.phase~="round" or not valid(a) or a.down then return end
+        if not a or not match or match.phase~="round" or not valid(a) or a.down or blocked(p) then return end
         if action=="cycle" then a.kit=Rules.nextKit(a.kit); snapshot(a,match)
         elseif action=="attack" then
             local m=match
