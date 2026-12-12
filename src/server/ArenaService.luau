@@ -8,6 +8,8 @@ local ImpactRules = require(script.Parent:WaitForChild("ImpactRules"))
 local Ragdoll = require(script.Parent:WaitForChild("RagdollService"))
 local Knockback = require(script.Parent:WaitForChild("KnockbackService"))
 local shared = ReplicatedStorage:WaitForChild("BreakReality")
+local C = require(shared:WaitForChild("WorldConfig"))
+local location = C.ARENA
 local Combinations = require(shared:WaitForChild("Combinations"))
 local Arena = {}
 local match, waiting, gate, ring
@@ -32,7 +34,7 @@ local function live(p)
 end
 local function inside(root)
     local p=root.Position
-    return Rules.onRing(p.X,p.Y,p.Z)
+    return Rules.onRing(C.arenaLocal(p.X,p.Y,p.Z,Rules.CENTER_X,Rules.TOP_Y,Rules.CENTER_Z))
 end
 local function entry(p)
     if match then
@@ -134,7 +136,7 @@ local function exit(e, message, moveBack)
         undoGroups(e)
         local char,hum,root=live(e.player)
         if moveBack and char==e.char then
-            move(e,upright(root,hum,gate.Position.X+(e.side*4),gate.Position.Z+7,0,1))
+            move(e,upright(root,hum,C.GATE.x+(e.side*4),C.GATE.returnZ,C.GATE.returnY,1))
         end
     end)
     if not ok then warn("[BR P04] Exit cleanup:",err) end
@@ -156,7 +158,7 @@ end
 local function positionRound(e)
     local char,hum,root=live(e.player)
     if char~=e.char then return false end
-    local target=upright(root,hum,Rules.CENTER_X+e.side*9,Rules.CENTER_Z,Rules.TOP_Y,-e.side)
+    local target=upright(root,hum,location.x+e.side*9,location.z,location.floor,-e.side)
     if not restoreDown(e,target) then return false end
     classify(e)
     return move(e,target)
@@ -250,9 +252,9 @@ local function tickDown(m,e,now)
     if not state then return true end
     if now>=state.ends then
         local p=state.root.Position
-        local x=math.clamp(p.X,Rules.CENTER_X-Rules.HALF+1,Rules.CENTER_X+Rules.HALF-1)
-        local z=math.clamp(p.Z,Rules.CENTER_Z-Rules.HALF+1,Rules.CENTER_Z+Rules.HALF-1)
-        if not restoreDown(e,upright(state.root,state.humanoid,x,z,Rules.TOP_Y,-e.side)) then return false end
+        local x=math.clamp(p.X,location.x-Rules.HALF+1,location.x+Rules.HALF-1)
+        local z=math.clamp(p.Z,location.z-Rules.HALF+1,location.z+Rules.HALF-1)
+        if not restoreDown(e,upright(state.root,state.humanoid,x,z,location.floor,-e.side)) then return false end
         e.protectedAt=now+Rules.HIT_IMMUNITY
         tell(e.player,"Recuperado. Proteção breve.")
         snapshot(e,m)
@@ -287,13 +289,14 @@ function Arena.start(world, blocked)
     end
     local folder=Instance.new("Folder")
     folder.Name="P04_Arena"; folder.Parent=world
-    gate=makePart(folder,"DuelGate",Vector3.new(8,1,8),Vector3.new(0,0.5,-46),Color3.fromRGB(255,145,66))
-    ring=makePart(folder,"DuelRing",Vector3.new(Rules.HALF*2,1,Rules.HALF*2),Vector3.new(Rules.CENTER_X,Rules.TOP_Y-0.5,Rules.CENTER_Z),Color3.fromRGB(45,54,72))
-    local line=makePart(folder,"CenterLine",Vector3.new(0.2,0.05,Rules.HALF*2),Vector3.new(Rules.CENTER_X,Rules.TOP_Y+0.03,Rules.CENTER_Z),Color3.fromRGB(230,230,235))
-    line.CanCollide=false
+    gate=makePart(folder,"DuelGate",Vector3.new(8,1,8),Vector3.new(C.GATE.x,C.GATE.y,C.GATE.z),Color3.fromRGB(255,145,66))
+    assert(location.half==Rules.HALF,"arena competitive dimensions changed")
+    ring=makePart(folder,"DuelRing",Vector3.new(Rules.HALF*2,1,Rules.HALF*2),Vector3.new(location.x,location.floor-0.5,location.z),Color3.fromRGB(45,54,72))
+    local line=makePart(folder,"CenterLine",Vector3.new(0.2,0.05,Rules.HALF*2),Vector3.new(location.x,location.floor+0.03,location.z),Color3.fromRGB(230,230,235))
+    line.CanCollide=false; line.CanTouch=false; line.CanQuery=false
     for _,side in ipairs({-1,1}) do
-        local marker=makePart(folder,"SpawnMark",Vector3.new(5,0.05,5),Vector3.new(Rules.CENTER_X+side*9,Rules.TOP_Y+0.04,Rules.CENTER_Z),side<0 and Color3.fromRGB(80,160,255) or Color3.fromRGB(255,120,80))
-        marker.CanCollide=false
+        local marker=makePart(folder,"SpawnMark",Vector3.new(5,0.05,5),Vector3.new(location.x+side*9,location.floor+0.04,location.z),side<0 and Color3.fromRGB(80,160,255) or Color3.fromRGB(255,120,80))
+        marker.CanCollide=false; marker.CanTouch=false; marker.CanQuery=false
     end
     local prompt=Instance.new("ProximityPrompt")
     prompt.ActionText="Entrar na fila"; prompt.ObjectText="Arena PvP opcional 1x1"
@@ -352,8 +355,8 @@ function Arena.start(world, blocked)
             for _, p in ipairs(Players:GetPlayers()) do
                 if not Arena.isActive(p) and not blocked(p) then
                     local char,hum,root=live(p)
-                    if char and Rules.nearRing(root.Position.X,root.Position.Y,root.Position.Z) then
-                        local ok,err=pcall(move,{player=p,char=char},upright(root,hum,gate.Position.X,gate.Position.Z+7,0,1))
+                    if char and Rules.nearRing(C.arenaLocal(root.Position.X,root.Position.Y,root.Position.Z,Rules.CENTER_X,Rules.TOP_Y,Rules.CENTER_Z)) then
+                        local ok,err=pcall(move,{player=p,char=char},upright(root,hum,C.GATE.x,C.GATE.returnZ,C.GATE.returnY,1))
                         if not ok then warn("[BR P04] Intruder recovery:",err) end
                     end
                 end
