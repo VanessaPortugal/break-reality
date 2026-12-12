@@ -2,6 +2,7 @@
 local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local UserInputService=game:GetService("UserInputService")
+local GuiService=game:GetService("GuiService")
 local player=Players.LocalPlayer
 local shared=ReplicatedStorage:WaitForChild("BreakReality")
 local P=require(shared:WaitForChild("PresentationRules"))
@@ -26,7 +27,8 @@ local function add(o,h)
     order+=1; o.LayoutOrder=order; o.Size=UDim2.new(1,-6,0,h); return o
 end
 local studio=add(U.label(scroll,"Studio","PLAY VOLTAGE!   /   SECTOR ZERO",13),24); studio.TextColor3=U.cyan
-local title=add(U.label(scroll,"Title","BREAK REALITY",32),64); title.Font=Enum.Font.GothamBold
+local title=add(U.label(scroll,"Title","BREAK\nREALITY",32),82); title.Font=Enum.Font.GothamBold
+ title.RichText=true; title.Text='BREAK\n<font color="#00E5FF">REALITY</font>'
 local subtitle=add(U.label(scroll,"Subtitle","Preparando Sector Zero…",16),50)
 local enter=add(U.button(scroll,"Continue","Continuar",true),48)
 local settings=add(U.button(scroll,"Settings","Configurações",false),48)
@@ -37,6 +39,15 @@ local helpText=add(U.label(scroll,"HelpText","Explore os núcleos coloridos. E: 
 local back=add(U.button(scroll,"Back","Voltar",false),48)
 local loaded=false; local page="loading"
 local cameraState=nil
+local function layoutMenu()
+    local cam=workspace.CurrentCamera
+    local wide=cam and cam.ViewportSize.X>=720 and cam.ViewportSize.X>cam.ViewportSize.Y
+    if wide and page~="loading" then
+        card.AnchorPoint=Vector2.new(0,.5); card.Position=UDim2.fromScale(.04,.5); card.Size=UDim2.new(.40,0,.92,0)
+    else
+        card.AnchorPoint=Vector2.new(.5,.5); card.Position=UDim2.fromScale(.5,.5); card.Size=UDim2.new(.94,0,.94,0)
+    end
+end
 local function spawnRoot()
     local char=player.Character; local root=char and char:FindFirstChild("HumanoidRootPart")
     if not root or not root:IsA("BasePart") then return nil end
@@ -50,15 +61,15 @@ local function restoreCamera()
     local cam=old.camera
     if cam==workspace.CurrentCamera then
         local hum=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-        if hum then cam.CameraSubject=hum end
-        cam.CameraType=Enum.CameraType.Custom
+        if hum then cam.CameraSubject=hum elseif old.subject and old.subject.Parent then cam.CameraSubject=old.subject end
+        cam.CameraType=old.cameraType
     end
 end
 local function cinematic()
     if cameraState or player:GetAttribute("BR_LocalReducedMotion")==true then return end
     local root=spawnRoot(); local cam=workspace.CurrentCamera
-    if not root or not cam then return end
-    cameraState={camera=cam,root=root,start=root.Position}
+    if not root or not cam or cam.CameraType==Enum.CameraType.Scriptable then return end
+    cameraState={camera=cam,root=root,start=root.Position,cameraType=cam.CameraType,subject=cam.CameraSubject}
     cam.CameraType=Enum.CameraType.Scriptable
     cam.CFrame=CFrame.lookAt(Vector3.new(72,84,-112),Vector3.new(0,30,0))
     cam.Focus=CFrame.new(0,30,0)
@@ -66,13 +77,19 @@ end
 local function reduced() return player:GetAttribute("BR_LocalReducedMotion")==true end
 local function show(which)
     page=which
+    layoutMenu()
     overlay.Visible=which~="closed"
     if which=="closed" then restoreCamera() elseif which~="loading" then cinematic() end
     player:SetAttribute("BR_LocalMenuOpen",overlay.Visible)
     subtitle.Text=which=="loading" and "Aguardando mundo e dados de pesquisa…" or (which=="settings" and "Preferências do perfil • sem impacto nas regras" or "Descubra. Extraia. Combine.")
     enter.Visible=which=="home"; settings.Visible=which=="home"; help.Visible=which=="home"
     quality.Visible=which=="settings"; motion.Visible=which=="settings"; helpText.Visible=which=="help"; back.Visible=which=="settings" or which=="help"
-    if overlay.Visible then scroll.CanvasPosition=Vector2.zero; U.animate(card,reduced()) end
+    if overlay.Visible then
+        scroll.CanvasPosition=Vector2.zero; U.animate(card,reduced())
+        if UserInputService.PreferredInput==Enum.PreferredInput.Gamepad and which~="loading" then
+            GuiService.SelectedObject=which=="home" and enter or back
+        end
+    elseif GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(overlay) then GuiService.SelectedObject=nil end
 end
 local function preferences()
     local q=player:GetAttribute("BR_LocalQuality")
@@ -87,16 +104,19 @@ enter.Activated:Connect(function() if loaded then show("closed") end end)
 settings.Activated:Connect(function() show("settings") end)
 help.Activated:Connect(function() show("help") end)
 back.Activated:Connect(function() show("home") end)
-local top=U.panelFrame(gui,"Telemetry"); top.Position=UDim2.fromOffset(8,8); top.Size=UDim2.new(.94,0,0,116)
+local top=U.panelFrame(gui,"Telemetry"); top.Position=UDim2.fromOffset(8,64); top.Size=UDim2.new(.94,0,0,116)
 local limit=Instance.new("UISizeConstraint"); limit.MaxSize=Vector2.new(440,116); limit.Parent=top
 local zone=U.label(top,"Zone","SECTOR ZERO",14); zone.TextColor3=U.cyan
 zone.Position=UDim2.fromOffset(10,3); zone.Size=UDim2.new(1,-20,0,24)
 local selected=U.label(top,"Selection","",13); selected.Position=UDim2.fromOffset(10,27); selected.Size=UDim2.new(1,-20,0,50)
 local feedback=U.label(top,"Feedback","",13); feedback.Position=UDim2.fromOffset(10,78); feedback.Size=UDim2.new(1,-20,0,34)
-local nav=U.panelFrame(gui,"Navigation"); nav.AnchorPoint=Vector2.new(1,0); nav.Position=UDim2.new(1,-8,0,8); nav.Size=UDim2.fromOffset(96,150)
-local menu=U.button(nav,"OpenMenu","Menu",false); menu.Position=UDim2.fromOffset(4,4); menu.Size=UDim2.fromOffset(88,44)
-local research=U.button(nav,"Research","Pesquisa (B)",false); research.Position=UDim2.fromOffset(4,52); research.Size=UDim2.fromOffset(88,44)
-local guide=U.button(nav,"Guide","Guia",false); guide.Position=UDim2.fromOffset(4,100); guide.Size=UDim2.fromOffset(88,44)
+local navGui=Instance.new("ScreenGui"); navGui.Name="BR_Navigation"; navGui.ResetOnSpawn=false; navGui.DisplayOrder=7
+navGui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets; navGui.ClipToDeviceSafeArea=true; navGui.Parent=gui.Parent
+local nav=U.panelFrame(navGui,"Navigation"); nav.AnchorPoint=Vector2.new(.5,0); nav.Position=UDim2.new(.5,0,0,6); nav.Size=UDim2.new(.94,0,0,52)
+local navCap=Instance.new("UISizeConstraint"); navCap.MaxSize=Vector2.new(340,52); navCap.Parent=nav
+local menu=U.button(nav,"OpenMenu","Menu",false); menu.Position=UDim2.new(0,4,0,4); menu.Size=UDim2.new(1/3,-7,0,44)
+local research=U.button(nav,"Research","Pesquisa ("..Controls.KEYS.inventory..")",true); research.Position=UDim2.new(1/3,3,0,4); research.Size=UDim2.new(1/3,-6,0,44)
+local guide=U.button(nav,"Guide","Guia",false); guide.Position=UDim2.new(2/3,3,0,4); guide.Size=UDim2.new(1/3,-7,0,44)
 research.Activated:Connect(function() player:SetAttribute("BR_LocalInventoryToggle",not player:GetAttribute("BR_LocalInventoryToggle")) end)
 guide.Activated:Connect(function() player:SetAttribute("BR_LocalGuideToggle",true) end)
 local slots=U.panelFrame(gui,"Properties"); slots.AnchorPoint=Vector2.new(.5,1); slots.Position=UDim2.new(.5,0,1,-12); slots.Size=UDim2.fromOffset(216,56)
@@ -152,7 +172,7 @@ local function update()
     local showingResult=mode=="result" and P.remaining(player:GetAttribute("BR_DuelResultUntil"),workspace:GetServerTimeNow())>0
     local visible=loaded and page=="closed" and mode~="match" and mode~="queue" and not showingResult and player:GetAttribute("BR_LocalInventoryOpen")~=true
     top.Visible=visible; nav.Visible=loaded and page=="closed" and not blocked and not showingResult; slots.Visible=visible and not blocked
-    research.Text=player:GetAttribute("BR_LocalInventoryOpen")==true and "Fechar (B)" or "Pesquisa (B)"
+    research.Text=(player:GetAttribute("BR_LocalInventoryOpen")==true and "Fechar" or "Pesquisa").." ("..Controls.KEYS.inventory..")"
     local z=currentZone(); zone.Text=z.."  •  BANCADA "..tostring(player:GetAttribute("BR_Station") or "—")
     local now=workspace:GetServerTimeNow()
     local remaining=P.remaining(player:GetAttribute("BR_ReadyAt"),now)
@@ -174,7 +194,7 @@ local function update()
         if label and label:IsA("TextLabel") then label.TextColor3=inv and inv.discovered[id]==true and U.text or U.muted end
     end
     -- On narrow screens reserve 88 px for the menu so text never overlaps.
-    top.Size=UDim2.new(1,-114,0,116)
+    top.Size=UDim2.new(1,-16,0,116)
 end
 top.Visible=false; nav.Visible=false; slots.Visible=false
 preferences(); show("loading")
@@ -191,5 +211,5 @@ task.spawn(function()
     if not ready then subtitle.Text="Mundo ou perfil ainda indisponíveis. Experimentos aguardam perfil seguro." end
 end)
 player.CharacterRemoving:Connect(function() if page~="closed" and loaded then show("closed") else restoreCamera() end end)
-script.Destroying:Connect(restoreCamera)
+script.Destroying:Connect(function() restoreCamera(); navGui:Destroy() end)
 task.spawn(function() while gui.Parent do update(); task.wait(.2) end; restoreCamera() end)
