@@ -5,8 +5,8 @@ function D.intent(action,ticket,expected,extra)
         and (action=="leave" or action=="cycle" or action=="attack")
 end
 function D.ready(a,b,now,deadline)
+    if now>=deadline then return "cancel" end
     if not a or not b then return "wait" end
-    if now>deadline then return "cancel" end
     return "start"
 end
 function D.outcome(a,b,expired)
