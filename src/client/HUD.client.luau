@@ -8,7 +8,9 @@ local P=require(shared:WaitForChild("PresentationRules"))
 local preferenceRemote=shared:WaitForChild("BR_InventoryAction")
 local U=require(shared:WaitForChild("PresentationUI"))
 local C=require(shared:WaitForChild("WorldConfig"))
+local Controls=require(shared:WaitForChild("ControlConfig"))
 local gui=Instance.new("ScreenGui"); gui.Name="BR_HUD"; gui.ResetOnSpawn=false; gui.DisplayOrder=3
+gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets; gui.ClipToDeviceSafeArea=true
 gui.Parent=player:WaitForChild("PlayerGui")
 local overlay=Instance.new("Frame"); overlay.Name="MenuOverlay"; overlay.Size=UDim2.fromScale(1,1)
 overlay.BackgroundColor3=U.bg; overlay.BackgroundTransparency=.08; overlay.BorderSizePixel=0; overlay.Active=true; overlay.Parent=gui
@@ -31,7 +33,7 @@ local settings=add(U.button(scroll,"Settings","Configurações",false),48)
 local help=add(U.button(scroll,"Help","Como jogar",false),48)
 local quality=add(U.button(scroll,"Quality","Qualidade: baixa (K)",false),48)
 local motion=add(U.button(scroll,"Motion","Movimento reduzido: desligado",false),48)
-local helpText=add(U.label(scroll,"HelpText","Explore os núcleos coloridos. E: extrair/aplicar; F: ativar; R: reiniciar. I: inventário; M: menu; K: gráficos. No toque, use os prompts e botões. Arena voluntária no spawn: Q/G/L ou botões para poder, impacto e saída.",14),150)
+local helpText=add(U.label(scroll,"HelpText","Explore os núcleos coloridos. E: extrair/aplicar; F: ativar; R: reiniciar. B: inventário; M: menu; K: gráficos. I/O: zoom nativo. No controle: X interage, Y ativa; Select navega na interface. No toque, use os prompts e botões. Arena voluntária no spawn: Q/G/L ou botões para poder, impacto e saída.",14),150)
 local back=add(U.button(scroll,"Back","Voltar",false),48)
 local loaded=false; local page="loading"
 local function reduced() return player:GetAttribute("BR_LocalReducedMotion")==true end
@@ -57,13 +59,21 @@ enter.Activated:Connect(function() if loaded then show("closed") end end)
 settings.Activated:Connect(function() show("settings") end)
 help.Activated:Connect(function() show("help") end)
 back.Activated:Connect(function() show("home") end)
-local top=U.panelFrame(gui,"Telemetry"); top.Position=UDim2.fromOffset(8,8); top.Size=UDim2.new(.94,0,0,116)
+local top=U.panelFrame(gui,"Telemetry"); top.Position=UDim2.fromOffset(8,64); top.Size=UDim2.new(.94,0,0,116)
 local limit=Instance.new("UISizeConstraint"); limit.MaxSize=Vector2.new(440,116); limit.Parent=top
 local zone=U.label(top,"Zone","SECTOR ZERO",14); zone.TextColor3=U.cyan
 zone.Position=UDim2.fromOffset(10,3); zone.Size=UDim2.new(1,-20,0,24)
 local selected=U.label(top,"Selection","",13); selected.Position=UDim2.fromOffset(10,27); selected.Size=UDim2.new(1,-20,0,50)
 local feedback=U.label(top,"Feedback","",13); feedback.Position=UDim2.fromOffset(10,78); feedback.Size=UDim2.new(1,-20,0,34)
-local menu=U.button(gui,"OpenMenu","Menu",false); menu.AnchorPoint=Vector2.new(1,0); menu.Position=UDim2.new(1,-8,0,8); menu.Size=UDim2.fromOffset(72,44)
+local navGui=Instance.new("ScreenGui"); navGui.Name="BR_Navigation"; navGui.ResetOnSpawn=false; navGui.DisplayOrder=7
+navGui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets; navGui.ClipToDeviceSafeArea=true; navGui.Parent=gui.Parent
+local nav=U.panelFrame(navGui,"Navigation"); nav.AnchorPoint=Vector2.new(.5,0); nav.Position=UDim2.new(.5,0,0,6); nav.Size=UDim2.new(.94,0,0,52)
+local navCap=Instance.new("UISizeConstraint"); navCap.MaxSize=Vector2.new(340,52); navCap.Parent=nav
+local menu=U.button(nav,"OpenMenu","Menu",false); menu.Position=UDim2.new(0,4,0,4); menu.Size=UDim2.new(1/3,-7,0,44)
+local research=U.button(nav,"Research","Pesquisa ("..Controls.KEYS.inventory..")",true); research.Position=UDim2.new(1/3,3,0,4); research.Size=UDim2.new(1/3,-6,0,44)
+local guide=U.button(nav,"Guide","Guia",false); guide.Position=UDim2.new(2/3,3,0,4); guide.Size=UDim2.new(1/3,-7,0,44)
+research.Activated:Connect(function() player:SetAttribute("BR_LocalInventoryToggle",not player:GetAttribute("BR_LocalInventoryToggle")) end)
+guide.Activated:Connect(function() player:SetAttribute("BR_LocalGuideToggle",not player:GetAttribute("BR_LocalGuideToggle")) end)
 local slots=U.panelFrame(gui,"Properties"); slots.AnchorPoint=Vector2.new(.5,1); slots.Position=UDim2.new(.5,0,1,-12); slots.Size=UDim2.fromOffset(216,56)
 local slotViews={}
 for i,id in ipairs(P.PROPERTIES) do
@@ -77,7 +87,7 @@ local function openMenu()
 end
 menu.Activated:Connect(openMenu)
 UserInputService.InputBegan:Connect(function(input,processed)
-    if not processed and input.KeyCode==Enum.KeyCode.M then openMenu() end
+    if not processed and input.KeyCode==Enum.KeyCode[Controls.KEYS.menu] and not UserInputService:GetFocusedTextBox() then openMenu() end
 end)
 local function currentZone()
     local char=player.Character; local root=char and char:FindFirstChild("HumanoidRootPart")
@@ -114,7 +124,8 @@ local function update()
     if blocked and page~="closed" and loaded then show("closed") end
     local showingResult=mode=="result" and P.remaining(player:GetAttribute("BR_DuelResultUntil"),workspace:GetServerTimeNow())>0
     local visible=loaded and page=="closed" and mode~="match" and mode~="queue" and not showingResult and player:GetAttribute("BR_LocalInventoryOpen")~=true
-    top.Visible=visible; menu.Visible=visible and not blocked; slots.Visible=visible and not blocked
+    top.Visible=visible; nav.Visible=loaded and page=="closed" and not blocked and not showingResult; slots.Visible=visible and not blocked
+    research.Text=(player:GetAttribute("BR_LocalInventoryOpen")==true and "Fechar" or "Pesquisa").." ("..Controls.KEYS.inventory..")"
     local z=currentZone(); zone.Text=z.."  •  BANCADA "..tostring(player:GetAttribute("BR_Station") or "—")
     local now=workspace:GetServerTimeNow()
     local remaining=P.remaining(player:GetAttribute("BR_ReadyAt"),now)
@@ -136,9 +147,9 @@ local function update()
         if label and label:IsA("TextLabel") then label.TextColor3=inv and inv.discovered[id]==true and U.text or U.muted end
     end
     -- On narrow screens reserve 88 px for the menu so text never overlaps.
-    top.Size=UDim2.new(1,-108,0,116)
+    top.Size=UDim2.new(1,-16,0,116)
 end
-top.Visible=false; menu.Visible=false; slots.Visible=false
+top.Visible=false; nav.Visible=false; slots.Visible=false
 preferences(); show("loading")
 task.spawn(function()
     -- Readiness is real, not a fabricated percentage. Timeout allows a functional retry/continue.
@@ -152,4 +163,5 @@ task.spawn(function()
     loaded=true; show("home")
     if not ready then subtitle.Text="Mundo ou perfil ainda indisponíveis. Experimentos aguardam perfil seguro." end
 end)
+script.Destroying:Connect(function() navGui:Destroy(); gui:Destroy() end)
 task.spawn(function() while gui.Parent do update(); task.wait(.2) end end)
