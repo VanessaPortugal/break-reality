@@ -12,6 +12,7 @@ local gui=Instance.new("ScreenGui")
 gui.Name="BR_DuelHUD"
 gui.ResetOnSpawn=false
 gui.DisplayOrder=6
+gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets; gui.ClipToDeviceSafeArea=true
 gui.Parent=player:WaitForChild("PlayerGui")
 
 local panel=Instance.new("Frame")
@@ -128,7 +129,7 @@ local function refresh()
     stroke.Color=result and U.amber or U.cyan
 end
 UserInputService.InputBegan:Connect(function(input,processed)
-    if processed then return end
+    if processed or UserInputService:GetFocusedTextBox() then return end
     local key=input.KeyCode
     if key==Enum.KeyCode.Q or key==Enum.KeyCode.ButtonY then send("cycle")
     elseif key==Enum.KeyCode.G or key==Enum.KeyCode.ButtonR2 then send("attack")
