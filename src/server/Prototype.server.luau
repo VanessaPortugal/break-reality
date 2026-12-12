@@ -78,7 +78,9 @@ local function syncApplied(state, player)
     player:SetAttribute("BR_AppliedCount", #state.applied)
     player:SetAttribute("BR_Combo", #state.applied == 2 and recipe and recipe.label or "—")
     state.cube.Color = recipe and recipe.color or Color3.fromRGB(220, 225, 235)
-    state.cube:SetAttribute("BR_VisualKey", Combinations.key(state.applied) or "cube.default")
+    local visualKey=Combinations.key(state.applied)
+    state.cube:SetAttribute("BR_VisualKey", visualKey and ("cube."..visualKey) or "cube.default")
+    state.cube:SetAttribute("BR_RecipeKey", visualKey or "")
 end
 local function reset(state, player)
     Effects.park(state)
@@ -137,6 +139,7 @@ local function setup(player)
     local cube = part("Cube_" .. player.UserId, Vector3.new(3, 3, 3), home, Color3.fromRGB(220, 225, 235), true)
     local console = part("Console_" .. player.UserId, Vector3.new(4, 2, 3), home + Vector3.new(0, -1, -6), Color3.fromRGB(41, 102, 103), true)
     cube.CollisionGroup = CUBES
+    cube:SetAttribute("BR_EffectPulse",0)
     local state = {cube = cube, console = console, home = home, index = index, nextAction = 0, token = 0, applied = {}}
     states[player] = state
     player.RespawnLocation = spawn
@@ -182,6 +185,7 @@ local function setup(player)
             msg(actor, "Objeto indisponível; tente novamente.")
             return
         end
+        cube:SetAttribute("BR_EffectPulse",(cube:GetAttribute("BR_EffectPulse") or 0)+1)
         Inventory.activated(actor,Combinations.key(state.applied))
         msg(actor, "Efeito ativado: " .. recipe.label)
     end)
