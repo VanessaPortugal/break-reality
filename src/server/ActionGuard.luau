@@ -24,10 +24,12 @@ local function sample(p)
     if not R.vector(v.X,v.Y,v.Z) then return false end
     local s=records[p]
     if not s or s.root~=root then
-        records[p]={root=root,pos=pos,at=now,credit=12,blockedUntil=0,ground=hum.FloorMaterial~=Enum.Material.Air and root.CFrame or nil}
+        records[p]={root=root,pos=pos,at=now,observedAt=now,credit=12,blockedUntil=0,groundAt=now,ground=hum.FloorMaterial~=Enum.Material.Air and root.CFrame or nil}
         return true
     end
     local dt=now-s.at
+    local observationGap=now-s.observedAt
+    s.observedAt=now
     local bypass=exempt and exempt(p) or false
     if bypass then
         s.pos=pos; s.at=now; s.credit=12; s.blockedUntil=0; s.suspect=nil; s.ground=nil
@@ -35,13 +37,15 @@ local function sample(p)
     end
     if dt<=0 then return now>=s.blockedUntil and not s.suspect end
     local dx,dz=pos.X-s.pos.X,pos.Z-s.pos.Z
-    local ok,credit=R.travel(dx,dz,dt,hum.WalkSpeed,s.credit)
-    if not ok or not R.vertical(pos.Y-s.pos.Y,dt) then
+    -- A stale trusted baseline is not a genuine scheduler gap.
+    local effectiveDt=observationGap>1.5 and dt or math.min(dt,1.5)
+    local ok,credit=R.travel(dx,dz,effectiveDt,hum.WalkSpeed,s.credit)
+    if not ok or not R.vertical(pos.Y-s.pos.Y,effectiveDt) then
         s.suspect=s.suspect or now
         s.blockedUntil=now+1.5
         -- Do not accept an implausible destination as the new baseline.
         -- Only correct outside competition, after sustained evidence and from a recent grounded sample.
-        if now-s.suspect>=.75 and s.ground and not (competitive and competitive(p)) then
+        if now-s.suspect>=.75 and s.ground and now-s.groundAt<=3 and v.Y>=-25 and not (competitive and competitive(p)) then
             local char=p.Character
             if char and root.Parent==char then
                 local corrected=pcall(function()
@@ -55,7 +59,7 @@ local function sample(p)
         return false
     end
     if s.suspect then
-        if dt>1.5 then
+        if observationGap>1.5 then
             -- Long server scheduling gaps without an established trusted ground
             -- cannot prove cheating. Keep the temporary action quarantine.
             s.suspect=nil
@@ -63,7 +67,7 @@ local function sample(p)
         else s.suspect=nil end
     end
     s.pos=pos; s.at=now; s.credit=credit
-    if hum.FloorMaterial~=Enum.Material.Air then s.ground=root.CFrame end
+    if hum.FloorMaterial~=Enum.Material.Air then s.ground=root.CFrame; s.groundAt=now end
     return now>=s.blockedUntil
 end
 function G.allowed(p)
