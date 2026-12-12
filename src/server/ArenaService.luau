@@ -13,6 +13,7 @@ local location = C.ARENA
 local Combinations = require(shared:WaitForChild("Combinations"))
 local Guard=require(script.Parent:WaitForChild("ActionGuard"))
 local Protocol=require(script.Parent:WaitForChild("DuelProtocol"))
+local Registry=require(script.Parent:WaitForChild("InteractionRegistry"))
 local Arena = {}
 local match, waiting, gate, ring
 local requests = {}
@@ -341,6 +342,7 @@ function Arena.start(world, blocked)
     prompt.GamepadKeyCode=Enum.KeyCode.ButtonX
     prompt.RequiresLineOfSight=false
     prompt.Parent=gate
+    Registry.register("DuelGate",prompt,gate,0,math.min(Rules.QUEUE_RANGE,10))
     local remote=Instance.new("RemoteEvent")
     remote.Name="BR_DuelAction"
     remote.Parent=shared
