@@ -107,6 +107,9 @@ local function refresh()
     label.Size=inMatch and UDim2.new(1,-16,1,-62) or UDim2.new(1,-16,1,-16)
     buttons.Visible=inMatch or queued
     cycle.Visible=inMatch; hit.Visible=inMatch; leave.Visible=inMatch or queued
+    local input=UserInputService.PreferredInput
+    cycle.Text=input==Enum.PreferredInput.Gamepad and "Poder (Y)" or (input==Enum.PreferredInput.Touch and "Poder" or "Poder (Q)")
+    leave.Text=input==Enum.PreferredInput.KeyboardAndMouse and "Sair (L)" or "Sair"
     local status=tostring(player:GetAttribute("BR_DuelStatus") or "")
     local text
     if inMatch then
@@ -114,7 +117,7 @@ local function refresh()
         local ready=phase=="round" and not player:GetAttribute("BR_DuelDown") and timeLeft("BR_DuelAttackAt")<=0
         hit.AutoButtonColor=ready
         hit.Active=ready
-        hit.Text=ready and "Impacto (G)" or "Aguarde"
+        hit.Text=ready and (input==Enum.PreferredInput.Gamepad and "Impacto (X)" or (input==Enum.PreferredInput.Touch and "Impacto" or "Impacto (G)")) or "Aguarde"
         local seconds=math.ceil(timeLeft("BR_DuelEndsAt"))
         clock.Text=string.format("ARENA 1x1  /  ROUND %s/3  •  %02d:%02d",tostring(player:GetAttribute("BR_DuelRound") or 0),math.floor(seconds/60),seconds%60)
         score.Text=string.format("%s   :   %s",tostring(player:GetAttribute("BR_DuelScore") or 0),tostring(player:GetAttribute("BR_DuelOtherScore") or 0))
