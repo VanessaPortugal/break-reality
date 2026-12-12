@@ -279,7 +279,7 @@ Impact.start(world, function(player, id)
         return state and Combinations.resolve(state.applied) or nil
     end
     return Combinations.recipes[id]
-end, Arena.isActive, floors.TRAIN)
-Arena.start(world, Impact.isActive)
+end, function(player) return Arena.isActive(player) or not Inventory.ready(player) end, floors.TRAIN)
+Arena.start(world, function(player) return Impact.isActive(player) or not Inventory.ready(player) end)
 World.finalizeCollisionGroups()
 World.startRecovery(spawn,function(player) return Impact.isActive(player) or Arena.isActive(player) end)
