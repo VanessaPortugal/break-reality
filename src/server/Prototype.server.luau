@@ -1,4 +1,4 @@
--- P05: cumulative prototype with individual discovery and progression.
+-- P06: Sector Zero cumulative gameplay; layout is data-driven.
 -- No paid assets, persistence or external services.
 local Players = game:GetService("Players")
 local PhysicsService = game:GetService("PhysicsService")
@@ -11,9 +11,11 @@ local Effects = require(script.Parent:WaitForChild("PhysicsEffects"))
 local Impact = require(script.Parent:WaitForChild("ImpactService"))
 local Arena = require(script.Parent:WaitForChild("ArenaService"))
 local Inventory = require(script.Parent:WaitForChild("InventoryService"))
+local C = require(shared:WaitForChild("WorldConfig"))
+local World = require(script.Parent:WaitForChild("WorldBuilder"))
 local RANGE = 12
 local COOLDOWN = 2
-local MAX_STATIONS = 8
+local MAX_STATIONS = C.STATION_COUNT
 local old = workspace:FindFirstChild("BR_Prototype")
 if old then old:Destroy() end
 local world = Instance.new("Folder")
@@ -92,11 +94,14 @@ local function reset(state, player)
     msg(player, "Extraia uma propriedade de um núcleo colorido.")
 end
 
-part("Floor", Vector3.new(250, 1, 160), Vector3.new(0, -0.5, 0), Color3.fromRGB(35, 44, 61), true)
+local floors = World.build(world)
 local spawn = Instance.new("SpawnLocation")
 spawn.Name = "BR_Spawn"
 spawn.Size = Vector3.new(8, 1, 8)
-spawn.Position = Vector3.new(0, 1, -30)
+spawn.Position = Vector3.new(C.SPAWN.x,C.SPAWN.y,C.SPAWN.z)
+spawn.Color = Color3.fromRGB(0,229,255)
+spawn.Material = Enum.Material.SmoothPlastic
+spawn:SetAttribute("BR_VisualKey","spawn.pad")
 spawn.Anchored = true
 spawn.Neutral = true
 spawn.Parent = world
@@ -114,7 +119,7 @@ end,selectProperty)
 local sourceIds = {"Elasticity", "Antigravity", "Propulsion"}
 for i, id in ipairs(sourceIds) do
     local def = Properties[id]
-    local p = part("Source_" .. id, Vector3.new(6, 5, 6), Vector3.new((i - 2) * 12, 3, -15), def.color, true)
+    local p = part("Source_" .. id, Vector3.new(6, 5, 6), Vector3.new(C.SOURCE_X[i], C.SOURCE_Y, C.SOURCE_Z), def.color, true)
     p.Material = Enum.Material.Neon
     p:SetAttribute("BR_VisualKey", "property."..id)
     prompt(p, "Extrair", def.label, Enum.KeyCode.E).Triggered:Connect(function(player)
@@ -124,23 +129,25 @@ for i, id in ipairs(sourceIds) do
         msg(player, "Propriedade extraída. Vá à sua bancada.")
     end)
 end
-part("ElevatedTarget", Vector3.new(12, 1, 12), Vector3.new(0, 13, 27), Color3.fromRGB(77, 128, 140), true)
+part("ElevatedTarget", Vector3.new(12, 1, 12), Vector3.new(C.TARGET.x,C.TARGET.y,C.TARGET.z), Color3.fromRGB(77, 128, 140), true)
 
 local function setup(player)
     if states[player] then return end
+    player.RespawnLocation = spawn
     local index
     for i = 1, MAX_STATIONS do if not stations[i] then index = i; break end end
     if not index then pending[player] = true; msg(player, "Laboratório cheio. Aguardando bancada."); return end
     pending[player] = nil
     stations[index] = player
-    local x = (index - 4.5) * 28
-    local z = 3
-    local home = Vector3.new(x, 3, z)
+    local layout = C.station(index)
+    local home = Vector3.new(layout.x, layout.y, layout.z)
     local cube = part("Cube_" .. player.UserId, Vector3.new(3, 3, 3), home, Color3.fromRGB(220, 225, 235), true)
-    local console = part("Console_" .. player.UserId, Vector3.new(4, 2, 3), home + Vector3.new(0, -1, -6), Color3.fromRGB(41, 102, 103), true)
+    local console = part("Console_" .. player.UserId, Vector3.new(4, 2, 3), Vector3.new(layout.x,layout.y-1,layout.consoleZ), Color3.fromRGB(41, 102, 103), true)
     cube.CollisionGroup = CUBES
     cube:SetAttribute("BR_EffectPulse",0)
-    local state = {cube = cube, console = console, home = home, index = index, nextAction = 0, token = 0, applied = {}}
+    console:SetAttribute("BR_VisualKey","station.console")
+    console:SetAttribute("BR_StationIndex",index)
+    local state = {cube = cube, console = console, home = home, index = index, nextAction = 0, token = 0, applied = {}, layout=layout, forwardSign=layout.direction}
     states[player] = state
     player.RespawnLocation = spawn
     player:SetAttribute("BR_Station", index)
@@ -239,8 +246,7 @@ RunService.Heartbeat:Connect(function(dt)
         local cube = state.cube
         if not cube.Anchored then
             local pos = cube.Position
-            local delta = pos - state.home
-            if pos.Y < -8 or pos.Y > 65 or math.abs(delta.X) > 12 or delta.Z < -12 or delta.Z > 48 then
+            if not C.cubeInside(pos.X,pos.Y,pos.Z,state.layout) then
                 reset(state, player)
                 msg(player, "Cubo recuperado. Extraia novamente.")
             else
@@ -258,5 +264,7 @@ Impact.start(world, function(player, id)
         return state and Combinations.resolve(state.applied) or nil
     end
     return Combinations.recipes[id]
-end, Arena.isActive)
+end, Arena.isActive, floors.TRAIN)
 Arena.start(world, Impact.isActive)
+World.finalizeCollisionGroups()
+World.startRecovery(spawn,function(player) return Impact.isActive(player) or Arena.isActive(player) end)
