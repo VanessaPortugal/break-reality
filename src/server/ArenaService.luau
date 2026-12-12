@@ -203,6 +203,7 @@ local function attack(m,a,b)
     local _,ah,ar=live(a.player)
     local bc,bh,br=live(b.player)
     if not ar or not br or not ah or not bh or not valid(a) or not valid(b) then return end
+    if ah.Sit or bh.Sit or ah.PlatformStand or bh.PlatformStand then return end
     local now=os.clock()
     local direction=br.Position-ar.Position
     local allowed,reason=Rules.canAttack(now,m.phase,a.attackAt,b.protectedAt,a.down~=nil,b.down~=nil,direction.Magnitude,inside(ar),inside(br))
@@ -300,7 +301,7 @@ function Arena.start(world, blocked)
         requests[p]=now; return true
     end
     prompt.Triggered:Connect(function(p)
-        if not request(p) or not eligible(p,blocked) then return end
+        if not request(p) or Arena.isActive(p) or not eligible(p,blocked) then return end
         if match then clearView(p,"result","Arena ocupada. Tente depois."); return end
         if waiting==p then clearView(p,"queue","Aguardando adversário."); return end
         if waiting and not eligible(waiting,blocked) then clearView(waiting,"idle","Fila cancelada."); waiting=nil end
@@ -317,7 +318,11 @@ function Arena.start(world, blocked)
         end
         if not a or not match or match.phase~="round" or not valid(a) or a.down then return end
         if action=="cycle" then a.kit=Rules.nextKit(a.kit); snapshot(a,match)
-        elseif action=="attack" then attack(match,a,b) end
+        elseif action=="attack" then
+            local m=match
+            local ok,err=pcall(attack,m,a,b)
+            if not ok then warn("[BR P04] Attack failed:",err); endMatch(m,"draw","Impacto interrompido.") end
+        end
     end)
     Players.PlayerRemoving:Connect(function(p)
         requests[p]=nil
