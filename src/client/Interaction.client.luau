@@ -9,6 +9,7 @@ local U=require(shared:WaitForChild("PresentationUI"))
 local P=require(shared:WaitForChild("PresentationRules"))
 local world=workspace:WaitForChild("BR_Prototype")
 local prompts={}
+local signs={}
 local connections={}
 local function connect(signal,fn) local c=signal:Connect(fn); table.insert(connections,c) end
 local function blocked()
@@ -27,12 +28,18 @@ local function refresh()
         if kind=="reset" then visible=visible and (count>0 or player:GetAttribute("BR_SelectedKey")~="") end
         prompt.Enabled=visible==true
     end
+    for sign in pairs(signs) do
+        local parent=sign.Parent
+        local owner=parent and parent:GetAttribute("BR_OwnerUserId")
+        if owner~=nil then sign.Enabled=owner==player.UserId end
+    end
 end
 local function track(item)
     if item:IsA("ProximityPrompt") and item:GetAttribute("BR_PromptKind") then prompts[item]=true end
+    if item:IsA("BillboardGui") and item.Name=="BR_ObjectSign" and item.Parent and (string.sub(item.Parent.Name,1,9)=="Activate_" or string.sub(item.Parent.Name,1,6)=="Reset_") then signs[item]=true end
 end
 connect(world.DescendantAdded,function(item) track(item); refresh() end)
-connect(world.DescendantRemoving,function(item) prompts[item]=nil end)
+connect(world.DescendantRemoving,function(item) prompts[item]=nil; signs[item]=nil end)
 for _,item in ipairs(world:GetDescendants()) do track(item) end
 for _,name in ipairs({"BR_LocalMenuOpen","BR_LocalInventoryOpen","BR_DuelMode","BR_Ragdoll","BR_Inventory","BR_SelectedKey","BR_SelectedApplicable","BR_AppliedCount"}) do
     connect(player:GetAttributeChangedSignal(name),refresh)
@@ -111,6 +118,7 @@ task.spawn(function() while gui.Parent do update(); task.wait(.25) end end)
 script.Destroying:Connect(function()
     for _,c in ipairs(connections) do c:Disconnect() end
     for prompt in pairs(prompts) do if prompt.Parent then prompt.Enabled=true end end
+    for sign in pairs(signs) do if sign.Parent then sign.Enabled=true end end
     gui:Destroy()
 end)
 refresh()
