@@ -1,0 +1,10 @@
+PLAZA 255 556104 24 embedded images
+LAB 170 148504 15 embedded images
+TRAIN 72 42828 17 embedded images
+ARENA 42 24800 10 embedded images
+ROAD 2 24 0 embedded images
+TERRAIN 16 18152 0 embedded images
+Offline geometry, files and route checks passed: 110 raster nodes: 22052
+
+Alpha02 layout checks passed: 27 (Lua 5.4).
+XML/installer: 44 source files matched exactly. Engine and native Luau CI pending.
