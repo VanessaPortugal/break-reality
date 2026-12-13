@@ -25,9 +25,15 @@ local order=0
 local function add(o,h)
     order+=1; o.LayoutOrder=order; o.Size=UDim2.new(1,-6,0,h); return o
 end
-local studio=add(U.label(scroll,"Studio","PLAY VOLTAGE!   /   ALPHA 01",13),24); studio.TextColor3=U.cyan
-local title=add(U.label(scroll,"Title","BREAK REALITY",32),64); title.Font=Enum.Font.GothamBold
-local subtitle=add(U.label(scroll,"Subtitle","Preparando Alpha 01…",16),50)
+local studio=add(U.label(scroll,"Studio","PLAY VOLTAGE!   /   ALPHA 02",13),24); studio.TextColor3=U.cyan
+local title=add(U.label(scroll,"Title","BREAK REALITY • logo R4 pendente",24),48); title.Font=Enum.Font.GothamBold
+local logo=Instance.new("ImageLabel");logo.Name="ApprovedLogo";logo.BackgroundTransparency=1;logo.ScaleType=Enum.ScaleType.Fit;logo.Parent=scroll;add(logo,116)
+local imageRegistry=shared:FindFirstChild("ART008_R3_Images")
+local logoAsset=imageRegistry and imageRegistry:FindFirstChild("Logo")
+local hasLogo=logoAsset and logoAsset:IsA("StringValue") and logoAsset.Value:match("^rbxassetid://%d+$")
+logo.Visible=hasLogo~=nil and hasLogo~=false;title.Visible=not logo.Visible
+if hasLogo then logo.Image=logoAsset.Value else warn("[BR ALPHA02 ART] Logo.png not registered; menu uses labeled text only.") end
+local subtitle=add(U.label(scroll,"Subtitle","Preparando Alpha 02…",16),50)
 local enter=add(U.button(scroll,"Continue","Continuar",true),48)
 local settings=add(U.button(scroll,"Settings","Configurações",false),48)
 local help=add(U.button(scroll,"Help","Como jogar",false),48)
@@ -120,26 +126,42 @@ local cr=U.label(credits,"Credits","Pesquisa: —",14);cr.Position=UDim2.fromOff
 -- No hard-coded asset id. Roblox resolves player thumbnail itself.
 task.spawn(function() local ok,content=pcall(function() return Players:GetUserThumbnailAsync(player.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size100x100) end);if ok and avatar.Parent then avatar.Image=content end end)
 local function resizeHUD()
-    local w,h=math.max(320,gui.AbsoluteSize.X),math.max(220,gui.AbsoluteSize.Y)
+    local w,h=gui.AbsoluteSize.X,gui.AbsoluteSize.Y
+    if w<1 or h<1 then return end
     local touch=UserInputService.PreferredInput==Enum.PreferredInput.Touch
     local compact=touch or w<900 or h<530
-    local size=compact and math.clamp(math.floor(w*.085),44,56) or 72
-    local gap=compact and 9 or 13
-    slots.Size=UDim2.fromOffset(size*3+gap*2,size+18);slots.Position=UDim2.new(.5,0,1,compact and -8 or -12)
-    for i,id in ipairs(P.PROPERTIES) do local v=slotViews[id];v.f.Position=UDim2.fromOffset((i-1)*(size+gap),0);v.f.Size=UDim2.fromOffset(size,size);v.k.Visible=false;v.name.TextSize=compact and 9 or 11;v.state.TextSize=compact and 9 or 10 end
-    profile.Size=UDim2.fromOffset(compact and 166 or 222,58);profile.Position=UDim2.new(0,10,compact and 0 or 1,compact and 5 or -20);credits.Position=UDim2.new(1,-10,0,compact and 5 or 7);credits.Size=UDim2.fromOffset(compact and 136 or 176,38);cr.TextSize=compact and 11 or 14
-    -- Desktop vertical navigation; touch controls remain native and unobstructed.
-    if compact then
-        nav.AnchorPoint=Vector2.new(.5,0);nav.Position=UDim2.new(.5,0,0,62);nav.Size=UDim2.fromOffset(math.min(w-16,316),46);navCap.MaxSize=Vector2.new(340,52)
-        for i,b in ipairs({menu,research,guide}) do b.Position=UDim2.new((i-1)/3,4,0,3);b.Size=UDim2.new(1/3,-8,0,44);b.TextSize=12 end
-        top.Position=UDim2.fromOffset(8,112);top.Size=UDim2.fromOffset(math.min(292,w*.42),90);limit.MaxSize=Vector2.new(292,90)
-        zone.Size=UDim2.new(1,-16,0,21);zone.TextSize=12;selected.Position=UDim2.fromOffset(8,24);selected.Size=UDim2.new(1,-16,0,34);selected.TextSize=10;feedback.Position=UDim2.fromOffset(8,59);feedback.Size=UDim2.new(1,-16,0,28);feedback.TextSize=10
-    else
-        nav.AnchorPoint=Vector2.new(0,.5);nav.Position=UDim2.new(0,10,.5,0);nav.Size=UDim2.fromOffset(104,156);navCap.MaxSize=Vector2.new(104,156)
-        for i,b in ipairs({menu,research,guide}) do b.Position=UDim2.fromOffset(4,(i-1)*50+4);b.Size=UDim2.new(1,-8,0,44);b.TextSize=13 end
-        top.Position=UDim2.fromOffset(10,8);top.Size=UDim2.fromOffset(332,116);limit.MaxSize=Vector2.new(440,116)
-        zone.Size=UDim2.new(1,-20,0,24);zone.TextSize=14;selected.Position=UDim2.fromOffset(10,27);selected.Size=UDim2.new(1,-20,0,50);selected.TextSize=13;feedback.Position=UDim2.fromOffset(10,78);feedback.Size=UDim2.new(1,-20,0,34);feedback.TextSize=13
+    local narrow=w<450
+    local size=compact and math.clamp(math.floor(w*.075),44,52) or 66
+    local gap=compact and 7 or 10
+    slots.Size=UDim2.fromOffset(size*3+gap*2,size+18)
+    slots.Position=UDim2.new(.5,0,1,(touch and narrow) and -94 or -12)
+    for i,id in ipairs(P.PROPERTIES) do
+        local v=slotViews[id];v.f.Position=UDim2.fromOffset((i-1)*(size+gap),0);v.f.Size=UDim2.fromOffset(size,size)
+        v.k.Visible=false;v.name.TextSize=compact and 9 or 11;v.state.TextSize=compact and 9 or 10
     end
+    -- Profile stays in the upper safe inset, never above the native thumbstick.
+    local pw=narrow and math.floor(w*.37) or (compact and 146 or 206)
+    profile.AnchorPoint=Vector2.zero;profile.Position=UDim2.fromOffset(6,6);profile.Size=UDim2.fromOffset(pw,48)
+    avatar.Size=UDim2.fromOffset(32,32);avatar.Position=UDim2.fromOffset(4,6)
+    lv.Position=UDim2.fromOffset(40,3);lv.Size=UDim2.new(1,-44,0,16);lv.TextSize=compact and 11 or 13
+    xpTrack.Position=UDim2.fromOffset(40,20);xpTrack.Size=UDim2.new(1,-45,0,5)
+    xpLabel.Position=UDim2.fromOffset(40,27);xpLabel.Size=UDim2.new(1,-44,0,18);xpLabel.TextSize=narrow and 8 or 10
+    nav.AnchorPoint=Vector2.new(1,0);nav.Position=UDim2.new(1,-6,0,6)
+    local nw=math.max(1,math.min(compact and 258 or 330,w-pw-18))
+    nav.Size=UDim2.fromOffset(nw,50);navCap.MaxSize=Vector2.new(340,52)
+    for i,b in ipairs({menu,research,guide}) do
+        b.Position=UDim2.new((i-1)/3,3,0,3);b.Size=UDim2.new(1/3,-6,0,44);b.TextSize=narrow and 10 or 13
+    end
+    top.Position=UDim2.fromOffset(6,60);top.Size=UDim2.fromOffset(math.min(compact and 250 or 300,math.floor(w*.44)),compact and 72 or 88)
+    limit.MaxSize=Vector2.new(320,100)
+    zone.Size=UDim2.new(1,-12,0,18);zone.Position=UDim2.fromOffset(6,2);zone.TextSize=compact and 10 or 12
+    selected.Position=UDim2.fromOffset(6,20);selected.Size=UDim2.new(1,-12,0,compact and 24 or 31);selected.TextSize=compact and 10 or 12
+    feedback.Position=UDim2.fromOffset(6,compact and 45 or 53);feedback.Size=UDim2.new(1,-12,0,compact and 25 or 32);feedback.TextSize=compact and 10 or 12
+    card.Size=UDim2.fromOffset(math.max(1,math.min(w-12,450)),math.max(1,math.min(h-12,hasLogo and 360 or 320)))
+    cap.MaxSize=Vector2.new(450,420)
+    logo.Size=UDim2.new(1,-6,0,math.clamp(math.floor(h*.28),64,116))
+    studio.Size=UDim2.new(1,-6,0,18);subtitle.Size=UDim2.new(1,-6,0,36)
+    research.Text=narrow and "Itens" or "Pesquisa (B)"
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resizeHUD);UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(resizeHUD);resizeHUD()
 local function openMenu()
@@ -184,7 +206,7 @@ local function update()
     local showingResult=mode=="result" and P.remaining(player:GetAttribute("BR_DuelResultUntil"),workspace:GetServerTimeNow())>0
     local visible=loaded and page=="closed" and mode~="match" and mode~="queue" and not showingResult and player:GetAttribute("BR_LocalInventoryOpen")~=true
     top.Visible=visible; nav.Visible=loaded and page=="closed" and not blocked and not showingResult; slots.Visible=visible and not blocked
-    research.Text=(player:GetAttribute("BR_LocalInventoryOpen")==true and "Fechar" or "Pesquisa").." ("..Controls.KEYS.inventory..")"
+    research.Text=player:GetAttribute("BR_LocalInventoryOpen")==true and "Fechar" or (gui.AbsoluteSize.X<450 and "Itens" or "Pesquisa (B)")
     local z=currentZone(); zone.Text=z.."  •  BANCADA "..tostring(player:GetAttribute("BR_Station") or "—")
     local now=workspace:GetServerTimeNow()
     local remaining=P.remaining(player:GetAttribute("BR_ReadyAt"),now)
@@ -199,7 +221,7 @@ local function update()
     feedback.Text=status
     local profileStatus=player:GetAttribute("BR_ProfileStatus")
     if type(profileStatus)=="string" and string.find(profileStatus,"pendente",1,true) then feedback.Text=profileStatus; feedback.TextColor3=U.amber end
-    profile.Visible=visible;credits.Visible=visible
+    profile.Visible=visible;credits.Visible=false
     local appliedKey=player:GetAttribute("BR_AppliedKey") or ""
     local applied=P.components(appliedKey) or {}
     local selectedKey=player:GetAttribute("BR_SelectedKey") or ""
@@ -208,7 +230,7 @@ local function update()
     local running=cube and cube:IsA("BasePart") and not cube.Anchored and cube:GetAttribute("BR_RecipeKey")==appliedKey
     lv.Text=inv and ("Nível "..tostring(inv.level)) or "Nível —"
     xpFill.Size=UDim2.fromScale(inv and math.clamp(P.progress(inv) or 0,0,1) or 0,1)
-    xpLabel.Text=inv and (tostring(inv.xp).." / "..tostring(inv.nextLevelXP).." XP") or ""
+    xpLabel.Text=inv and (tostring(inv.xp).." XP · "..tostring(inv.credits).." cr") or ""
     cr.Text=inv and ("Pesquisa: "..tostring(inv.credits)) or "Pesquisa: —"
     for id,v in pairs(slotViews) do
         local available=inv~=nil and inv.discovered[id]==true
@@ -235,12 +257,11 @@ task.spawn(function()
     local deadline=os.clock()+30
     repeat
         local world=workspace:FindFirstChild("BR_Prototype")
-        if world and world:FindFirstChild("SectorZero") and inv then loaded=true; break end
+        if world and world:GetAttribute("BR_ArtReady")==true and world:FindFirstChild("SectorZero") and inv then loaded=true; break end
         task.wait(.2)
     until os.clock()>=deadline
     local ready=loaded
-    loaded=true; show("home")
-    if not ready then subtitle.Text="Mundo ou perfil ainda indisponíveis. Experimentos aguardam perfil seguro." end
+    if ready then show("home") else show("loading"); subtitle.Text="Importação incompleta ou perfil indisponível. Confira Output [BR ALPHA02]." end
 end)
 script.Destroying:Connect(function() navGui:Destroy(); gui:Destroy() end)
 task.spawn(function() while gui.Parent do update(); task.wait(.2) end end)

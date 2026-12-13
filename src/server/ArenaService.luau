@@ -330,6 +330,7 @@ function Arena.start(world, blocked, impactActive)
     gate=makePart(folder,"DuelGate",Vector3.new(8,1,8),Vector3.new(C.GATE.x,C.GATE.y,C.GATE.z),Color3.fromRGB(255,145,66))
     assert(location.half==Rules.HALF,"arena competitive dimensions changed")
     ring=makePart(folder,"DuelRing",Vector3.new(Rules.HALF*2,1,Rules.HALF*2),Vector3.new(location.x,location.floor-0.5,location.z),Color3.fromRGB(34,40,51))
+    ring.Transparency=1
     local line=makePart(folder,"CenterLine",Vector3.new(0.2,0.05,Rules.HALF*2),Vector3.new(location.x,location.floor+0.03,location.z),Color3.fromRGB(230,230,235))
     line.CanCollide=false; line.CanTouch=false; line.CanQuery=false
     for _,side in ipairs({-1,1}) do

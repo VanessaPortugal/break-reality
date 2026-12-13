@@ -1,18 +1,18 @@
 -- ART002 coordinates in studs. X east, Y up, Z north. Floor is top surface.
 -- Engine-independent configuration, shared by server, UI and tests.
 local C={}
-C.MIN=-256
-C.MAX=256
+C.MIN=-300
+C.MAX=300
 C.STATIC_BUDGET=800
 C.GAMEPLAY_RESERVE=70
-C.FALL_Y=-24
+C.FALL_Y=8
 C.RECOVERY_INTERVAL=0.2
 local function zone(x,z,width,depth,floor,phase)
     return table.freeze({x=x,z=z,width=width,depth=depth,floor=floor,phase=phase})
 end
 C.ZONES=table.freeze({
     LAB=zone(0,0,96,96,16,"P06"),
-    SPAWN=zone(0,-176,64,48,12,"P06"),
+    SPAWN=zone(0,-176,320,192,12,"P10"),
     TRAIN=zone(-160,-112,96,96,16,"P06"),
     PVP=zone(-160,32,112,112,16,"P07"),
     ELASTIC=zone(160,-16,112,112,12,"P07"),
@@ -25,7 +25,7 @@ local function bridge(ax,ay,az,bx,by,bz,width,enabled)
     return table.freeze({ax=ax,ay=ay,az=az,bx=bx,by=by,bz=bz,width=width,enabled=enabled})
 end
 C.BRIDGES=table.freeze({
-    SOUTH=bridge(0,12,-152,0,16,-48,16,true),
+    SOUTH=bridge(0,12,-80,0,16,-48,24,true),
     WEST=bridge(-48,16,0,-104,16,0,14,false),
     EAST=bridge(48,16,0,104,12,0,14,false),
     NORTH=bridge(0,16,48,0,18,136,16,false),
@@ -34,8 +34,8 @@ C.BRIDGES=table.freeze({
     -- P06 connection, because the original TRAIN bridge terminates in reserved PvP.
     TRAIN_ACCESS=bridge(-48,16,-32,-112,16,-112,12,true),
 })
-C.SPAWN=table.freeze({x=0,y=12.5,z=-176})
-C.GATE=table.freeze({x=20,y=12.5,z=-184,returnY=12,returnZ=-168})
+C.SPAWN=table.freeze({x=0,y=12.5,z=-245})
+C.GATE=table.freeze({x=8,y=12.5,z=-240,returnY=12,returnZ=-248})
 C.ARENA=table.freeze({x=-160,z=32,floor=16,half=20})
 C.TERMINAL=table.freeze({x=0,y=18.5,z=40})
 C.TARGET=table.freeze({x=0,y=29,z=28})

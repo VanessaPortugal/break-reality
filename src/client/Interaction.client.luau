@@ -69,11 +69,9 @@ local function hint(action)
     return C.KEYS[action] or "E"
 end
 local function update()
-    if gui.AbsoluteSize.Y<530 then
-        card.AnchorPoint=Vector2.new(1,0);card.Position=UDim2.new(1,-8,0,112);card.Size=UDim2.new(.48,0,0,72)
-    else
-        card.AnchorPoint=Vector2.new(.5,1);card.Position=UDim2.new(.5,0,1,-104);card.Size=UDim2.new(.60,0,0,72)
-    end
+    card.AnchorPoint=Vector2.new(1,0);card.Position=UDim2.new(1,-6,0,62)
+    card.Size=UDim2.fromOffset(math.min(340,math.floor(gui.AbsoluteSize.X*.48)),gui.AbsoluteSize.Y<530 and 62 or 72)
+    instruction.TextSize=gui.AbsoluteSize.Y<530 and 11 or 13
     local step=player:GetAttribute("BR_TutorialStep") or 0
     if not initialized then
         local raw=player:GetAttribute("BR_Inventory")
@@ -102,7 +100,7 @@ local function update()
     local target
     if goal=="source" then
         target=world:FindFirstChild("Source_"..id)
-        instruction.Text=(step>=3 and "Combine: extraia uma propriedade diferente. " or "Siga a ponte até o laboratório. ")..names[id].." • "..hint("extract")
+        instruction.Text=(step>=3 and "Combine: extraia uma propriedade diferente. " or "Siga o caminho da praça até o laboratório. ")..names[id].." • "..hint("extract")
     elseif goal=="apply" then
         target=world:FindFirstChild("Console_"..player.UserId)
         instruction.Text=(count==1 and "Adicione a segunda propriedade" or "Aplique a propriedade").." na bancada "..station.." • "..hint("apply")
