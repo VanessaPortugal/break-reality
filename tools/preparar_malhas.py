@@ -124,7 +124,14 @@ for r in ['PLAZA','LAB','TRAIN','ARENA','ROAD','TERRAIN']:
         # Preserve source terrain topology and colors. Lower the central campus relief to below the decks.
         for _,m in items:
             v=m.vertices.copy();x,zv=v[:,0],v[:,2]; blend=np.clip((np.maximum(np.abs(x),np.abs(zv+70))-300)/160,0,1)
-            v[:,1]=11.0*(1-blend)+v[:,1]*blend;m.vertices=v
+            def footprint(cx,cz,w,d):
+                dist=np.maximum(np.abs(x-cx)-w/2,np.abs(zv-cz)-d/2)
+                return np.clip(1-dist/20,0,1)
+            plateau=np.maximum.reduce([footprint(0,0,96,96),footprint(-88,0,80,192),footprint(88,0,80,192),footprint(-160,-112,96,96)])
+            # Plaza deck remains at 12; ground cannot protrude into its circulation.
+            plaza=np.clip(1-np.maximum(np.abs(x)-160,np.abs(zv+176)-96)/12,0,1)
+            height=11.4+3.5*plateau*(1-plaza)
+            v[:,1]=height*(1-blend)+v[:,1]*blend;m.vertices=v
     audit.append({'region':r,'source_triangles':before,'prepared_triangles':sum(len(m.faces) for _,m in items)})
     prepare(r,items)
 # Keep colliders clear of approved spawn, arena, and experiment lanes. Exclude plaza overlap with lab/training access.
