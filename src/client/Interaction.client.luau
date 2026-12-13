@@ -50,7 +50,7 @@ for _,name in ipairs({"BR_LocalMenuOpen","BR_LocalInventoryOpen","BR_DuelMode","
 end
 local gui=Instance.new("ScreenGui"); gui.Name="BR_Tutorial"; gui.ResetOnSpawn=false; gui.DisplayOrder=2
 gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets; gui.ClipToDeviceSafeArea=true; gui.Parent=player:WaitForChild("PlayerGui")
-local card=U.panelFrame(gui,"Guide"); card.AnchorPoint=Vector2.new(.5,1); card.Position=UDim2.new(.5,0,1,-78); card.Size=UDim2.new(.72,0,0,86)
+local card=U.panelFrame(gui,"Guide"); card.AnchorPoint=Vector2.new(.5,1); card.Position=UDim2.new(.5,0,1,-88); card.Size=UDim2.new(.72,0,0,86)
 local cap=Instance.new("UISizeConstraint"); cap.MaxSize=Vector2.new(400,86); cap.Parent=card
 local title=U.label(card,"Title","PRIMEIRO EXPERIMENTO",12); title.TextColor3=U.cyan; title.Position=UDim2.fromOffset(8,3); title.Size=UDim2.new(1,-16,0,20)
 local instruction=U.label(card,"Instruction","",14); instruction.Position=UDim2.fromOffset(8,23); instruction.Size=UDim2.new(1,-16,0,58)
