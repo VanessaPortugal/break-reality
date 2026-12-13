@@ -25,9 +25,9 @@ local order=0
 local function add(o,h)
     order+=1; o.LayoutOrder=order; o.Size=UDim2.new(1,-6,0,h); return o
 end
-local studio=add(U.label(scroll,"Studio","PLAY VOLTAGE!   /   SECTOR ZERO",13),24); studio.TextColor3=U.cyan
+local studio=add(U.label(scroll,"Studio","PLAY VOLTAGE!   /   ALPHA 01",13),24); studio.TextColor3=U.cyan
 local title=add(U.label(scroll,"Title","BREAK REALITY",32),64); title.Font=Enum.Font.GothamBold
-local subtitle=add(U.label(scroll,"Subtitle","Preparando Sector Zero…",16),50)
+local subtitle=add(U.label(scroll,"Subtitle","Preparando Alpha 01…",16),50)
 local enter=add(U.button(scroll,"Continue","Continuar",true),48)
 local settings=add(U.button(scroll,"Settings","Configurações",false),48)
 local help=add(U.button(scroll,"Help","Como jogar",false),48)
@@ -41,7 +41,7 @@ local function show(which)
     page=which
     overlay.Visible=which~="closed"
     player:SetAttribute("BR_LocalMenuOpen",overlay.Visible)
-    subtitle.Text=which=="loading" and "Aguardando mundo e dados de pesquisa…" or (which=="settings" and "Preferências do perfil • sem impacto nas regras" or "Descubra. Extraia. Combine.")
+    subtitle.Text=which=="loading" and "Aguardando mundo e dados de pesquisa…" or (which=="settings" and "Preferências temporárias • sem impacto nas regras" or "Alpha fechada • progresso temporário por servidor.")
     enter.Visible=which=="home"; settings.Visible=which=="home"; help.Visible=which=="home"
     quality.Visible=which=="settings"; motion.Visible=which=="settings"; helpText.Visible=which=="help"; back.Visible=which=="settings" or which=="help"
     if overlay.Visible then scroll.CanvasPosition=Vector2.zero; U.animate(card,reduced()) end
@@ -74,12 +74,20 @@ local research=U.button(nav,"Research","Pesquisa ("..Controls.KEYS.inventory..")
 local guide=U.button(nav,"Guide","Guia",false); guide.Position=UDim2.new(2/3,3,0,4); guide.Size=UDim2.new(1/3,-7,0,44)
 research.Activated:Connect(function() player:SetAttribute("BR_LocalInventoryToggle",not player:GetAttribute("BR_LocalInventoryToggle")) end)
 guide.Activated:Connect(function() player:SetAttribute("BR_LocalGuideToggle",not player:GetAttribute("BR_LocalGuideToggle")) end)
-local slots=U.panelFrame(gui,"Properties"); slots.AnchorPoint=Vector2.new(.5,1); slots.Position=UDim2.new(.5,0,1,-12); slots.Size=UDim2.fromOffset(216,56)
+local slots=U.panelFrame(gui,"Properties"); slots.AnchorPoint=Vector2.new(.5,1); slots.Position=UDim2.new(.5,0,1,-12); slots.Size=UDim2.fromOffset(228,62)
 local slotViews={}
+local slotButtons={}
 for i,id in ipairs(P.PROPERTIES) do
-    local f=U.panelFrame(slots,id); f.Position=UDim2.fromOffset((i-1)*72+3,3); f.Size=UDim2.fromOffset(66,50)
-    local icon=U.icon(f,id); icon.Position=UDim2.fromOffset(21,3); icon.Size=UDim2.fromOffset(24,24)
-    local name=U.label(f,"Name",({ "ELAS","ANTI","PROP" })[i],10); name.TextXAlignment=Enum.TextXAlignment.Center; name.Position=UDim2.fromOffset(0,29); name.Size=UDim2.new(1,0,0,16)
+    local f=U.panelFrame(slots,id); f.Position=UDim2.fromOffset((i-1)*76+3,3); f.Size=UDim2.fromOffset(70,56)
+    local icon=U.icon(f,id); icon.Position=UDim2.fromOffset(23,3); icon.Size=UDim2.fromOffset(24,24)
+    local name=U.label(f,"Name",({ "ELAS","ANTI","PROP" })[i],10); name.TextXAlignment=Enum.TextXAlignment.Center; name.Position=UDim2.fromOffset(0,29); name.Size=UDim2.new(1,0,0,22)
+    local tap=Instance.new("TextButton"); tap.Name="Equip"; tap.Text=""; tap.BackgroundTransparency=1; tap.Size=UDim2.fromScale(1,1); tap.ZIndex=5; tap.Selectable=true; tap.Parent=f
+    slotButtons[id]=tap
+    tap.Activated:Connect(function()
+        if slots.Visible and P.canOpen(player:GetAttribute("BR_DuelMode"),player:GetAttribute("BR_Ragdoll")) then
+            preferenceRemote:FireServer("equip",id)
+        end
+    end)
     slotViews[id]=f
 end
 local function openMenu()
@@ -126,7 +134,7 @@ local function update()
     local visible=loaded and page=="closed" and mode~="match" and mode~="queue" and not showingResult and player:GetAttribute("BR_LocalInventoryOpen")~=true
     top.Visible=visible; nav.Visible=loaded and page=="closed" and not blocked and not showingResult; slots.Visible=visible and not blocked
     research.Text=(player:GetAttribute("BR_LocalInventoryOpen")==true and "Fechar" or "Pesquisa").." ("..Controls.KEYS.inventory..")"
-    local z=currentZone(); zone.Text=z.."  •  BANCADA "..tostring(player:GetAttribute("BR_Station") or "—")
+    local z=currentZone(); zone.Text=z.." • B"..tostring(player:GetAttribute("BR_Station") or "—")..(inv and (" • NV "..tostring(inv.level or 1)) or "")
     local now=workspace:GetServerTimeNow()
     local remaining=P.remaining(player:GetAttribute("BR_ReadyAt"),now)
     selected.Text=string.format("Selecionada: %s | Aplicado %s/2: %s\nCombinação: %s • %.1fs",tostring(player:GetAttribute("BR_Selected") or "—"),tostring(player:GetAttribute("BR_AppliedCount") or 0),tostring(player:GetAttribute("BR_Applied") or "—"),tostring(player:GetAttribute("BR_Combo") or "—"),remaining)
@@ -142,9 +150,11 @@ local function update()
     if type(profileStatus)=="string" and string.find(profileStatus,"pendente",1,true) then feedback.Text=profileStatus; feedback.TextColor3=U.amber end
     for id,f in pairs(slotViews) do
         f.BackgroundColor3=inv and inv.equipped==id and U.edge or U.bg
-        f.PropertyIcon.Visible=inv~=nil and inv.discovered[id]==true
+        local unlocked=inv~=nil and inv.discovered[id]==true
+        local tap=slotButtons[id]; tap.Active=unlocked; tap.Selectable=unlocked; tap.AutoButtonColor=unlocked
+        f.PropertyIcon.Visible=unlocked
         local label=f:FindFirstChild("Name")
-        if label and label:IsA("TextLabel") then label.TextColor3=inv and inv.discovered[id]==true and U.text or U.muted end
+        if label and label:IsA("TextLabel") then label.TextColor3=unlocked and U.text or U.muted; label.Text=unlocked and (({Elasticity="ELAS",Antigravity="ANTI",Propulsion="PROP"})[id]) or "BLOQUEADO" end
     end
     -- On narrow screens reserve 88 px for the menu so text never overlaps.
     top.Size=UDim2.new(1,-16,0,116)
