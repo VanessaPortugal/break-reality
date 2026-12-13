@@ -27,7 +27,7 @@ local function quality()
 end
 local reduced,q=quality();local pref=player:GetAttributeChangedSignal("BR_LocalQuality"):Connect(function() reduced,q=quality() end);local motion=player:GetAttributeChangedSignal("BR_LocalReducedMotion"):Connect(function() reduced,q=quality() end)
 local elapsed=0;local heartbeat=Run.RenderStepped:Connect(function(dt)
- elapsed+=dt;if elapsed<.05 then return end;local step=elapsed;elapsed=0
+ elapsed+=dt;if elapsed<(q=="low" and .125 or .05) then return end;local step=elapsed;elapsed=0
  for p,s in pairs(sources) do
   if not p:IsDescendantOf(world) then for _,v in ipairs(s.parts) do v:Destroy() end;sources[p]=nil
   else
