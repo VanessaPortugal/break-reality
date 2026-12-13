@@ -90,7 +90,9 @@ function U.icon(parent,key)
     local registry=script.Parent:FindFirstChild('ART008_R3_Images');local asset=registry and registry:FindFirstChild(key)
     if asset and asset:IsA('StringValue') and string.match(asset.Value,'^rbxassetid://%d+$') then
         local im=Instance.new('ImageLabel');im.BackgroundTransparency=1;im.Size=UDim2.fromScale(1,1);im.ScaleType=Enum.ScaleType.Fit;im.Image=asset.Value;im.Parent=f
-    else gem(f,key) end
+    else
+        local missing=Instance.new("TextLabel");missing.Name="R4Missing";missing.Size=UDim2.fromScale(1,1);missing.BackgroundTransparency=1;missing.Text="R4\npendente";missing.TextScaled=true;missing.TextColor3=U.muted;missing.Parent=f
+    end
     return f
 end
 local transitions=setmetatable({},{__mode='k'})
