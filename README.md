@@ -52,7 +52,7 @@ As primeiras receitas experimentais são **Salto flutuante**, **Ricochete** e **
 
 ## Desenvolvimento
 
-**Fase atual:** prototipagem técnica (pré-alpha). O jogo ainda não foi publicado.
+**Fase atual:** Alpha 01 em validação técnica. O jogo ainda não foi publicado.
 
 | Marco | Status | Acompanhamento |
 | :--- | :--- | :--- |
@@ -66,7 +66,7 @@ As primeiras receitas experimentais são **Salto flutuante**, **Ricochete** e **
 | P07 — Interface e experiência | Build validado em CI; Studio pendente | [PR #7](../../pull/7) |
 | P08 — Persistência de dados | Build validado em CI; Studio pendente | [PR #8](../../pull/8) |
 | P09 — Qualidade, segurança e otimização | P09 CORE compilada; multiplayer e acabamento pendentes | [PR #11](../../pull/11) |
-| P10 — Lançamento inicial | Planejado | — |
+| P10 — Lançamento inicial | Alpha 01 entregue; CI e testes fechados pendentes | [PR #12](../../pull/12) |
 
 **Validação:** em 12/12/2026, a [execução nº 2 da CI](https://github.com/VanessaPortugal/break-reality/actions/runs/48981960055) concluiu com sucesso a compilação Luau nativa, análise estática das regras independentes do motor, testes nativos e de regressão com mocks, validação dos nove scripts do instalador, build Rojo e conferência do XML gerado. O artefato `BREAK_REALITY_P03.rbxlx` foi disponibilizado por um dia. A execução no Roblox Studio, física real, multiplayer e desempenho permanecem pendentes. As branches experimentais permanecem separadas da versão principal até a validação.
 
@@ -85,6 +85,8 @@ As primeiras receitas experimentais são **Salto flutuante**, **Ricochete** e **
 **P09A:** primeiro playtest P08 revelou dificuldades de interação, conflito I/O e necessidade de acabamento. P09A corrige controles, sinalização, prompts e tutorial, com 32 scripts e 43 verificações simuladas relatadas. [CI P09A, execução nº 1](https://github.com/VanessaPortugal/break-reality/actions/runs/49007095272) aprovada; compilação, análise estática, regressões e build Rojo/XML validados. Segundo playtest no Studio: tutorial, extração, aplicação, ativação, combinação e progressão aprovados conforme relato; zoom I/O e avisos do Studio ainda em investigação. Acabamento visual e QA multiplayer/mobile pendentes. [PR #9](../../pull/9) contém uma revisão ampla independente, ainda não integrada nem aprovada. [Checklist P09A](../../blob/dev/p09a-gameplay/docs/TESTES_P09A.md).
 
 **P09 CORE:** revisão independente de apresentação, derivada da P09A validada. Fila PvP, preparação de streaming, retorno, distribuição de oito bancadas e validações de servidor; 39 scripts e 199 verificações simuladas relatadas. Carregador artístico preparado, desativado sem pacotes aprovados; mapa ativo permanece o da P09A. [CI P09 CORE, execução nº 1](https://github.com/VanessaPortugal/break-reality/actions/runs/49016863143) aprovada: compilação, análise estática, testes nativos, regressões, 39 scripts e build Rojo/XML validados. [Checklist](../../blob/dev/p09-core-hardening/docs/TESTES_P09_CORE.md). Multiplayer e desempenho ainda exigem teste no motor.
+
+**P10 ALPHA 01:** 43 scripts, HUD R5 e aproximações visuais nativas em nove posicionamentos; 33 verificações locais de acesso e perfis relatadas. Build XML local, ainda sem validação nativa de CI ou teste no motor. Modelos originais e expansão navegável pendentes. Teste hospedado restrito a contas autorizadas, perfis temporários em memória. [CI manual](../../actions/workflows/p10-alpha01-ci.yml) registrada; execução pendente. [Documentação](../../blob/dev/p10-alpha01/docs/P10_ALPHA01.md).
 
 Acompanhe as [branches](../../branches) e as [pull requests](../../pulls) para consultar o trabalho em andamento.
 
