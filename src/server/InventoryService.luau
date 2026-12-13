@@ -79,12 +79,12 @@ local function request(player)
     requests[player]=now
     return true
 end
-function Inventory.start(world,blocked,onEquip,adapter,registry)
+function Inventory.start(world,blocked,onEquip,adapter,registry,alphaAccess)
     assert(not started,"Inventory already started")
     started=true
     persistence=assert(adapter,"Missing persistence adapter")
     Players.PlayerRemoving:Connect(function(player) profiles[player]=nil; requests[player]=nil; preferenceRequests[player]=nil end)
-    persistence.start(setup)
+    persistence.start(setup,alphaAccess)
     local remote=Instance.new("RemoteEvent")
     remote.Name="BR_InventoryAction"
     remote.Parent=shared
