@@ -50,10 +50,10 @@ for _,name in ipairs({"BR_LocalMenuOpen","BR_LocalInventoryOpen","BR_DuelMode","
 end
 local gui=Instance.new("ScreenGui"); gui.Name="BR_Tutorial"; gui.ResetOnSpawn=false; gui.DisplayOrder=2
 gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets; gui.ClipToDeviceSafeArea=true; gui.Parent=player:WaitForChild("PlayerGui")
-local card=U.panelFrame(gui,"Guide"); card.AnchorPoint=Vector2.new(.5,1); card.Position=UDim2.new(.5,0,1,-78); card.Size=UDim2.new(.72,0,0,86)
-local cap=Instance.new("UISizeConstraint"); cap.MaxSize=Vector2.new(400,86); cap.Parent=card
+local card=U.panelFrame(gui,"Guide"); card.AnchorPoint=Vector2.new(.5,1); card.Position=UDim2.new(.5,0,1,-104); card.Size=UDim2.new(.60,0,0,72)
+local cap=Instance.new("UISizeConstraint"); cap.MaxSize=Vector2.new(360,72); cap.Parent=card
 local title=U.label(card,"Title","PRIMEIRO EXPERIMENTO",12); title.TextColor3=U.cyan; title.Position=UDim2.fromOffset(8,3); title.Size=UDim2.new(1,-16,0,20)
-local instruction=U.label(card,"Instruction","",14); instruction.Position=UDim2.fromOffset(8,23); instruction.Size=UDim2.new(1,-16,0,58)
+local instruction=U.label(card,"Instruction","",14); instruction.Position=UDim2.fromOffset(8,23); instruction.Size=UDim2.new(1,-16,0,44)
 local marker=Instance.new("BillboardGui"); marker.Name="BR_GuideMarker"; marker.Size=UDim2.fromOffset(116,32); marker.StudsOffset=Vector3.new(0,7,0); marker.AlwaysOnTop=true; marker.MaxDistance=250; marker.Parent=gui
 local arrow=U.label(marker,"Arrow","↓ OBJETIVO",14); arrow.TextColor3=U.cyan; arrow.TextStrokeTransparency=.25; arrow.TextXAlignment=Enum.TextXAlignment.Center; arrow.Size=UDim2.fromScale(1,1)
 local names={Elasticity="Elasticidade",Antigravity="Antigravidade",Propulsion="Propulsão"}
@@ -69,6 +69,11 @@ local function hint(action)
     return C.KEYS[action] or "E"
 end
 local function update()
+    if gui.AbsoluteSize.Y<530 then
+        card.AnchorPoint=Vector2.new(1,0);card.Position=UDim2.new(1,-8,0,112);card.Size=UDim2.new(.48,0,0,72)
+    else
+        card.AnchorPoint=Vector2.new(.5,1);card.Position=UDim2.new(.5,0,1,-104);card.Size=UDim2.new(.60,0,0,72)
+    end
     local step=player:GetAttribute("BR_TutorialStep") or 0
     if not initialized then
         local raw=player:GetAttribute("BR_Inventory")

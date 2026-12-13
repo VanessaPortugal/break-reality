@@ -25,9 +25,9 @@ local order=0
 local function add(o,h)
     order+=1; o.LayoutOrder=order; o.Size=UDim2.new(1,-6,0,h); return o
 end
-local studio=add(U.label(scroll,"Studio","PLAY VOLTAGE!   /   SECTOR ZERO",13),24); studio.TextColor3=U.cyan
+local studio=add(U.label(scroll,"Studio","PLAY VOLTAGE!   /   ALPHA 01",13),24); studio.TextColor3=U.cyan
 local title=add(U.label(scroll,"Title","BREAK REALITY",32),64); title.Font=Enum.Font.GothamBold
-local subtitle=add(U.label(scroll,"Subtitle","Preparando Sector Zero…",16),50)
+local subtitle=add(U.label(scroll,"Subtitle","Preparando Alpha 01…",16),50)
 local enter=add(U.button(scroll,"Continue","Continuar",true),48)
 local settings=add(U.button(scroll,"Settings","Configurações",false),48)
 local help=add(U.button(scroll,"Help","Como jogar",false),48)
@@ -41,7 +41,7 @@ local function show(which)
     page=which
     overlay.Visible=which~="closed"
     player:SetAttribute("BR_LocalMenuOpen",overlay.Visible)
-    subtitle.Text=which=="loading" and "Aguardando mundo e dados de pesquisa…" or (which=="settings" and "Preferências do perfil • sem impacto nas regras" or "Descubra. Extraia. Combine.")
+    subtitle.Text=which=="loading" and "Aguardando mundo e dados de pesquisa…" or (which=="settings" and "Preferências temporárias • sem impacto nas regras" or "Alpha fechada • progresso temporário por servidor.")
     enter.Visible=which=="home"; settings.Visible=which=="home"; help.Visible=which=="home"
     quality.Visible=which=="settings"; motion.Visible=which=="settings"; helpText.Visible=which=="help"; back.Visible=which=="settings" or which=="help"
     if overlay.Visible then scroll.CanvasPosition=Vector2.zero; U.animate(card,reduced()) end
@@ -74,14 +74,74 @@ local research=U.button(nav,"Research","Pesquisa ("..Controls.KEYS.inventory..")
 local guide=U.button(nav,"Guide","Guia",false); guide.Position=UDim2.new(2/3,3,0,4); guide.Size=UDim2.new(1/3,-7,0,44)
 research.Activated:Connect(function() player:SetAttribute("BR_LocalInventoryToggle",not player:GetAttribute("BR_LocalInventoryToggle")) end)
 guide.Activated:Connect(function() player:SetAttribute("BR_LocalGuideToggle",not player:GetAttribute("BR_LocalGuideToggle")) end)
-local slots=U.panelFrame(gui,"Properties"); slots.AnchorPoint=Vector2.new(.5,1); slots.Position=UDim2.new(.5,0,1,-12); slots.Size=UDim2.fromOffset(216,56)
+-- ART008-R5: lower hotbar, actual P09 property-selection contract (one selection, not 3 equipped).
+local slots=Instance.new("Frame"); slots.Name="Properties"; slots.BackgroundTransparency=1; slots.AnchorPoint=Vector2.new(.5,1); slots.Parent=gui
 local slotViews={}
-for i,id in ipairs(P.PROPERTIES) do
-    local f=U.panelFrame(slots,id); f.Position=UDim2.fromOffset((i-1)*72+3,3); f.Size=UDim2.fromOffset(66,50)
-    local icon=U.icon(f,id); icon.Position=UDim2.fromOffset(21,3); icon.Size=UDim2.fromOffset(24,24)
-    local name=U.label(f,"Name",({ "ELAS","ANTI","PROP" })[i],10); name.TextXAlignment=Enum.TextXAlignment.Center; name.Position=UDim2.fromOffset(0,29); name.Size=UDim2.new(1,0,0,16)
-    slotViews[id]=f
+local inv=nil
+local function gradient(o,a,b)
+    local g=Instance.new("UIGradient");g.Color=ColorSequence.new(a,b);g.Rotation=90;g.Parent=o;return g
 end
+local function stroke(o,c,t)
+    local u=Instance.new("UIStroke");u.Color=c;u.Thickness=t;u.ApplyStrokeMode=Enum.ApplyStrokeMode.Border;u.Parent=o;return u
+end
+local function titleText(parent,name,txt,sz)
+    local t=U.label(parent,name,txt,sz);t.TextXAlignment=Enum.TextXAlignment.Center;t.Font=Enum.Font.GothamBold;return t
+end
+local keys={"","",""}
+local function equip(id)
+    if not loaded or page~="closed" or player:GetAttribute("BR_LocalInventoryOpen")==true or not P.canOpen(player:GetAttribute("BR_DuelMode"),player:GetAttribute("BR_Ragdoll")) then return end
+    if inv and inv.discovered[id]==true and player:GetAttribute("BR_SelectedKey")~=id then preferenceRemote:FireServer("equip",id) end
+end
+for i,id in ipairs(P.PROPERTIES) do
+    local f=Instance.new("TextButton");f.Name=id;f.Text="";f.AutoButtonColor=false;f.Selectable=true;f.BackgroundColor3=Color3.fromRGB(19,35,65);f.BorderSizePixel=0;f.Parent=slots;U.corner(f)
+    gradient(f,Color3.fromRGB(255,255,255),Color3.fromRGB(93,126,175))
+    local edge=stroke(f,Color3.fromRGB(128,164,203),1.4)
+    local halo=Instance.new("Frame");halo.Name="Halo";halo.BackgroundTransparency=1;halo.Size=UDim2.new(1,8,1,8);halo.Position=UDim2.fromOffset(-4,-4);halo.ZIndex=1;halo.Parent=f;U.corner(halo);local glow=stroke(halo,Color3.fromRGB(44,232,255),3);glow.Transparency=.68;halo.Visible=false
+    local gem=U.icon(f,id);gem.Position=UDim2.fromScale(.14,.10);gem.Size=UDim2.fromScale(.72,.65)
+    local k=titleText(f,"Key",keys[i],13);k.BackgroundTransparency=0;k.BackgroundColor3=Color3.fromRGB(11,23,45);k.Size=UDim2.fromOffset(22,22);k.Position=UDim2.fromOffset(-4,-5);U.corner(k);stroke(k,Color3.fromRGB(134,179,225),1)
+    local name=titleText(f,"Name",({"ELAS","ANTI","PROP"})[i],11);name.Position=UDim2.fromScale(.02,.76);name.Size=UDim2.fromScale(.96,.18)
+    local state=titleText(f,"State","",10);state.Size=UDim2.new(1,0,0,15);state.Position=UDim2.new(0,0,1,3)
+    local mark=Instance.new("Frame");mark.Name="SelectedMark";mark.AnchorPoint=Vector2.new(.5,.5);mark.Position=UDim2.new(.5,0,1,0);mark.Size=UDim2.fromOffset(9,9);mark.Rotation=45;mark.BackgroundColor3=Color3.fromRGB(50,236,255);mark.BorderSizePixel=0;mark.Visible=false;mark.Parent=f
+    local shade=Instance.new("Frame");shade.BackgroundColor3=Color3.fromRGB(5,11,27);shade.BackgroundTransparency=.22;shade.Size=UDim2.fromScale(1,1);shade.Visible=false;shade.ZIndex=5;shade.Parent=f;U.corner(shade)
+    local timer=titleText(shade,"Timer","",18);timer.Size=UDim2.fromScale(1,1);timer.ZIndex=6
+    f.Activated:Connect(function() equip(id) end)
+    slotViews[id]={f=f,edge=edge,halo=halo,gem=gem,k=k,name=name,state=state,mark=mark,shade=shade,timer=timer}
+end
+-- Click/touch/gamepad selection only; native number keys remain untouched.
+-- Level/XP and research credits: only authoritative P09 inventory values.
+local profile=U.panelFrame(gui,"ResearchProfile");profile.AnchorPoint=Vector2.new(0,1)
+local avatar=Instance.new("ImageLabel");avatar.Name="Avatar";avatar.BackgroundColor3=Color3.fromRGB(15,31,58);avatar.Size=UDim2.fromOffset(44,44);avatar.Position=UDim2.fromOffset(4,4);avatar.Parent=profile;U.corner(avatar);stroke(avatar,U.cyan,1.5)
+local lv=U.label(profile,"Level","Nível —",14);lv.Position=UDim2.fromOffset(54,5);lv.Size=UDim2.new(1,-60,0,22);lv.Font=Enum.Font.GothamBold
+local xpTrack=Instance.new("Frame");xpTrack.BackgroundColor3=Color3.fromRGB(7,20,43);xpTrack.Position=UDim2.fromOffset(54,31);xpTrack.Size=UDim2.new(1,-63,0,10);xpTrack.Parent=profile;U.corner(xpTrack)
+local xpFill=Instance.new("Frame");xpFill.BackgroundColor3=Color3.fromRGB(255,255,255);xpFill.BorderSizePixel=0;xpFill.Size=UDim2.fromScale(0,1);xpFill.Parent=xpTrack;U.corner(xpFill);gradient(xpFill,Color3.fromRGB(42,176,255),Color3.fromRGB(235,101,238)).Rotation=0
+local xpLabel=U.label(profile,"XP","",10);xpLabel.Position=UDim2.fromOffset(54,42);xpLabel.Size=UDim2.new(1,-58,0,14)
+local credits=U.panelFrame(gui,"ResearchCredits");credits.AnchorPoint=Vector2.new(1,0);credits.Size=UDim2.fromOffset(176,38)
+local cr=U.label(credits,"Credits","Pesquisa: —",14);cr.Position=UDim2.fromOffset(12,0);cr.Size=UDim2.new(1,-20,1,0);cr.TextColor3=U.amber;cr.Font=Enum.Font.GothamBold
+-- No hard-coded asset id. Roblox resolves player thumbnail itself.
+task.spawn(function() local ok,content=pcall(function() return Players:GetUserThumbnailAsync(player.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size100x100) end);if ok and avatar.Parent then avatar.Image=content end end)
+local function resizeHUD()
+    local w,h=math.max(320,gui.AbsoluteSize.X),math.max(220,gui.AbsoluteSize.Y)
+    local touch=UserInputService.PreferredInput==Enum.PreferredInput.Touch
+    local compact=touch or w<900 or h<530
+    local size=compact and math.clamp(math.floor(w*.085),44,56) or 72
+    local gap=compact and 9 or 13
+    slots.Size=UDim2.fromOffset(size*3+gap*2,size+18);slots.Position=UDim2.new(.5,0,1,compact and -8 or -12)
+    for i,id in ipairs(P.PROPERTIES) do local v=slotViews[id];v.f.Position=UDim2.fromOffset((i-1)*(size+gap),0);v.f.Size=UDim2.fromOffset(size,size);v.k.Visible=false;v.name.TextSize=compact and 9 or 11;v.state.TextSize=compact and 9 or 10 end
+    profile.Size=UDim2.fromOffset(compact and 166 or 222,58);profile.Position=UDim2.new(0,10,compact and 0 or 1,compact and 5 or -20);credits.Position=UDim2.new(1,-10,0,compact and 5 or 7);credits.Size=UDim2.fromOffset(compact and 136 or 176,38);cr.TextSize=compact and 11 or 14
+    -- Desktop vertical navigation; touch controls remain native and unobstructed.
+    if compact then
+        nav.AnchorPoint=Vector2.new(.5,0);nav.Position=UDim2.new(.5,0,0,62);nav.Size=UDim2.fromOffset(math.min(w-16,316),46);navCap.MaxSize=Vector2.new(340,52)
+        for i,b in ipairs({menu,research,guide}) do b.Position=UDim2.new((i-1)/3,4,0,3);b.Size=UDim2.new(1/3,-8,0,44);b.TextSize=12 end
+        top.Position=UDim2.fromOffset(8,112);top.Size=UDim2.fromOffset(math.min(292,w*.42),90);limit.MaxSize=Vector2.new(292,90)
+        zone.Size=UDim2.new(1,-16,0,21);zone.TextSize=12;selected.Position=UDim2.fromOffset(8,24);selected.Size=UDim2.new(1,-16,0,34);selected.TextSize=10;feedback.Position=UDim2.fromOffset(8,59);feedback.Size=UDim2.new(1,-16,0,28);feedback.TextSize=10
+    else
+        nav.AnchorPoint=Vector2.new(0,.5);nav.Position=UDim2.new(0,10,.5,0);nav.Size=UDim2.fromOffset(104,156);navCap.MaxSize=Vector2.new(104,156)
+        for i,b in ipairs({menu,research,guide}) do b.Position=UDim2.fromOffset(4,(i-1)*50+4);b.Size=UDim2.new(1,-8,0,44);b.TextSize=13 end
+        top.Position=UDim2.fromOffset(10,8);top.Size=UDim2.fromOffset(332,116);limit.MaxSize=Vector2.new(440,116)
+        zone.Size=UDim2.new(1,-20,0,24);zone.TextSize=14;selected.Position=UDim2.fromOffset(10,27);selected.Size=UDim2.new(1,-20,0,50);selected.TextSize=13;feedback.Position=UDim2.fromOffset(10,78);feedback.Size=UDim2.new(1,-20,0,34);feedback.TextSize=13
+    end
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resizeHUD);UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(resizeHUD);resizeHUD()
 local function openMenu()
     if loaded and P.canOpen(player:GetAttribute("BR_DuelMode"),player:GetAttribute("BR_Ragdoll")) then show(page=="closed" and "home" or "closed") end
 end
@@ -102,7 +162,6 @@ local function currentZone()
     return "SECTOR ZERO / TRÂNSITO"
 end
 local Http=game:GetService("HttpService")
-local inv=nil
 local toastUntil=0
 local toastMessage=""
 local function inventory()
@@ -140,16 +199,36 @@ local function update()
     feedback.Text=status
     local profileStatus=player:GetAttribute("BR_ProfileStatus")
     if type(profileStatus)=="string" and string.find(profileStatus,"pendente",1,true) then feedback.Text=profileStatus; feedback.TextColor3=U.amber end
-    for id,f in pairs(slotViews) do
-        f.BackgroundColor3=inv and inv.equipped==id and U.edge or U.bg
-        f.PropertyIcon.Visible=inv~=nil and inv.discovered[id]==true
-        local label=f:FindFirstChild("Name")
-        if label and label:IsA("TextLabel") then label.TextColor3=inv and inv.discovered[id]==true and U.text or U.muted end
+    profile.Visible=visible;credits.Visible=visible
+    local appliedKey=player:GetAttribute("BR_AppliedKey") or ""
+    local applied=P.components(appliedKey) or {}
+    local selectedKey=player:GetAttribute("BR_SelectedKey") or ""
+    local core=workspace:FindFirstChild("BR_Prototype")
+    local cube=core and core:FindFirstChild("Cube_"..player.UserId)
+    local running=cube and cube:IsA("BasePart") and not cube.Anchored and cube:GetAttribute("BR_RecipeKey")==appliedKey
+    lv.Text=inv and ("Nível "..tostring(inv.level)) or "Nível —"
+    xpFill.Size=UDim2.fromScale(inv and math.clamp(P.progress(inv) or 0,0,1) or 0,1)
+    xpLabel.Text=inv and (tostring(inv.xp).." / "..tostring(inv.nextLevelXP).." XP") or ""
+    cr.Text=inv and ("Pesquisa: "..tostring(inv.credits)) or "Pesquisa: —"
+    for id,v in pairs(slotViews) do
+        local available=inv~=nil and inv.discovered[id]==true
+        local chosen=selectedKey==id
+        local equipped=inv~=nil and inv.equipped==id
+        local isApplied=table.find(applied,id)~=nil
+        v.f.Active=available and not blocked;v.f.Selectable=v.f.Active
+        v.f.BackgroundColor3=chosen and Color3.fromRGB(28,59,103) or Color3.fromRGB(19,35,65)
+        v.edge.Color=chosen and Color3.fromRGB(50,236,255) or (equipped and U.amber or Color3.fromRGB(115,146,185));v.edge.Thickness=chosen and 2.8 or 1.3
+        v.halo.Visible=chosen;v.mark.Visible=chosen
+        v.gem.Visible=available -- preserve approved icon; locked state not a fake unlock
+        v.name.TextColor3=available and U.text or U.muted
+        v.state.Text=not available and "BLOQ." or (chosen and "SELECIONADO" or (equipped and "EQUIPADO" or (isApplied and (running and "EM TESTE" or "APLICADO") or "DISPONÍVEL")))
+        v.state.TextColor3=chosen and U.cyan or (isApplied and running and U.green or (equipped and U.amber or U.muted))
+        v.shade.Visible=not available or (isApplied and remaining>0)
+        v.timer.Text=not available and "—" or string.format("%.1fs",remaining)
+        -- BR_ReadyAt is the station cooldown; no fabricated per-power timer or active duration.
     end
-    -- On narrow screens reserve 88 px for the menu so text never overlaps.
-    top.Size=UDim2.new(1,-16,0,116)
 end
-top.Visible=false; nav.Visible=false; slots.Visible=false
+top.Visible=false; nav.Visible=false; slots.Visible=false; profile.Visible=false; credits.Visible=false
 preferences(); show("loading")
 task.spawn(function()
     -- Readiness is real, not a fabricated percentage. Timeout allows a functional retry/continue.

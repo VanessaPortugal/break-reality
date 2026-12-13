@@ -14,6 +14,7 @@ local api
 local inflight=0
 local MAX_INFLIGHT=4
 local onLoaded
+local access
 local function status(p,value)
     if p.Parent==Players then p:SetAttribute("BR_ProfileStatus",value) end
 end
@@ -47,7 +48,7 @@ local function process(p,e)
                         e.phase="active"
                         e.due=os.clock()+D.AUTOSAVE+math.random(0,8)
                         onLoaded(p,session.profile,session.preferences)
-                        status(p,"Perfil carregado.")
+                        status(p,"Alpha: perfil temporário carregado.")
                     else
                         fail(p,e,"expired_load")
                     end
@@ -66,7 +67,7 @@ local function process(p,e)
                 if e.phase=="closing" then e.due=0; return end
                 if saved then
                     e.due=os.clock()+D.AUTOSAVE+math.random(0,8)
-                    status(p,"Progresso salvo.")
+                    status(p,"Progresso temporário salvo neste servidor.")
                 elseif e.session.lost or not api.ready(e.session) then fail(p,e,why)
                 else e.due=os.clock()+D.RETRY; status(p,"Salvamento pendente. Tentaremos novamente.") end
             elseif e.phase=="closing" then
@@ -99,6 +100,7 @@ local function process(p,e)
 end
 local function add(p)
     if stopping or entries[p] or p.Parent~=Players then return end
+    if access and not access.allowed(p) then p:Kick("Alpha fechada: conta não autorizada."); return end
     local token=HttpService:GenerateGUID(false)
     entries[p]={key="u:"..tostring(p.UserId),token=token,phase="loading",attempts=0,due=0,loadDeadline=os.clock()+30}
     status(p,"Carregando perfil…")
@@ -117,23 +119,19 @@ function Service.preference(p,key,value)
     p:SetAttribute("BR_LocalReducedMotion",updated.reducedMotion)
     return true
 end
-function Service.start(loaded)
+function Service.start(loaded,alphaAccess)
     assert(not started,"Persistence already started")
-    started=true; onLoaded=loaded
+    started=true; onLoaded=loaded; access=alphaAccess
     local studio=RunService:IsStudio()
-    if not studio and not D.LIVE_ENABLED then
-        local function reject(p) p:Kick("Persistência em revisão. Ambiente real ainda não autorizado.") end
+    assert(D.LIVE_ENABLED==false,"Production persistence forbidden in Alpha 01")
+    if not studio and not access then
+        local function reject(p) p:Kick("Alpha fechada: configuração não autorizada.") end
         Players.PlayerAdded:Connect(reject)
         for _,p in ipairs(Players:GetPlayers()) do reject(p) end
         return
     end
-    local backend
-    local native
-    if studio then backend=M.new(D.copy)
-    else
-        native=game:GetService("DataStoreService")
-        backend=native:GetDataStore(D.STORE)
-    end
+    -- Both Studio and hosted alpha use a fresh server-local store. No production API.
+    local backend=M.new(D.copy)
     local store={}
     function store:UpdateAsync(key,transform)
         if inflight>=MAX_INFLIGHT then error("local concurrency limit") end
@@ -143,15 +141,8 @@ function Service.start(loaded)
         if not ok then error(result) end
         return result
     end
-    local function budget(urgent)
-        if inflight>=MAX_INFLIGHT then return false end
-        if not native then return true end
-        local reserve=(urgent and 1 or 3)+inflight
-        local ok,available=pcall(function()
-            return native:GetRequestBudgetForRequestType(Enum.DataStoreRequestType.StandardRead)>=reserve
-                and native:GetRequestBudgetForRequestType(Enum.DataStoreRequestType.StandardWrite)>=reserve
-        end)
-        return ok and available
+    local function budget(_urgent)
+        return inflight<MAX_INFLIGHT
     end
     api=S.new(D,store,os.time,budget,R.new)
     Players.PlayerAdded:Connect(add)
