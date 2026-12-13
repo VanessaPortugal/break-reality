@@ -119,12 +119,8 @@ local function reset(state, player)
     msg(player, "Extraia uma propriedade de um núcleo colorido.")
 end
 
+Art.build(world) -- fail closed if original art is missing
 local floors = World.build(world)
-local artOK,artError=pcall(Art.build,world)
-if not artOK then
-    local partial=world:FindFirstChild("ART008_Alpha01"); if partial then partial:Destroy() end
-    warn("[BR Alpha01] visual layer failed; gameplay retained:",artError)
-end
 local spawn = Instance.new("SpawnLocation")
 spawn.Name = "BR_Spawn"
 spawn.Size = Vector3.new(8, 1, 8)
@@ -163,6 +159,7 @@ for i, id in ipairs(sourceIds) do
     local def = Properties[id]
     local p = part("Source_" .. id, Vector3.new(6, 5, 6), Vector3.new(C.SOURCE_X[i], C.SOURCE_Y, C.SOURCE_Z), def.color, true)
     p.Material = Enum.Material.Neon
+    p.Transparency=1 -- exact imported source shell at the same anchor
     p:SetAttribute("BR_VisualKey", "property."..id)
     sign(p,def.label.."\nNÚCLEO",def.color,4.5)
     local extraction=prompt(p,"Extrair",def.label,Enum.KeyCode[Controls.KEYS.extract],"source",0,Controls.RANGE.source)
@@ -189,6 +186,7 @@ local function setup(player)
     cube.CollisionGroup = CUBES
     cube:SetAttribute("BR_EffectPulse",0)
     console.Material=Enum.Material.Metal
+    console.Transparency=1 -- exact R5 console shell already mounted
     console:SetAttribute("BR_VisualKey","station.console")
     console:SetAttribute("BR_StationIndex",index)
     local state = {cube = cube, console = console, home = home, index = index, tutorial=0, nextAction = 0, token = 0, applied = {}, layout=layout, forwardSign=layout.direction}
