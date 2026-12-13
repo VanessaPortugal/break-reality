@@ -13,6 +13,7 @@ local Impact = require(script.Parent:WaitForChild("ImpactService"))
 local Arena = require(script.Parent:WaitForChild("ArenaService"))
 local Inventory = require(script.Parent:WaitForChild("InventoryService"))
 local Persistence = require(script.Parent:WaitForChild("PersistenceService"))
+local Alpha=require(script.Parent:WaitForChild("AlphaSession"))
 local C = require(shared:WaitForChild("WorldConfig"))
 local World = require(script.Parent:WaitForChild("WorldBuilder"))
 local Controls=require(shared:WaitForChild("ControlConfig"))
@@ -142,7 +143,7 @@ local function selectProperty(player,id)
 end
 Inventory.start(world,function(player)
     return Impact.isActive(player) or Arena.isEngaged(player) or not Guard.allowed(player)
-end,selectProperty,Persistence,Registry)
+end,selectProperty,Persistence,Registry,Alpha)
 local function sign(part,content,color,offset)
     local gui=Instance.new("BillboardGui"); gui.Name="BR_ObjectSign"; gui.Size=UDim2.fromOffset(150,42); gui.StudsOffset=Vector3.new(0,offset,0); gui.MaxDistance=42; gui.Parent=part
     local t=Instance.new("TextLabel"); t.Size=UDim2.fromScale(1,1); t.BackgroundColor3=Color3.fromRGB(21,25,34); t.BackgroundTransparency=.12; t.TextColor3=color; t.TextScaled=true; t.TextWrapped=true; t.Font=Enum.Font.GothamBold; t.Text=content; t.Parent=gui
@@ -171,7 +172,7 @@ end
 part("ElevatedTarget", Vector3.new(12, 1, 12), Vector3.new(C.TARGET.x,C.TARGET.y,C.TARGET.z), Color3.fromRGB(77, 128, 140), true)
 
 local function setup(player)
-    if states[player] then return end
+    if states[player] or player.Parent~=Players or not Alpha.allowed(player) then return end
     player.RespawnLocation = spawn
     local index=slots.claim(player)
     if not index then msg(player,"Laboratório cheio. Aguardando bancada."); return end
