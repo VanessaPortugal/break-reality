@@ -1,0 +1,68 @@
+{
+  "Elasticity": {
+    "sha256": "e98ff95fe9cdc24c05857b2f03114071bd4974575a2c38c6609c69e2ab088c8b",
+    "source_R1": "ART008_R1_REVISAO/02_INVENTARIO/elementos/Elasticity.png",
+    "source_R2": "R2_PRODUCAO/02_INVENTARIO/elementos/Elasticity.png",
+    "active": "16_INTERFACE_R3/icones/Elasticity.png",
+    "resolution": [
+      256,
+      256
+    ],
+    "note": "Ilustração recuperada da prancha ART007 na R1; mesma imagem na R2. Não é render 3D novo nem alta resolução nativa."
+  },
+  "Antigravity": {
+    "sha256": "ab784a1fce818fab34f4b6731bc08f7a6e7c9e4b48fe1dbd3ca60e53ee92d88b",
+    "source_R1": "ART008_R1_REVISAO/02_INVENTARIO/elementos/Antigravity.png",
+    "source_R2": "R2_PRODUCAO/02_INVENTARIO/elementos/Antigravity.png",
+    "active": "16_INTERFACE_R3/icones/Antigravity.png",
+    "resolution": [
+      256,
+      256
+    ],
+    "note": "Ilustração recuperada da prancha ART007 na R1; mesma imagem na R2. Não é render 3D novo nem alta resolução nativa."
+  },
+  "Propulsion": {
+    "sha256": "d7e5955b4237a85db1f930c9f4dae7d725b37c4706121da005ea3fb71cfaae59",
+    "source_R1": "ART008_R1_REVISAO/02_INVENTARIO/elementos/Propulsion.png",
+    "source_R2": "R2_PRODUCAO/02_INVENTARIO/elementos/Propulsion.png",
+    "active": "16_INTERFACE_R3/icones/Propulsion.png",
+    "resolution": [
+      256,
+      256
+    ],
+    "note": "Ilustração recuperada da prancha ART007 na R1; mesma imagem na R2. Não é render 3D novo nem alta resolução nativa."
+  },
+  "Antigravity+Elasticity": {
+    "sha256": "b82439f5401ba8a67e3943ce7d83151dd823276dd935f4322f1ae6cbc66b0705",
+    "source_R1": "ART008_R1_REVISAO/02_INVENTARIO/elementos/Antigravity+Elasticity.png",
+    "source_R2": "R2_PRODUCAO/02_INVENTARIO/elementos/Antigravity+Elasticity.png",
+    "active": "16_INTERFACE_R3/icones/Antigravity+Elasticity.png",
+    "resolution": [
+      256,
+      256
+    ],
+    "note": "Ilustração recuperada da prancha ART007 na R1; mesma imagem na R2. Não é render 3D novo nem alta resolução nativa."
+  },
+  "Elasticity+Propulsion": {
+    "sha256": "804a9b853fdccf19fe0938ad03c0d7eff3cefee3e110020454e275f7028bae0f",
+    "source_R1": "ART008_R1_REVISAO/02_INVENTARIO/elementos/Elasticity+Propulsion.png",
+    "source_R2": "R2_PRODUCAO/02_INVENTARIO/elementos/Elasticity+Propulsion.png",
+    "active": "16_INTERFACE_R3/icones/Elasticity+Propulsion.png",
+    "resolution": [
+      256,
+      256
+    ],
+    "note": "Ilustração recuperada da prancha ART007 na R1; mesma imagem na R2. Não é render 3D novo nem alta resolução nativa."
+  },
+  "Antigravity+Propulsion": {
+    "sha256": "81dab9ada71fe4bc42a1f9bb380b4617c8c88f2d80a8b095f47c9bcb81cc1ccd",
+    "source_R1": "ART008_R1_REVISAO/02_INVENTARIO/elementos/Antigravity+Propulsion.png",
+    "source_R2": "R2_PRODUCAO/02_INVENTARIO/elementos/Antigravity+Propulsion.png",
+    "active": "16_INTERFACE_R3/icones/Antigravity+Propulsion.png",
+    "resolution": [
+      256,
+      256
+    ],
+    "note": "Ilustração recuperada da prancha ART007 na R1; mesma imagem na R2. Não é render 3D novo nem alta resolução nativa."
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "status": "ARTISTIC_APPROVAL_ONLY",
+  "lots": {
+    "001": {
+      "art": "APPROVED",
+      "studio": "NOT_TESTED"
+    },
+    "002": {
+      "art": "APPROVED",
+      "studio": "NOT_TESTED"
+    },
+    "003": {
+      "art": "APPROVED",
+      "studio": "NOT_TESTED"
+    },
+    "004": {
+      "art": "APPROVED",
+      "studio": "NOT_TESTED"
+    },
+    "005": {
+      "art": "APPROVED",
+      "studio": "NOT_TESTED"
+    },
+    "006": {
+      "art": "APPROVED",
+      "studio": "NOT_TESTED"
+    },
+    "007": {
+      "art": "APPROVED",
+      "studio": "NOT_TESTED"
+    },
+    "008": {
+      "art": "APPROVED",
+      "studio": "NOT_TESTED"
+    },
+    "009": {
+      "art": "APPROVED",
+      "studio": "NOT_TESTED"
+    }
+  },
+  "revisions": {
+    "001": "R02",
+    "002": "R03",
+    "003": "R04_LAYOUT",
+    "004": "R01",
+    "005": "R06",
+    "006": "R03",
+    "007": "R02",
+    "008": "R02",
+    "009": "R01"
+  },
+  "010": "PREPARED_NOT_EXECUTED",
+  "integration_authorized": false
+}

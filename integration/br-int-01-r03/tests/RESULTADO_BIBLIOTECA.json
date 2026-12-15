@@ -1,0 +1,15 @@
+{
+  "status": "SOURCE_VERIFIED_NOT_IMPORTED",
+  "library_sha256": "44db52876def400771f6ab16ab55dc5be924bf808db40b0df0c88deee506cd76",
+  "files_verified": 137,
+  "glbs_verified": 59,
+  "mandatory_models": 18,
+  "placements": 121,
+  "colliders": 581,
+  "ramps": 5,
+  "instanced_mesh_nodes": 1052,
+  "images_reused_by_hash": 7,
+  "quest_catalog_count": 100,
+  "runtime": "NOT_RUN",
+  "roblox_uploads": 0
+}

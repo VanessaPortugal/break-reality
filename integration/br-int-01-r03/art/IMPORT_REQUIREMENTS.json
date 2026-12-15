@@ -1,0 +1,318 @@
+{
+  "BR_PAV_001": {
+    "size": [
+      16.0,
+      1.05,
+      16.0
+    ],
+    "required_names": [],
+    "mesh_nodes": 7,
+    "missing_in_glb": []
+  },
+  "BR_ROAD_001_BR008_R02": {
+    "size": [
+      80.0,
+      1.126,
+      48.0
+    ],
+    "required_names": [
+      "cyan_glow_0"
+    ],
+    "mesh_nodes": 12,
+    "missing_in_glb": []
+  },
+  "BR_ROAD_003_BR008_R02": {
+    "size": [
+      80.0,
+      1.126,
+      16.0
+    ],
+    "required_names": [
+      "cyan_glow_0"
+    ],
+    "mesh_nodes": 13,
+    "missing_in_glb": []
+  },
+  "BR_ROAD_002_BR008_R02": {
+    "size": [
+      44.0,
+      1.026,
+      32.0
+    ],
+    "required_names": [],
+    "mesh_nodes": 10,
+    "missing_in_glb": []
+  },
+  "BR_ARC_002_INTERIOR_R04_LAYOUT": {
+    "size": [
+      31.308001,
+      24.450001,
+      17.5
+    ],
+    "required_names": [],
+    "mesh_nodes": 40,
+    "missing_in_glb": []
+  },
+  "BR_ARC_001_R05_INTERIOR": {
+    "size": [
+      34.431,
+      23.68,
+      19.875
+    ],
+    "required_names": [],
+    "mesh_nodes": 40,
+    "missing_in_glb": []
+  },
+  "BR_MON_001": {
+    "size": [
+      21.4,
+      12.543322,
+      21.4
+    ],
+    "required_names": [
+      "body__amber_glow_0",
+      "body__cyan_glow_0",
+      "fountain_core_facet0__crystal_cyan_0",
+      "fountain_core_facet1__crystal_light_0",
+      "fountain_core_facet2__crystal_dark_0",
+      "orbit_a_glow__cyan_glow_0",
+      "orbit_a_housing__navy_0",
+      "orbit_b_glow__amber_glow_0",
+      "orbit_b_housing__navy_0"
+    ],
+    "mesh_nodes": 24,
+    "missing_in_glb": []
+  },
+  "BR_MON_002": {
+    "size": [
+      16.200001,
+      39.238239,
+      16.200001
+    ],
+    "required_names": [
+      "body__amber_glow_0",
+      "body__cyan_glow_0",
+      "body__white_glow_0",
+      "collar_light_13__cyan_glow_0",
+      "collar_light_22.4__cyan_glow_0",
+      "collar_light_30.8__cyan_glow_0",
+      "collar_light_4.15__cyan_glow_0",
+      "fin_light_0_0__amber_glow_0",
+      "fin_light_0_1__amber_glow_0",
+      "fin_light_0_2__amber_glow_0",
+      "fin_light_2_0__amber_glow_0",
+      "fin_light_2_1__amber_glow_0",
+      "fin_light_2_2__amber_glow_0",
+      "fin_light_4_0__amber_glow_0",
+      "fin_light_4_1__amber_glow_0",
+      "fin_light_4_2__amber_glow_0",
+      "fin_light_6_0__amber_glow_0",
+      "fin_light_6_1__amber_glow_0",
+      "fin_light_6_2__amber_glow_0",
+      "fin_light_8_0__amber_glow_0",
+      "fin_light_8_2__amber_glow_0",
+      "inner_neon_lane_0_0__blue_glow_0",
+      "inner_neon_lane_0_1__blue_glow_0",
+      "inner_neon_lane_0_2__blue_glow_0",
+      "inner_neon_lane_1_0__blue_glow_0",
+      "inner_neon_lane_1_1__blue_glow_0",
+      "inner_neon_lane_1_2__blue_glow_0",
+      "inner_neon_lane_2_0__blue_glow_0",
+      "inner_neon_lane_2_1__blue_glow_0",
+      "inner_neon_lane_2_2__blue_glow_0",
+      "inner_neon_lane_3_0__blue_glow_0",
+      "inner_neon_lane_3_1__blue_glow_0",
+      "inner_neon_lane_3_2__blue_glow_0",
+      "inner_neon_lane_4_0__blue_glow_0",
+      "inner_neon_lane_4_1__blue_glow_0",
+      "inner_neon_lane_4_2__blue_glow_0",
+      "inner_neon_lane_5_0__blue_glow_0",
+      "inner_neon_lane_5_1__blue_glow_0",
+      "inner_neon_lane_5_2__blue_glow_0",
+      "inner_neon_lane_6_0__blue_glow_0",
+      "inner_neon_lane_6_2__blue_glow_0",
+      "inner_neon_lane_7_0__blue_glow_0",
+      "inner_neon_lane_7_2__blue_glow_0",
+      "inner_neon_lane_8_0__blue_glow_0",
+      "inner_neon_lane_8_2__blue_glow_0",
+      "inner_neon_lane_9_0__blue_glow_0",
+      "inner_neon_lane_9_1__blue_glow_0",
+      "inner_neon_lane_9_2__blue_glow_0",
+      "tower_badge_facet1__crystal_light_0",
+      "tower_core_facet0__crystal_cyan_0",
+      "tower_core_facet1__crystal_light_0",
+      "tower_core_facet2__crystal_dark_0",
+      "tower_orbit_a_light__cyan_glow_0",
+      "tower_orbit_a_shell__navy_0",
+      "tower_orbit_b_light__amber_glow_0",
+      "tower_orbit_b_shell__navy_0"
+    ],
+    "mesh_nodes": 99,
+    "missing_in_glb": []
+  },
+  "BR_ENR_005": {
+    "size": [
+      3.68,
+      7.499308,
+      3.68
+    ],
+    "required_names": [
+      "beacon_core_facet0__crystal_cyan_0",
+      "beacon_core_facet1__crystal_light_0",
+      "beacon_core_facet2__crystal_dark_0",
+      "beacon_orbit_a_light__cyan_glow_0",
+      "beacon_orbit_a_shell__navy_0",
+      "beacon_orbit_b_light__amber_glow_0",
+      "beacon_orbit_b_shell__navy_0",
+      "body__cyan_glow_0",
+      "inset_light_0__blue_glow_0",
+      "inset_light_1__blue_glow_0",
+      "inset_light_2__blue_glow_0",
+      "inset_light_3__blue_glow_0"
+    ],
+    "mesh_nodes": 21,
+    "missing_in_glb": []
+  },
+  "BR_ENR_003": {
+    "size": [
+      14.7,
+      12.493213,
+      14.7
+    ],
+    "required_names": [
+      "body__cyan_glow_0",
+      "body__violet_glow_0",
+      "field_orbit_a_light__violet_glow_0",
+      "field_orbit_a_shell__navy_0",
+      "field_orbit_b_light__cyan_glow_0",
+      "field_orbit_b_shell__navy_0",
+      "floating_fragment_0__rock_light_0",
+      "floating_fragment_1__rock_0",
+      "floating_fragment_2__rock_light_0",
+      "floating_fragment_3__rock_0",
+      "floating_fragment_4__rock_light_0",
+      "fragment_mineral_0_facet0__crystal_violet_0",
+      "fragment_mineral_0_facet1__crystal_pink_0",
+      "fragment_mineral_0_facet2__crystal_deep_0",
+      "fragment_mineral_1_facet0__crystal_violet_0",
+      "fragment_mineral_1_facet1__crystal_pink_0",
+      "fragment_mineral_1_facet2__crystal_deep_0",
+      "fragment_mineral_2_facet0__crystal_violet_0",
+      "fragment_mineral_2_facet1__crystal_pink_0",
+      "fragment_mineral_2_facet2__crystal_deep_0",
+      "gravity_core_facet0__crystal_violet_0",
+      "gravity_core_facet1__crystal_pink_0",
+      "gravity_core_facet2__crystal_deep_0",
+      "projector_housing_0_violet_glow__violet_glow_0",
+      "projector_housing_1_violet_glow__violet_glow_0",
+      "projector_housing_2_violet_glow__violet_glow_0",
+      "projector_strip_0__amber_glow_0",
+      "projector_strip_1__amber_glow_0",
+      "projector_strip_2__amber_glow_0"
+    ],
+    "mesh_nodes": 44,
+    "missing_in_glb": []
+  },
+  "BR_ENR_004": {
+    "size": [
+      5.527212,
+      5.709527,
+      4.672081
+    ],
+    "required_names": [
+      "mineral_0_facet1__crystal_pink_0",
+      "mineral_1_facet1__crystal_pink_0",
+      "mineral_2_facet1__crystal_pink_0",
+      "mineral_3_facet1__crystal_light_0",
+      "mineral_4_facet1__crystal_pink_0",
+      "mineral_5_facet1__crystal_mint_0",
+      "mineral_6_facet1__crystal_mint_0",
+      "mineral_7_facet1__crystal_mint_0",
+      "mineral_8_facet1__crystal_mint_0",
+      "mineral_9_facet1__crystal_mint_0"
+    ],
+    "mesh_nodes": 31,
+    "missing_in_glb": []
+  },
+  "BR_VEG_002": {
+    "size": [
+      10.436353,
+      14.556186,
+      10.42969
+    ],
+    "required_names": [],
+    "mesh_nodes": 7,
+    "missing_in_glb": []
+  },
+  "BR_VEG_001": {
+    "size": [
+      11.647851,
+      13.295242,
+      10.839011
+    ],
+    "required_names": [],
+    "mesh_nodes": 7,
+    "missing_in_glb": []
+  },
+  "BR_URB_002": {
+    "size": [
+      6.4,
+      3.19,
+      2.641221
+    ],
+    "required_names": [
+      "cyan_glow"
+    ],
+    "mesh_nodes": 7,
+    "missing_in_glb": []
+  },
+  "BR_URB_003": {
+    "size": [
+      1.76,
+      9.37,
+      1.76
+    ],
+    "required_names": [
+      "amber_glow",
+      "cyan_glow"
+    ],
+    "mesh_nodes": 5,
+    "missing_in_glb": []
+  },
+  "BR_URB_001": {
+    "size": [
+      6.1,
+      1.21,
+      2.88
+    ],
+    "required_names": [
+      "cyan_glow"
+    ],
+    "mesh_nodes": 6,
+    "missing_in_glb": []
+  },
+  "BR_VEG_003": {
+    "size": [
+      5.223545,
+      1.001636,
+      1.999288
+    ],
+    "required_names": [],
+    "mesh_nodes": 6,
+    "missing_in_glb": []
+  },
+  "BR_SCI_009": {
+    "size": [
+      13.6,
+      11.56,
+      4.6
+    ],
+    "required_names": [
+      "body__cyan_glow_0",
+      "body__white_glow_0",
+      "gate_sign_accent__cyan_glow_0"
+    ],
+    "mesh_nodes": 11,
+    "missing_in_glb": []
+  }
+}

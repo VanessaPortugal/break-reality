@@ -1,8 +1,8 @@
 -- ART002 coordinates in studs. X east, Y up, Z north. Floor is top surface.
 -- Engine-independent configuration, shared by server, UI and tests.
 local C={}
-C.MIN=-300
-C.MAX=300
+C.MIN=-512
+C.MAX=512
 C.STATIC_BUDGET=800
 C.GAMEPLAY_RESERVE=70
 C.FALL_Y=8

@@ -1,0 +1,251 @@
+{
+  "base_commit": "cb1f535905550d803bd1935c0b00e969ee181083",
+  "expected_git_blobs": {
+    "Arena.client.luau": "df4ac23fb5d00dbfaaf1f3e678b03b6c6a9c2fad",
+    "Effects.client.luau": "9c5462694c96cf97ecc1f55d8088f831f5c0c00d",
+    "Graphics.client.luau": "d91c801cf04f92fd6c2aaa6c79dd904e6100526c",
+    "HUD.client.luau": "3ca4a1b4ebdebed449f989a35c84081f31d9ee95",
+    "InputAudit.client.luau": "4a02fa69ba7e105a445d71e1171e64092eba3a24",
+    "Interaction.client.luau": "9e6b3a7e2c6904a641fb5c8edcc3d00d15677fb4",
+    "Inventory.client.luau": "398ae88226fb4427d937d71d0c6aca76f237921f",
+    "R5WorldFX.client.luau": "eec36f29e9a14ed41e50d97f66068f7a2126547c",
+    "ActionGuard.luau": "3ed0408c61cae627d9d2504118cc71f2459e348f",
+    "Alpha02Layout.luau": "82a670f7f9eae8a5c21de71cd48546136f99f4b0",
+    "AlphaAccess.luau": "7305b6f92389395ef998a938d127a54d4f93a97a",
+    "AlphaSession.luau": "c7a667a3e21454d91449f495774036f624786445",
+    "AlphaWorld.luau": "28cec07aec62c4f1d1f1c07b4ecb821a1339c569",
+    "ArchitectureKit.luau": "6d3c3eaf521764421a1191e6d70ae798e3ff8dc3",
+    "ArenaRules.luau": "90189136851b5d89d93c2501f04255f0b478d75f",
+    "ArenaService.luau": "5562dae2fd531ff8a296a70b11e34617f15daec8",
+    "DuelProtocol.luau": "0d7a351155bb12e39376a9d57dd279eb77eec449",
+    "ImpactRules.luau": "80dc45a0e2f9d8cae60060bb3d17b06a03b85ce0",
+    "ImpactService.luau": "13182c751a764f5f9970fd8670a126803819a828",
+    "InteractionRegistry.luau": "433859932fb7b5236c85d39d0011d8aee60eb6d9",
+    "InventoryService.luau": "cc8f762b6f6ddc4e7d9039d49243b5c7dfddea5d",
+    "KnockbackService.luau": "4b574716442198878aef7844c0a04ed8bb0a7a7a",
+    "MemoryProfileStore.luau": "14ee4d69ad2ec9b163c91b14b1d36c8024d2de9d",
+    "PersistenceRules.luau": "aeaf0353ec09b01cd51a68f8aad55dc2927970c3",
+    "PersistenceService.luau": "bd526840ed7f409efacb6f01e294abe1fa27fb8e",
+    "PhysicsEffects.luau": "25f57449e483707230830de60884787670e5d3a2",
+    "ProfileSession.luau": "30e8b2622a79d76d6d99fa08ed48bb3aada4d22f",
+    "ProgressionRules.luau": "eb15495337e9162d288779ad7e8406cce5c10cc6",
+    "Prototype.server.luau": "663773fa5fbad8a6b3e785bc15aa92851e07a3e5",
+    "RagdollService.luau": "2bd14ed272143ce1fe68a3181357c4e446bd8da6",
+    "RegionService.luau": "2a35edb1feeb1161ccf6a7d428e7b40aee5b1db4",
+    "SecurityRules.luau": "89d7729b0b6eebc59995ea4532dc1e0e2f53773d",
+    "StationAllocation.luau": "82aa240c2333ede195a05a6547315643b7ffeee1",
+    "WorldBuilder.luau": "279e94c0ff7b11ebcef7edd9a9d8941f1ddef9c5",
+    "WorldPlan.luau": "7b83e7b104849413b340dbf1dd4bdba8edf6b4b9",
+    "AudioPresentation.luau": "8cb4756556410d9f7075dca3ba18ec3de5b73b41",
+    "Combinations.luau": "80ab0198813a83796813b70af122502d351c009c",
+    "ControlConfig.luau": "a0fce558d07b6b84d2228ff6f2b373dd92d98551",
+    "InventoryPresentation.luau": "e6305b6fc067c49859995f448d84255403740d44",
+    "PresentationRules.luau": "447cd0a72e535ac827e55f29e847b698f99b9143",
+    "PresentationUI.luau": "69f46876aab532f4e6d35cb0f8d0719bad674c8c",
+    "Properties.luau": "9f8be8193b3efdc7e2577e551e2bf4b560121b27",
+    "RegionConfig.luau": "f9b30d6b9ed803a8a2e3a5fda9b7fa8605ff5ebe",
+    "WorldConfig.luau": "e6cd471de3f2994935be3c4c634fd29f75c34e13"
+  },
+  "alpha03_edits": [
+    {
+      "file": "ProgressionRules.luau",
+      "old": "\"first_discovery\",\"first_activation\",\"explore_beacon\",\"first_recipe\",\"combined_activation\"",
+      "new": "\"first_discovery\",\"first_activation\",\"explore_beacon\",\"first_recipe\",\"combined_activation\",\"a03_extract\",\"a03_explorer\",\"a03_gravity\",\"a03_propulsion\",\"a03_duel\",\"a03_secret\""
+    },
+    {
+      "file": "ProgressionRules.luau",
+      "old": "    combined_activation={xp=60,credits=20},",
+      "new": "    a03_extract={xp=15,credits=4},\n    a03_explorer={xp=80,credits=25},\n    a03_gravity={xp=65,credits=20},\n    a03_propulsion={xp=65,credits=20},\n    a03_duel={xp=60,credits=15},\n    a03_secret={xp=90,credits=30},\n    combined_activation={xp=60,credits=20},"
+    },
+    {
+      "file": "ProgressionRules.luau",
+      "old": "local function copyMap(source)",
+      "new": "local missionIds={a03_extract=true,a03_explorer=true,a03_gravity=true,a03_propulsion=true,a03_duel=true,a03_secret=true}\nfunction R.mission(s,id)\n    if type(id)~=\"string\" or not missionIds[id] or not complete(s,id) then return false end\n    return changed(s)\nend\nlocal function copyMap(source)"
+    },
+    {
+      "file": "PersistenceRules.luau",
+      "old": "combined_activation={60,20}}",
+      "new": "combined_activation={60,20},a03_extract={15,4},a03_explorer={80,25},a03_gravity={65,20},a03_propulsion={65,20},a03_duel={60,15},a03_secret={90,30}}"
+    },
+    {
+      "file": "InventoryService.luau",
+      "old": "-- Detached copy for trusted diagnostics;",
+      "new": "function Inventory.mission(player,id)\n    local s=active(player)\n    if s and Rules.mission(s,id) then sync(player,s);status(player,\"Desafio concluído! Missão e recompensa registradas.\");return true end\n    return false\nend\n-- Detached copy for trusted diagnostics;"
+    },
+    {
+      "file": "Prototype.server.luau",
+      "old": "local RANGE=Controls.RANGE.station",
+      "new": "local Mission=require(script.Parent:WaitForChild(\"Mission03\"))\nlocal RANGE=Controls.RANGE.station"
+    },
+    {
+      "file": "Prototype.server.luau",
+      "old": "tutorial(player,state,\"extract\")",
+      "new": "tutorial(player,state,\"extract\")\n        Inventory.mission(player,\"a03_extract\")"
+    },
+    {
+      "file": "Prototype.server.luau",
+      "old": "Inventory.activated(actor,Combinations.key(state.applied))",
+      "new": "Inventory.activated(actor,Combinations.key(state.applied))\n        Mission.activation(actor,state,Combinations.key(state.applied))"
+    },
+    {
+      "file": "Prototype.server.luau",
+      "old": "Regions.start(world)",
+      "new": "Regions.start(world)\nMission.start(world,Inventory,Guard,function(player) return Impact.isActive(player) or Arena.isEngaged(player) end)"
+    },
+    {
+      "file": "ArenaService.luau",
+      "old": "local function scoreRound(m,result)",
+      "new": "local MissionInventory=require(script.Parent:WaitForChild(\"InventoryService\"))\nlocal function scoreRound(m,result)"
+    },
+    {
+      "file": "ArenaService.luau",
+      "old": "local function scoreRound(m,result)\n",
+      "new": "local function scoreRound(m,result)\n    if valid(m.a) and valid(m.b) then MissionInventory.mission(m.a.player,\"a03_duel\");MissionInventory.mission(m.b.player,\"a03_duel\") end\n"
+    },
+    {
+      "file": "WorldBuilder.luau",
+      "old": "local function collider(parent",
+      "new": "local City=require(script.Parent:WaitForChild(\"City03\"))\nlocal function collider(parent"
+    },
+    {
+      "file": "WorldBuilder.luau",
+      "old": "    return floors\n",
+      "new": "    City.build(world,world:FindFirstChild(\"BR_Alpha02Prepared\"),Layout)\n    return floors\n"
+    },
+    {
+      "file": "WorldBuilder.luau",
+      "old": " or not Layout.contains(p.X,p.Z,8)",
+      "new": ""
+    },
+    {
+      "file": "WorldBuilder.luau",
+      "old": "Lighting.Brightness=2.3;Lighting.ExposureCompensation=.05",
+      "new": "Lighting.Brightness=1.75;Lighting.ExposureCompensation=-.12"
+    },
+    {
+      "file": "WorldBuilder.luau",
+      "old": "Lighting.Ambient=Color3.fromRGB(96,111,153);Lighting.OutdoorAmbient=Color3.fromRGB(147,158,181)",
+      "new": "Lighting.Ambient=Color3.fromRGB(91,98,117);Lighting.OutdoorAmbient=Color3.fromRGB(135,143,159)"
+    },
+    {
+      "file": "WorldBuilder.luau",
+      "old": "a.Density=.18;a.Offset=.08",
+      "new": "a.Density=.12;a.Offset=.05"
+    },
+    {
+      "file": "WorldConfig.luau",
+      "old": "C.MIN=-300\nC.MAX=300",
+      "new": "C.MIN=-512\nC.MAX=512"
+    },
+    {
+      "file": "Graphics.client.luau",
+      "old": "local function apply(item)",
+      "new": "local shadows=setmetatable({}, {__mode=\"k\"})\nlocal function apply(item)"
+    },
+    {
+      "file": "Graphics.client.luau",
+      "old": "    if item:IsA(\"BasePart\") and item:GetAttribute(\"BR_GraphicDetail\")==true",
+      "new": "    if item:IsA(\"BasePart\") and item:GetAttribute(\"BR_Decoration\")==true then\n        if shadows[item]==nil then shadows[item]=item.CastShadow end\n        item.CastShadow=not low and shadows[item] or false\n    end\n    if item:IsA(\"BasePart\") and item:GetAttribute(\"BR_GraphicDetail\")==true"
+    },
+    {
+      "file": "R5WorldFX.client.luau",
+      "old": "correction.Saturation=.11;correction.Contrast=.06",
+      "new": "correction.Saturation=.16;correction.Contrast=.10"
+    },
+    {
+      "file": "R5WorldFX.client.luau",
+      "old": "bloom.Intensity=q==\"high\" and .58 or (q==\"medium\" and .38 or .23);bloom.Size=q==\"high\" and 26 or 18;bloom.Threshold=1.15",
+      "new": "bloom.Intensity=q==\"high\" and .40 or (q==\"medium\" and .24 or .10);bloom.Size=q==\"high\" and 24 or 16;bloom.Threshold=1.35"
+    },
+    {
+      "file": "R5WorldFX.client.luau",
+      "old": "for j=2,#s.parts do local a=(j-2)*math.pi/6+s.phase;",
+      "new": "for j=2,#s.parts do local cam=workspace.CurrentCamera;local close=cam and (cam.CFrame.Position-center).Magnitude<180;s.parts[j].Transparency=(not close or (q==\"low\" and j%3~=2)) and 1 or 0; local a=(j-2)*math.pi/6+s.phase;"
+    },
+    {
+      "file": "HUD.client.luau",
+      "old": "guide.Activated:Connect(function()",
+      "new": "local missions=U.button(nav,\"Missions\",\"Missões\",false)\nmissions.Activated:Connect(function() player:SetAttribute(\"BR_LocalMissionToggle\",not player:GetAttribute(\"BR_LocalMissionToggle\")) end)\nguide.Activated:Connect(function()"
+    },
+    {
+      "file": "HUD.client.luau",
+      "old": "ipairs({menu,research,guide})",
+      "new": "ipairs({menu,research,guide,missions})"
+    },
+    {
+      "file": "HUD.client.luau",
+      "old": "b.Position=UDim2.new((i-1)/3,3,0,3);b.Size=UDim2.new(1/3,-6,0,44);b.TextSize=narrow and 10 or 13",
+      "new": "b.Position=UDim2.new((i-1)/4,2,0,3);b.Size=UDim2.new(1/4,-4,0,44);b.TextSize=narrow and 9 or 11"
+    },
+    {
+      "file": "HUD.client.luau",
+      "old": "return \"SECTOR ZERO / TRÂNSITO\"",
+      "new": "if pos.X>300 and pos.Z>200 then return \"APEX / DISTRITO\" end\n    return \"VOLT CITY / TRÂNSITO\""
+    },
+    {
+      "file": "HUD.client.luau",
+      "old": "PLAY VOLTAGE!   /   ALPHA 02",
+      "new": "PLAY VOLTAGE!   /   ALPHA 03"
+    }
+  ],
+  "r03_edits": [
+    {
+      "file": "WorldBuilder.luau",
+      "old": "local City=require(script.Parent:WaitForChild(\"City03\"))",
+      "new": "local District=require(script.Parent:WaitForChild(\"ArtLoaderR03\"))"
+    },
+    {
+      "file": "WorldBuilder.luau",
+      "old": "    City.build(world,world:FindFirstChild(\"BR_Alpha02Prepared\"),Layout)",
+      "new": "    District.mount(world)"
+    },
+    {
+      "file": "WorldBuilder.luau",
+      "old": "if C.outsideWorld(p.X,p.Y,p.Z) then",
+      "new": "if C.outsideWorld(p.X,p.Y,p.Z) or (not Layout.contains(p.X,p.Z,8) and not District.contains(p.X,p.Z,0)) then"
+    },
+    {
+      "file": "Prototype.server.luau",
+      "old": "local old = workspace:FindFirstChild(\"BR_Prototype\")",
+      "new": "require(script.Parent:WaitForChild(\"ArtLoaderR03\")).validate()\nlocal old = workspace:FindFirstChild(\"BR_Prototype\")"
+    },
+    {
+      "file": "Prototype.server.luau",
+      "old": "        Inventory.mission(player,\"a03_extract\")\n",
+      "new": ""
+    },
+    {
+      "file": "Prototype.server.luau",
+      "old": "        Mission.activation(actor,state,Combinations.key(state.applied))\n",
+      "new": ""
+    },
+    {
+      "file": "Prototype.server.luau",
+      "old": "\nMission.start(world,Inventory,Guard,function(player) return Impact.isActive(player) or Arena.isEngaged(player) end)",
+      "new": ""
+    },
+    {
+      "file": "ArenaService.luau",
+      "old": "    if valid(m.a) and valid(m.b) then MissionInventory.mission(m.a.player,\"a03_duel\");MissionInventory.mission(m.b.player,\"a03_duel\") end\n",
+      "new": ""
+    },
+    {
+      "file": "HUD.client.luau",
+      "old": "U.button(nav,\"Missions\",\"Missões\",false)",
+      "new": "U.button(nav,\"Missions\",\"Quests\",false)"
+    }
+  ],
+  "alpha03_new_sources": {
+    "City03.luau": "-- P10 Alpha03: contiguous urban extension; original imported mesh IDs never changed.\nlocal City={}\nlocal function rgb(r,g,b) return Color3.fromRGB(r,g,b) end\nlocal colors={asphalt=rgb(45,52,72),walk=rgb(164,171,193),grass=rgb(76,145,119),cream=rgb(239,222,199),navy=rgb(36,55,93),pink=rgb(222,119,177),cyan=rgb(35,222,245),gold=rgb(249,175,72),violet=rgb(157,91,230),glass=rgb(67,121,164)}\nlocal function part(parent,name,x,y,z,w,h,d,color,solid,material,detail)\n    local p=Instance.new('Part');p.Name=name;p.Size=Vector3.new(w,h,d);p.Position=Vector3.new(x,y,z);p.Anchored=true\n    p.Color=color;p.Material=material or Enum.Material.SmoothPlastic;p.CanCollide=solid;p.CanTouch=false;p.CanQuery=solid;p.CastShadow=solid and not detail\n    if not solid then p:SetAttribute('BR_Decoration',true);p:SetAttribute('BR_GraphicDetail',detail==true) end\n    p.Parent=parent;return p\nend\nlocal function chunk(parent,name)\n    local m=Instance.new('Model');m.Name=name;m.ModelStreamingMode=Enum.ModelStreamingMode.Atomic\n    pcall(function() m.LevelOfDetail=Enum.ModelLevelOfDetail.StreamingMesh end)\n    m.Parent=parent;return m\nend\nlocal function tile(m,name,x,z,w,d,color,y)\n    return part(m,name,x,(y or 12)-.5,z,w,1,d,color,true,Enum.Material.Concrete)\nend\nlocal function stripe(m,x,z,w,d,c)\n    return part(m,'StreetMark',x,12.38,z,w,.10,d,c,false,Enum.Material.SmoothPlastic,true)\nend\nlocal function tree(m,x,z)\n    part(m,'TreeTrunk',x,15,z,2.2,6,2.2,rgb(102,72,52),true,Enum.Material.Wood)\n    local p=part(m,'TreeCrown',x,21,z,10,9,10,colors.grass,false,Enum.Material.Grass);p.Shape=Enum.PartType.Ball\n    local q=part(m,'TreeCrownLight',x-2,24,z+1,6,6,6,rgb(125,182,109),false,Enum.Material.Grass,true);q.Shape=Enum.PartType.Ball\nend\nlocal function bench(m,x,z)\n    part(m,'BenchSeat',x,14,z,8,.7,2.5,colors.gold,false,Enum.Material.Wood,true)\n    part(m,'BenchBack',x,15.5,z+1,8,2,.5,colors.navy,false,Enum.Material.Metal,true)\n    for _,dx in ipairs({-3,3}) do part(m,'BenchLeg',x+dx,13,z,.8,2,2,colors.navy,false,Enum.Material.Metal,true) end\nend\nlocal function lamp(m,x,z)\n    part(m,'LampPost',x,18,z,1,12,1,colors.navy,false,Enum.Material.Metal,true)\n    part(m,'LampHead',x,24,z,3,1,3,colors.cyan,false,Enum.Material.Neon,true)\nend\nlocal function building(m,x,z,w,d,h,accent,shop)\n    local base=12; local roof=base+h\n    if shop then\n        -- Walkable interior: no full-box collision; entrance has 14-stud clear opening.\n        part(m,'ShopFloor',x,12.12,z,w,.24,d,colors.cream,true,Enum.Material.Concrete)\n        part(m,'ShopBack',x,base+h/2,z-d/2,w,h,1.4,colors.cream,true)\n        for _,side in ipairs({-1,1}) do\n            part(m,'ShopSide',x+side*w/2,base+h/2,z,1.4,h,d,accent,true)\n            local width=(w-14)/2\n            part(m,'FrontWing',x+side*(14/2+width/2),base+h/2,z+d/2,width,h,1.4,colors.glass,true,Enum.Material.Glass)\n        end\n        part(m,'DoorLintel',x,roof-2,z+d/2,14,4,1.4,accent,true)\n        part(m,'Counter',x-w/2+6,14,z-d/2+7,4,4,10,colors.navy,true)\n        part(m,'ShopRoof',x,roof,z,w+2,1.6,d+2,colors.navy,true)\n    else\n        part(m,'Tower',x,base+h/2,z,w,h,d,accent,true,Enum.Material.Concrete)\n        for y=base+9,roof-5,12 do\n            part(m,'WindowBandFront',x,y,z+d/2+.08,w-4,3,.18,colors.glass,false,Enum.Material.Glass,true)\n            part(m,'WindowBandBack',x,y,z-d/2-.08,w-4,3,.18,colors.glass,false,Enum.Material.Glass,true)\n        end\n        part(m,'RoofCrown',x,roof+1,z,w+2,2,d+2,colors.navy,true)\n    end\n    part(m,'NeonFacade',x,roof+1.4,z+d/2+1,w-3,.55,.55,colors.cyan,false,Enum.Material.Neon)\nend\nlocal function ramp(m,a,b,width)\n    local cf=CFrame.lookAt((a+b)/2,b);local p=part(m,'AccessibleRamp',0,0,0,width,1,(b-a).Magnitude,colors.walk,true,Enum.Material.Concrete)\n    p.CFrame=cf-cf.UpVector*.5\nend\nlocal function key(p,model)\n    local n=p;while n and n~=model do local k=n.Name:match('^(PLAZA_%d%d%d%d_[%w]+)');if k then return k end;n=n.Parent end\nend\nlocal function extent(p)\n    local s=p.Size/2;local c=p.CFrame;local r,u,b=c.RightVector,c.UpVector,c.LookVector\n    return Vector3.new(math.abs(r.X)*s.X+math.abs(u.X)*s.Y+math.abs(b.X)*s.Z,math.abs(r.Y)*s.X+math.abs(u.Y)*s.Y+math.abs(b.Y)*s.Z,math.abs(r.Z)*s.X+math.abs(u.Z)*s.Y+math.abs(b.Z)*s.Z)\nend\nlocal function vegetation(stage,layout)\n    local plaza=stage:FindFirstChild('PLAZA');local trunks,foliage={},{};if not plaza then return end\n    for _,p in ipairs(plaza:GetDescendants()) do if p:IsA('MeshPart') then\n        local k=key(p,plaza);local mat=k and k:match('_([%w]+)$')\n        if mat=='bark' then table.insert(trunks,p) elseif mat and mat:match('^leaf') then table.insert(foliage,p) end\n    end end\n    table.sort(trunks,function(a,b) return key(a,plaza)<key(b,plaza) end)\n    local groups={};for _,t in ipairs(trunks) do groups[t]={t} end\n    for _,p in ipairs(foliage) do\n        local best,dist=nil,18\n        for _,t in ipairs(trunks) do local d=(Vector2.new(p.Position.X,p.Position.Z)-Vector2.new(t.Position.X,t.Position.Z)).Magnitude;if d<dist then best,dist=t,d end end\n        if best then table.insert(groups[best],p) end\n    end\n    local moved,review=0,0\n    for _,t in ipairs(trunks) do\n        local g=groups[t];local intersects=false;local safe=#g>1\n        for _,p in ipairs(g) do\n            local e=extent(p);local v=p.Position\n            if math.max(e.X,e.Z)>15 then safe=false end\n            for _,o in ipairs(layout.obstacles) do\n                if o[1]:match('^PLAZA_006[3-8]$') and math.abs(v.X-o[2])<e.X+o[5]/2+2 and math.abs(v.Z-o[4])<e.Z+o[7]/2+2 then intersects=true end\n            end\n        end\n        if intersects and safe and moved<4 then\n            -- Original mesh group relocated intact to eastern park; never change asset IDs or remove geometry.\n            local target=Vector3.new(330+(moved%2)*32,12+extent(t).Y,88+math.floor(moved/2)*32)\n            local delta=target-t.Position;for _,p in ipairs(g) do p.CFrame=p.CFrame+delta end;moved=moved+1\n        elseif intersects then review=review+1 end\n    end\n    print('[BR A03] Tree clusters relocated',moved,'ambiguous clusters requiring QA',review)\nend\nfunction City.build(world,stage,layout)\n    assert(stage and stage:GetAttribute('BR_Alpha02')==true,'Original art required')\n    vegetation(stage,layout)\n    local terrain=stage:FindFirstChild('TERRAIN');if terrain then terrain:PivotTo(terrain:GetPivot()+Vector3.new(0,-26,0)) end\n    for _,m in ipairs(stage:GetChildren()) do if m:IsA('Model') then pcall(function() m.LevelOfDetail=Enum.ModelLevelOfDetail.StreamingMesh end) end end\n    local city=Instance.new('Folder');city.Name='BR_City03';city.Parent=world\n    -- 1,024 x 1,024 walkable city, tiled for streaming. Existing raised gameplay floors remain above it.\n    for ix=-2,1 do for iz=-2,1 do\n        local m=chunk(city,('Ground_%d_%d'):format(ix,iz));tile(m,'Foundation',ix*256+128,iz*256+128,256,256,colors.walk,11.85)\n    end end\n    -- Two 48-stud avenues run outside original core; cross streets have 28-stud carriageways.\n    for _,x in ipairs({-260,260}) do for iz=-2,1 do\n        local z=iz*256+128;local m=chunk(city,('Avenue_%d_%d'):format(x,iz));tile(m,'Avenue',x,z,48,256,colors.asphalt)\n        for _,s in ipairs({-1,1}) do\n            local lo,hi=z-128,z+128;local cursor=lo\n            for _,cross in ipairs({-330,160,360}) do\n                local a,b=math.max(lo,cross-14),math.min(hi,cross+14)\n                if b>a then if a>cursor then tile(m,'Sidewalk',x+s*29,(cursor+a)/2,10,a-cursor,colors.cream,12.25) end;cursor=math.max(cursor,b) end\n            end\n            if hi>cursor then tile(m,'Sidewalk',x+s*29,(cursor+hi)/2,10,hi-cursor,colors.cream,12.25) end\n        end\n        for j=-96,96,48 do stripe(m,x,z+j,1,12,colors.gold) end\n        lamp(m,x+35,z-64);lamp(m,x-35,z+64)\n    end end\n    for _,z in ipairs({-330,160,360}) do for ix=-2,1 do\n        local x=ix*256+128;local m=chunk(city,('Cross_%d_%d'):format(z,ix));tile(m,'CrossStreet',x,z,256,28,colors.asphalt,12.02)\n        for _,s in ipairs({-1,1}) do\n            local lo,hi=x-128,x+128;local cursor=lo\n            for _,avenue in ipairs({-260,260}) do\n                local a,b=math.max(lo,avenue-24),math.min(hi,avenue+24)\n                if b>a then if a>cursor then tile(m,'Sidewalk',(cursor+a)/2,z+s*19,a-cursor,10,colors.cream,12.26) end;cursor=math.max(cursor,b) end\n            end\n            if hi>cursor then tile(m,'Sidewalk',(cursor+hi)/2,z+s*19,hi-cursor,10,colors.cream,12.26) end\n        end\n        for j=-96,96,48 do stripe(m,x+j,z,12,1,colors.gold) end\n    end end\n    -- Widen existing access paths without moving laboratory, arena, spawn or stations.\n    local links=chunk(city,'CoreConnections')\n    ramp(links,Vector3.new(0,12,-80),Vector3.new(0,16,-48),48)\n    ramp(links,Vector3.new(-48,16,-32),Vector3.new(-112,16,-112),28)\n    ramp(links,Vector3.new(128,16,0),Vector3.new(205,12,0),40)\n    ramp(links,Vector3.new(-208,16,-112),Vector3.new(-226,12,-112),28)\n    ramp(links,Vector3.new(0,16,96),Vector3.new(0,12,144),48)\n    ramp(links,Vector3.new(-160,16,-160),Vector3.new(-160,12,-206),28)\n    -- Peripheral blocks, no overlap with original core (-208..160, -272..96).\n    for _,side in ipairs({-1,1}) do\n        for i,z in ipairs({-435,-235,-70,245,435}) do\n            local m=chunk(city,('District_%d_%d'):format(side,i));local x=side*390\n            local accent=({colors.pink,colors.navy,colors.cyan,colors.gold,colors.glass})[i]\n            if side==1 and i>=4 then accent=colors.violet;m.Name=\"APEX_\"..i end\n            building(m,x-38,z,54,48,26+i*3,accent,true)\n            building(m,x+38,z,54,48,48+i*10,colors.navy,false)\n            tree(m,x-65,z+35);bench(m,x,z+35)\n        end\n    end\n    -- Park and main northern plaza: 120 studs, open space for powers.\n    local parking=chunk(city,'ReservaVeiculos');tile(parking,'Parking',-390,105,112,76,colors.asphalt,12)\n    for x=-435,-345,15 do stripe(parking,x,105,0.7,22,colors.cream) end\n    local park=chunk(city,'JardimVolt');tile(park,'Park',350,105,112,76,colors.grass,12.25)\n    for _,z in ipairs({76,136}) do for _,x in ipairs({310,390}) do tree(park,x,z) end end\n    bench(park,350,132);stripe(park,350,105,6,70,colors.cream)\n    local plaza=chunk(city,'PracaNorte');tile(plaza,'Plaza',0,250,140,140,colors.cream,12.2)\n    for _,x in ipairs({-60,60}) do for _,z in ipairs({192,308}) do tree(plaza,x,z);lamp(plaza,x,z-8) end end\n    for _,x in ipairs({-52,52}) do bench(plaza,x,250) end\n    stripe(plaza,0,250,2,128,colors.cyan)\n    -- Distant skyline uses a small number of silhouettes, not a fake playable map.\n    local horizon=chunk(city,'Skyline');horizon.ModelStreamingMode=Enum.ModelStreamingMode.Persistent\n    for i=-5,5 do for _,side in ipairs({-1,1}) do\n        local h=55+((i*17+75)%85)\n        part(horizon,'DistantTower',i*115,5+h/2,side*650,70,h,64,side==1 and colors.violet or colors.glass,false)\n        part(horizon,'DistantTower',side*650,5+h/2,i*115,64,h,70,colors.navy,false)\n    end end\n    world:SetAttribute('BR_City03Ready',true)\n    print('[BR A03] Urban expansion ready; no external assets')\nend\nreturn table.freeze(City)\n",
+    "Mission03.luau": "-- Server-owned missions. No reward RemoteEvent and no client-submitted completion.\nlocal Players=game:GetService('Players')\nlocal Run=game:GetService('RunService')\nlocal Http=game:GetService('HttpService')\nlocal M={}\nlocal tracked,visits,last={}, {}, {}\nlocal zones={{'Norte',0,250,65,65},{'Jardim',350,105,50,34},{'Oeste',-260,-235,26,50}}\nfunction M.activation(player,state,key)\n    if key~='Antigravity' and key~='Propulsion' then return end\n    tracked[player]={state=state,token=state.token,origin=state.cube.Position,key=key,untilAt=os.clock()+3}\nend\nlocal function live(p)\n    local c=p.Character;local h=c and c:FindFirstChildOfClass('Humanoid');local r=c and c:FindFirstChild('HumanoidRootPart')\n    if h and h.Health>0 and r and r:IsA('BasePart') and not r.Anchored then return r end\nend\nfunction M.start(world,Inventory,Guard,blocked)\n    local secret=Instance.new('Part');secret.Name='BR_Anomaly';secret.Size=Vector3.new(3,4,3);secret.Position=Vector3.new(-330,14,305);secret.Anchored=true;secret.CanCollide=false;secret.CanTouch=false;secret.Material=Enum.Material.Neon;secret.Color=Color3.fromRGB(157,91,230);secret.Parent=world\n    local prompt=Instance.new('ProximityPrompt');prompt.ActionText='Investigar';prompt.ObjectText='Anomalia';prompt.MaxActivationDistance=8;prompt.HoldDuration=.5;prompt.Parent=secret\n    prompt.Triggered:Connect(function(p)\n        if Inventory.ready(p) and not blocked(p) and Guard.near(p,secret,8) then Inventory.mission(p,'a03_secret') end\n    end)\n    Players.PlayerRemoving:Connect(function(p) tracked[p]=nil;visits[p]=nil;last[p]=nil end)\n    local elapsed=0;local survey=0\n    Run.Heartbeat:Connect(function(dt)\n        elapsed=elapsed+dt;survey=survey+dt;if elapsed<.1 then return end;elapsed=0\n        for p,q in pairs(tracked) do\n            local s=q.state;local cube=s.cube\n            if p.Parent~=Players or not Inventory.ready(p) or s.token~=q.token or os.clock()>q.untilAt or not cube.Parent or cube.Anchored or cube:GetNetworkOwner()~=nil then tracked[p]=nil\n            else\n                local d=cube.Position-q.origin\n                local done=(q.key=='Antigravity' and d.Y>=8) or (q.key=='Propulsion' and d.Z*s.forwardSign>=20)\n                if done then Inventory.mission(p,q.key=='Antigravity' and 'a03_gravity' or 'a03_propulsion');tracked[p]=nil end\n            end\n        end\n        if survey<.5 then return end;survey=0\n        for _,p in ipairs(Players:GetPlayers()) do\n            if Inventory.ready(p) then\n                local v=visits[p] or {};visits[p]=v;local r=live(p)\n                if r and not blocked(p) and Guard.allowed(p) then\n                    for _,z in ipairs(zones) do\n                        if math.abs(r.Position.X-z[2])<=z[4] and math.abs(r.Position.Z-z[3])<=z[5] and r.Position.Y>=11 and r.Position.Y<=35 then\n                            local now=os.clock();local k=z[1]\n                            if not v[k] then\n                                local prev=last[p];if prev and prev.key==k and now-prev.at>=1.5 then v[k]=true;last[p]=nil else if not prev or prev.key~=k then last[p]={key=k,at=now} end end\n                            end\n                            break\n                        end\n                    end\n                    local inside=false;for _,z in ipairs(zones) do if math.abs(r.Position.X-z[2])<=z[4] and math.abs(r.Position.Z-z[3])<=z[5] and r.Position.Y>=11 and r.Position.Y<=35 then inside=true end end;if not inside then last[p]=nil end\n                else last[p]=nil end\n                local count=0;for _ in pairs(v) do count=count+1 end\n                if count==#zones then Inventory.mission(p,'a03_explorer') end\n                local encoded=Http:JSONEncode({count=count,visited=v})\n                if p:GetAttribute('BR_MissionProgress')~=encoded then p:SetAttribute('BR_MissionProgress',encoded) end\n            end\n        end\n    end)\nend\nreturn table.freeze(M)\n",
+    "Missions.client.luau": "-- Local journal: server profile and progress are read-only; pinning is presentation only.\nlocal Players=game:GetService('Players');local Http=game:GetService('HttpService');local p=Players.LocalPlayer\nlocal gui=Instance.new('ScreenGui');gui.Name='BR_Missions';gui.ResetOnSpawn=false;gui.DisplayOrder=9;gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets;gui.Parent=p:WaitForChild('PlayerGui')\nlocal items={\n {'a03_extract','Principal','Primeira descoberta','Extraia uma propriedade em um núcleo.',15,4},\n {'first_activation','Principal','Cientista iniciante','Aplique uma propriedade na bancada e ative o cubo.',40,10},\n {'first_recipe','Pesquisa','Quebrando as leis da física','Aplique duas propriedades diferentes.',50,15},\n {'explore_beacon','Pesquisa','Terminal de pesquisa','Investigue o terminal do laboratório.',35,10},\n {'a03_explorer','Exploração','Explorador de VOLT CITY','Visite Praça Norte, Jardim Volt e Avenida Oeste.',80,25},\n {'a03_gravity','Habilidade','Domínio gravitacional','Eleve o cubo 8 studs com antigravidade pura.',65,20},\n {'a03_propulsion','Habilidade','Além dos limites','Mova o cubo 20 studs com propulsão pura.',65,20},\n {'combined_activation','Pesquisa','Ativação combinada','Ative uma receita dupla.',60,20},\n {'a03_duel','PvP opcional','Desafiante','Participe de uma rodada válida de duelo.',60,15},\n {'a03_secret','Secreta','Anomalia desconhecida','Investigue uma anomalia escondida na cidade.',90,30}}\nlocal function text(parent,content,size)\n local l=Instance.new('TextLabel');l.BackgroundTransparency=1;l.TextColor3=Color3.fromRGB(235,242,255);l.Font=Enum.Font.Gotham;l.TextSize=size;l.TextWrapped=true;l.TextXAlignment=Enum.TextXAlignment.Left;l.Text=content;l.Parent=parent;return l\nend\nlocal function button(parent,content)\n local b=Instance.new('TextButton');b.BackgroundColor3=Color3.fromRGB(27,57,85);b.TextColor3=Color3.fromRGB(231,249,255);b.Font=Enum.Font.GothamBold;b.TextSize=13;b.TextWrapped=true;b.Text=content;b.Parent=parent;return b\nend\nlocal function rounded(o) local c=Instance.new('UICorner');c.CornerRadius=UDim.new(0,9);c.Parent=o end\nlocal panel=Instance.new('Frame');panel.Name='Journal';panel.AnchorPoint=Vector2.new(.5,.5);panel.Position=UDim2.fromScale(.5,.5);panel.Size=UDim2.new(.92,0,.82,0);panel.BackgroundColor3=Color3.fromRGB(12,24,45);panel.Visible=false;panel.Parent=gui;rounded(panel)\nlocal cap=Instance.new('UISizeConstraint');cap.MaxSize=Vector2.new(520,530);cap.Parent=panel\nlocal header=text(panel,'MISSÕES / VOLT CITY',18);header.Position=UDim2.fromOffset(12,4);header.Size=UDim2.new(1,-100,0,40)\nlocal close=button(panel,'Fechar');close.Position=UDim2.new(1,-84,0,6);close.Size=UDim2.fromOffset(76,36);rounded(close)\nlocal scroll=Instance.new('ScrollingFrame');scroll.BackgroundTransparency=1;scroll.Position=UDim2.fromOffset(10,48);scroll.Size=UDim2.new(1,-20,1,-60);scroll.CanvasSize=UDim2.new();scroll.AutomaticCanvasSize=Enum.AutomaticSize.Y;scroll.ScrollBarThickness=4;scroll.Parent=panel\nlocal layout=Instance.new('UIListLayout');layout.Padding=UDim.new(0,6);layout.Parent=scroll\nlocal pin=text(gui,'',12);pin.AnchorPoint=Vector2.new(1,0);pin.Position=UDim2.new(1,-8,0,62);pin.Size=UDim2.new(.42,0,0,56);pin.BackgroundColor3=Color3.fromRGB(12,24,45);pin.BackgroundTransparency=.15;rounded(pin)\nlocal pinCap=Instance.new('UISizeConstraint');pinCap.MaxSize=Vector2.new(240,56);pinCap.Parent=pin\nlocal rows={};local selected=nil;local refresh\nfor _,q in ipairs(items) do\n local b=button(scroll,'');b.Size=UDim2.new(1,-6,0,69);rounded(b);rows[q[1]]=b;b.Activated:Connect(function() selected=q[1];panel.Visible=false;p:SetAttribute('BR_LocalMissionsOpen',false);p:SetAttribute('BR_LocalMissionPin',selected);if refresh then refresh() end end)\nend\nlocal daily=text(scroll,'Diárias: indisponíveis nesta alpha (persistência de produção desativada).',13);daily.Size=UDim2.new(1,-6,0,46)\nlocal function decode(k) local raw=p:GetAttribute(k);if type(raw)~='string' then return {} end;local ok,v=pcall(function() return Http:JSONDecode(raw) end);return ok and type(v)=='table' and v or {} end\nlocal function blocked() return p:GetAttribute('BR_LocalMenuOpen')==true or p:GetAttribute('BR_LocalInventoryOpen')==true or p:GetAttribute('BR_DuelMode')=='match' or p:GetAttribute('BR_DuelMode')=='queue' or p:GetAttribute('BR_Ragdoll')==true end\nrefresh=function()\n local inv=decode('BR_Inventory');local done=inv.completed or {};local data=decode('BR_MissionProgress');local active=nil\n for _,q in ipairs(items) do\n  local progress=q[1]=='a03_explorer' and (' ['..(done[q[1]] and 3 or (data.count or 0))..'/3]') or (done[q[1]] and ' [1/1]' or ' [0/1]')\n  rows[q[1]].Text=(done[q[1]] and '✓ ' or '')..q[2]..' · '..q[3]..progress..'\\n'..q[4]..'\\n+'..q[5]..' XP · +'..q[6]..' cr'\n  if not done[q[1]] and (selected==q[1] or not active) then active=q end\n end\n if blocked() then panel.Visible=false;p:SetAttribute('BR_LocalMissionsOpen',false) end\n pin.Visible=not blocked() and not panel.Visible and active~=nil and inv.completed~=nil\n pin.Text=active and ('  MISSÃO: '..active[3]..(active[1]=='a03_explorer' and (' · '..(data.count or 0)..'/3') or '')..'\\n  '..active[4]) or ''\nend\nclose.Activated:Connect(function() panel.Visible=false;p:SetAttribute('BR_LocalMissionsOpen',false);refresh() end)\np:GetAttributeChangedSignal('BR_LocalMissionToggle'):Connect(function() if not blocked() then panel.Visible=not panel.Visible;p:SetAttribute('BR_LocalMissionsOpen',panel.Visible);refresh() end end)\nfor _,k in ipairs({'BR_Inventory','BR_MissionProgress','BR_LocalMenuOpen','BR_LocalInventoryOpen','BR_DuelMode','BR_Ragdoll','BR_LocalMissionPin'}) do p:GetAttributeChangedSignal(k):Connect(refresh) end\nrefresh()\n"
+  },
+  "r03_replacement_sources": {
+    "Missions.client.luau": "-- R03 journal: read-only view of existing server-confirmed ledger. No reward remote.\nlocal Players=game:GetService(\"Players\")\nlocal Http=game:GetService(\"HttpService\")\nlocal shared=game:GetService(\"ReplicatedStorage\"):WaitForChild(\"BreakReality\")\nlocal catalog=require(shared:WaitForChild(\"QuestCatalogR03\"))\nlocal p=Players.LocalPlayer\nlocal gui=Instance.new(\"ScreenGui\");gui.Name=\"BR_Missions\";gui.ResetOnSpawn=false;gui.DisplayOrder=9;gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets;gui.Parent=p:WaitForChild(\"PlayerGui\")\nlocal items={}\nlocal english={first_discovery=\"Discover a property at a core.\",first_activation=\"Apply a property and activate your cube.\",explore_beacon=\"Investigate the laboratory terminal.\",first_recipe=\"Register a combination of two properties.\",combined_activation=\"Activate a valid combination.\"}\nfor _,q in ipairs(catalog) do if english[q.id] then table.insert(items,q) end end\nlocal function label(parent,content,size)\n    local l=Instance.new(\"TextLabel\");l.BackgroundTransparency=1;l.TextColor3=Color3.fromRGB(235,242,255);l.Font=Enum.Font.Gotham;l.TextSize=size;l.TextWrapped=true;l.TextXAlignment=Enum.TextXAlignment.Left;l.Text=content;l.Parent=parent;return l\nend\nlocal panel=Instance.new(\"Frame\");panel.Name=\"Journal\";panel.AnchorPoint=Vector2.new(.5,.5);panel.Position=UDim2.fromScale(.5,.5);panel.Size=UDim2.fromScale(.92,.82);panel.BackgroundColor3=Color3.fromRGB(12,24,45);panel.Visible=false;panel.Parent=gui\nlocal cap=Instance.new(\"UISizeConstraint\");cap.MaxSize=Vector2.new(520,530);cap.Parent=panel\nlocal corner=Instance.new(\"UICorner\");corner.Parent=panel\nlocal title=label(panel,\"QUEST JOURNAL / VOLT CITY\",18);title.Position=UDim2.fromOffset(12,4);title.Size=UDim2.new(1,-96,0,40)\nlocal close=Instance.new(\"TextButton\");close.Text=\"Close\";close.TextColor3=Color3.new(1,1,1);close.BackgroundColor3=Color3.fromRGB(27,57,85);close.Size=UDim2.fromOffset(70,36);close.Position=UDim2.new(1,-80,0,6);close.Parent=panel\nlocal scroll=Instance.new(\"ScrollingFrame\");scroll.BackgroundTransparency=1;scroll.Position=UDim2.fromOffset(10,48);scroll.Size=UDim2.new(1,-20,1,-60);scroll.CanvasSize=UDim2.new();scroll.AutomaticCanvasSize=Enum.AutomaticSize.Y;scroll.ScrollBarThickness=4;scroll.Parent=panel\nlocal list=Instance.new(\"UIListLayout\");list.Padding=UDim.new(0,6);list.Parent=scroll\nlocal rows={}\nfor _,q in ipairs(items) do local row=label(scroll,\"\",14);row.Size=UDim2.new(1,-6,0,76);rows[q.id]=row end\nlocal function blocked() return p:GetAttribute(\"BR_LocalMenuOpen\")==true or p:GetAttribute(\"BR_LocalInventoryOpen\")==true or p:GetAttribute(\"BR_DuelMode\")==\"match\" or p:GetAttribute(\"BR_DuelMode\")==\"queue\" or p:GetAttribute(\"BR_Ragdoll\")==true end\nlocal function refresh()\n    local raw=p:GetAttribute(\"BR_Inventory\");local ok,inv=pcall(function() return Http:JSONDecode(raw or \"{}\") end)\n    local done=ok and type(inv)==\"table\" and type(inv.completed)==\"table\" and inv.completed or {}\n    for _,q in ipairs(items) do rows[q.id].Text=(done[q.id] and \"CLAIMED\" or \"AVAILABLE\")..\"  /  \"..q.name..\"\\n\"..english[q.id]..\"\\n\"..q.xp..\" XP  ·  \"..q.credits..\" RC\" end\n    if blocked() then panel.Visible=false end\n    p:SetAttribute(\"BR_LocalMissionsOpen\",panel.Visible)\nend\nclose.Activated:Connect(function() panel.Visible=false;refresh() end)\np:GetAttributeChangedSignal(\"BR_LocalMissionToggle\"):Connect(function() if not blocked() then panel.Visible=not panel.Visible;refresh() end end)\nfor _,k in ipairs({\"BR_Inventory\",\"BR_LocalMenuOpen\",\"BR_LocalInventoryOpen\",\"BR_DuelMode\",\"BR_Ragdoll\"}) do p:GetAttributeChangedSignal(k):Connect(refresh) end\nrefresh()\n"
+  },
+  "r03_new_sources": {
+    "ArtLoaderR03.luau": "src/server/ArtLoaderR03.luau",
+    "ArtDataR03.luau": "src/server/ArtDataR03.luau",
+    "QuestCatalogR03.luau": "src/shared/QuestCatalogR03.luau"
+  }
+}

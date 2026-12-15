@@ -21,9 +21,11 @@ local Controls=require(shared:WaitForChild("ControlConfig"))
 local Guard=require(script.Parent:WaitForChild("ActionGuard"))
 local Registry=require(script.Parent:WaitForChild("InteractionRegistry"))
 local Regions=require(script.Parent:WaitForChild("RegionService"))
+local Mission=require(script.Parent:WaitForChild("Mission03"))
 local RANGE=Controls.RANGE.station
 local COOLDOWN = 2
 local MAX_STATIONS = C.STATION_COUNT
+require(script.Parent:WaitForChild("ArtLoaderR03")).validate()
 local old = workspace:FindFirstChild("BR_Prototype")
 if old then old:Destroy() end
 local world = Instance.new("Folder")

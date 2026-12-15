@@ -25,7 +25,7 @@ local order=0
 local function add(o,h)
     order+=1; o.LayoutOrder=order; o.Size=UDim2.new(1,-6,0,h); return o
 end
-local studio=add(U.label(scroll,"Studio","PLAY VOLTAGE!   /   ALPHA 02",13),24); studio.TextColor3=U.cyan
+local studio=add(U.label(scroll,"Studio","PLAY VOLTAGE!   /   ALPHA 03",13),24); studio.TextColor3=U.cyan
 local title=add(U.label(scroll,"Title","BREAK REALITY • logo R4 pendente",24),48); title.Font=Enum.Font.GothamBold
 local logo=Instance.new("ImageLabel");logo.Name="ApprovedLogo";logo.BackgroundTransparency=1;logo.ScaleType=Enum.ScaleType.Fit;logo.Parent=scroll;add(logo,116)
 local imageRegistry=shared:FindFirstChild("ART008_R3_Images")
@@ -79,6 +79,8 @@ local menu=U.button(nav,"OpenMenu","Menu",false); menu.Position=UDim2.new(0,4,0,
 local research=U.button(nav,"Research","Pesquisa ("..Controls.KEYS.inventory..")",true); research.Position=UDim2.new(1/3,3,0,4); research.Size=UDim2.new(1/3,-6,0,44)
 local guide=U.button(nav,"Guide","Guia",false); guide.Position=UDim2.new(2/3,3,0,4); guide.Size=UDim2.new(1/3,-7,0,44)
 research.Activated:Connect(function() player:SetAttribute("BR_LocalInventoryToggle",not player:GetAttribute("BR_LocalInventoryToggle")) end)
+local missions=U.button(nav,"Missions","Quests",false)
+missions.Activated:Connect(function() player:SetAttribute("BR_LocalMissionToggle",not player:GetAttribute("BR_LocalMissionToggle")) end)
 guide.Activated:Connect(function() player:SetAttribute("BR_LocalGuideToggle",not player:GetAttribute("BR_LocalGuideToggle")) end)
 -- ART008-R5: lower hotbar, actual P09 property-selection contract (one selection, not 3 equipped).
 local slots=Instance.new("Frame"); slots.Name="Properties"; slots.BackgroundTransparency=1; slots.AnchorPoint=Vector2.new(.5,1); slots.Parent=gui
@@ -149,8 +151,8 @@ local function resizeHUD()
     nav.AnchorPoint=Vector2.new(1,0);nav.Position=UDim2.new(1,-6,0,6)
     local nw=math.max(1,math.min(compact and 258 or 330,w-pw-18))
     nav.Size=UDim2.fromOffset(nw,50);navCap.MaxSize=Vector2.new(340,52)
-    for i,b in ipairs({menu,research,guide}) do
-        b.Position=UDim2.new((i-1)/3,3,0,3);b.Size=UDim2.new(1/3,-6,0,44);b.TextSize=narrow and 10 or 13
+    for i,b in ipairs({menu,research,guide,missions}) do
+        b.Position=UDim2.new((i-1)/4,2,0,3);b.Size=UDim2.new(1/4,-4,0,44);b.TextSize=narrow and 9 or 11
     end
     top.Position=UDim2.fromOffset(6,60);top.Size=UDim2.fromOffset(math.min(compact and 250 or 300,math.floor(w*.44)),compact and 72 or 88)
     limit.MaxSize=Vector2.new(320,100)
@@ -181,7 +183,8 @@ local function currentZone()
             return "SECTOR ZERO / "..id
         end
     end
-    return "SECTOR ZERO / TRÂNSITO"
+    if pos.X>300 and pos.Z>200 then return "APEX / DISTRITO" end
+    return "VOLT CITY / TRÂNSITO"
 end
 local Http=game:GetService("HttpService")
 local toastUntil=0

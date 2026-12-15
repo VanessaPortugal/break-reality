@@ -226,6 +226,7 @@ local function beginMatch(a,b)
     end
     prepare(m.a,"readyA"); prepare(m.b,"readyB")
 end
+local MissionInventory=require(script.Parent:WaitForChild("InventoryService"))
 local function scoreRound(m,result)
     local nextState=Rules.advance(m.round,m.sa,m.sb,result)
     m.sa,m.sb=nextState.a,nextState.b

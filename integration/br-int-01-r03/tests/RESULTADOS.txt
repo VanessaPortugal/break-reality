@@ -1,0 +1,15 @@
+test_base_recovery_package (__main__.TestR03.test_base_recovery_package) ... ok
+test_catalog (__main__.TestR03.test_catalog) ... ok
+test_glb_corruption_rejected (__main__.TestR03.test_glb_corruption_rejected) ... ok
+test_loader_gate (__main__.TestR03.test_loader_gate) ... ok
+test_original_data (__main__.TestR03.test_original_data) ... ok
+test_quest_ui_does_not_grant (__main__.TestR03.test_quest_ui_does_not_grant) ... ok
+test_registry_fails_closed (__main__.TestR03.test_registry_fails_closed) ... ok
+test_registry_gate_before_file_access (__main__.TestR03.test_registry_gate_before_file_access) ... ok
+test_registry_missing_perms (__main__.TestR03.test_registry_missing_perms) ... ok
+test_strict_anchor (__main__.TestR03.test_strict_anchor) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.036s
+
+OK

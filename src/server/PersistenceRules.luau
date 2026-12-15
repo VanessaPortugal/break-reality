@@ -10,7 +10,7 @@ D.STORE="BR_Profiles_v1"
 D.LIVE_ENABLED=false -- explicit release gate; Studio ALWAYS uses isolated memory.
 local properties={Elasticity=true,Antigravity=true,Propulsion=true}
 local recipes={["Antigravity+Elasticity"]={"Antigravity","Elasticity"},["Elasticity+Propulsion"]={"Elasticity","Propulsion"},["Antigravity+Propulsion"]={"Antigravity","Propulsion"}}
-local rewards={first_discovery={20,5},first_activation={40,10},explore_beacon={35,10},first_recipe={50,15},combined_activation={60,20}}
+local rewards={first_discovery={20,5},first_activation={40,10},explore_beacon={35,10},first_recipe={50,15},combined_activation={60,20},a03_extract={15,4},a03_explorer={80,25},a03_gravity={65,20},a03_propulsion={65,20},a03_duel={60,15},a03_secret={90,30}}
 function D.integer(n)
     return type(n)=="number" and n>=0 and n<=9007199254740991 and n%1==0
 end

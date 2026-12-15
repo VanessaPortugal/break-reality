@@ -1,0 +1,83 @@
+{
+  "low": {
+    "clock": 18.0,
+    "brightness": 1.7,
+    "ambient": [
+      103,
+      112,
+      137
+    ],
+    "outdoor": [
+      135,
+      141,
+      160
+    ],
+    "bloom": 0.32,
+    "bloomSize": 28,
+    "threshold": 0.92,
+    "density": 0.13,
+    "haze": 0.3,
+    "lights": 0,
+    "range": 0,
+    "motion": false,
+    "droplets": 0,
+    "particles": 0,
+    "tick": 0.1,
+    "lightGain": 1.0,
+    "exposure": 0.02
+  },
+  "medium": {
+    "clock": 19.0,
+    "brightness": 1.9,
+    "ambient": [
+      82,
+      91,
+      124
+    ],
+    "outdoor": [
+      111,
+      122,
+      154
+    ],
+    "bloom": 0.72,
+    "bloomSize": 48,
+    "threshold": 0.82,
+    "density": 0.19,
+    "haze": 0.65,
+    "lights": 8,
+    "range": 85,
+    "motion": true,
+    "droplets": 1,
+    "particles": 2,
+    "tick": 0.05,
+    "lightGain": 1.15,
+    "exposure": 0.06
+  },
+  "high": {
+    "clock": 19.2,
+    "brightness": 2,
+    "ambient": [
+      76,
+      85,
+      120
+    ],
+    "outdoor": [
+      105,
+      116,
+      150
+    ],
+    "bloom": 1.0,
+    "bloomSize": 64,
+    "threshold": 0.75,
+    "density": 0.22,
+    "haze": 0.85,
+    "lights": 14,
+    "range": 140,
+    "motion": true,
+    "droplets": 2,
+    "particles": 4,
+    "tick": 0.033,
+    "lightGain": 1.45,
+    "exposure": 0.09
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "status": "QA_HYPOTHESIS_NOT_ENGINE_VALIDATED",
+  "district_revision": "BR008 R02",
+  "source_manifest_sha256": "1662a386d6db014bc3b22a9d71163ec1f8125c0cfc5d0c971af009c61076f3d4",
+  "translation": [
+    0,
+    12,
+    -352
+  ],
+  "yaw": 0,
+  "scale": 1,
+  "world_extent": [
+    [
+      -56,
+      11.35,
+      -464
+    ],
+    [
+      88,
+      51.58823928833008,
+      -272
+    ]
+  ],
+  "seam": {
+    "z": -272,
+    "existing_spawn_floor": 12,
+    "district_plaza_floor": 12.35
+  },
+  "core_anchors_preserved": {
+    "lab": [
+      0,
+      16,
+      0
+    ],
+    "train": [
+      -160,
+      16,
+      -112
+    ],
+    "arena": [
+      -160,
+      16,
+      32
+    ],
+    "arena_half": 20,
+    "spawn": [
+      0,
+      12.5,
+      -245
+    ]
+  },
+  "notes": "No claim of continuous navigation before engine validation; no artificial zoom cap."
+}
