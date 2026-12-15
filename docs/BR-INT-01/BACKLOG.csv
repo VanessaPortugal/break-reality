@@ -1,0 +1,12 @@
+﻿id;severidade;responsavel;tarefa;aceite;dependencias;status
+INT-01;P0;Programação;Fixar base real e preservar histórico;Hash/branch e comparação Alpha03 vs PR13;nenhum;PENDENTE
+ART-01;P0;Arte;Entregar registro de malhas BR008/R4;"18 IDs internos e hashes; IDs Roblox comprovados ou bloqueio";nenhum;PENDENTE
+INT-02;P0;Programação;Adaptador arte real fail-closed;"121 placements/581 colliders; sem fallback";INT-01,ART-01;PENDENTE
+WORLD-01;P1;Programação + Arte;Terreno e rotas contínuas;"Percurso spawn-lab-treino; migração recovery";INT-02;PENDENTE
+UI-01;P1;Programação + Arte;BR009 integrado e localizado;"HUD sem sobreposição; seis ícones e estado real";INT-01,ART-01;PENDENTE
+PORTAL-01;P1;Programação;Portais e retorno seguro;Validação servidor, recuperação, fila PvP preservada;WORLD-01;PENDENTE
+GDD-01;P1;Direção;Ratificar regras propostas;Raridade, respawn, recompensa e missões;nenhum;PENDENTE
+CRYSTAL-01;P1;Programação;Coleta e coleção;Recompensa idempotente, sessão em memória;WORLD-01,GDD-01;PENDENTE
+QUEST-01;P1;Programação;Missões conectadas a eventos;Progresso servidor e recompensa única;CRYSTAL-01,GDD-01;PENDENTE
+QA-01;P0;QA;Validar build cumulativa;Hash, relatório préflight, Studio e evidências;INT-02,WORLD-01,UI-01,PORTAL-01,CRYSTAL-01,QUEST-01;PENDENTE
+EXP-01;P2;Arte + Programação;Expandir regiões conforme referência;Só após integração da base validada;QA-01;PENDENTE
