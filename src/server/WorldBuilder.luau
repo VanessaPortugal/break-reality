@@ -10,6 +10,7 @@ local W={}
 local Guard=require(script.Parent:WaitForChild("ActionGuard"))
 local GUARD="BR_WalkBarrier"
 local Layout=require(script.Parent:WaitForChild("Alpha02Layout"))
+local City=require(script.Parent:WaitForChild("City03"))
 local function collider(parent,name,size,cf,guard)
     local p=Instance.new("Part");p.Name=name;p.Size=size;p.CFrame=cf
     p.Anchored=true;p.Transparency=1;p.CanCollide=true;p.CanTouch=false;p.CanQuery=true;p.CastShadow=false
@@ -33,15 +34,16 @@ function W.build(world)
     for _,o in ipairs(Layout.obstacles) do
         collider(structural,"ArtCollider_"..o[1],Vector3.new(o[5],o[6],o[7]),CFrame.new(o[2],o[3],o[4]),true)
     end
-    Lighting.ClockTime=15.2;Lighting.Brightness=2.3;Lighting.ExposureCompensation=.05
-    Lighting.Ambient=Color3.fromRGB(96,111,153);Lighting.OutdoorAmbient=Color3.fromRGB(147,158,181)
+    Lighting.ClockTime=15.2;Lighting.Brightness=1.75;Lighting.ExposureCompensation=-.12
+    Lighting.Ambient=Color3.fromRGB(91,98,117);Lighting.OutdoorAmbient=Color3.fromRGB(135,143,159)
     Lighting.EnvironmentDiffuseScale=.55;Lighting.EnvironmentSpecularScale=.75;Lighting.GlobalShadows=true
-    local a=Instance.new("Atmosphere");a.Name="BR_R5Atmosphere";a.Density=.18;a.Offset=.08;a.Color=Color3.fromRGB(198,222,255);a.Decay=Color3.fromRGB(111,141,189);a.Haze=.65;a.Glare=.1;a.Parent=Lighting
+    local a=Instance.new("Atmosphere");a.Name="BR_R5Atmosphere";a.Density=.12;a.Offset=.05;a.Color=Color3.fromRGB(198,222,255);a.Decay=Color3.fromRGB(111,141,189);a.Haze=.65;a.Glare=.1;a.Parent=Lighting
     local baseplate=workspace:FindFirstChild("Baseplate")
     if baseplate and baseplate:IsA("BasePart") then baseplate.CanCollide=false;baseplate.CanTouch=false;baseplate.CanQuery=false;baseplate.Transparency=1 end
     local defaultSpawn=workspace:FindFirstChild("SpawnLocation")
     if defaultSpawn and defaultSpawn:IsA("SpawnLocation") then defaultSpawn.Enabled=false end
     assert(floors.SPAWN and floors.LAB and floors.TRAIN,"missing gameplay floors")
+    City.build(world,world:FindFirstChild("BR_Alpha02Prepared"),Layout)
     return floors
 end
 -- Called after Ragdoll/Arena register their collision groups.
@@ -63,7 +65,7 @@ function W.startRecovery(spawn,blocked)
                 local root=char and char:FindFirstChild("HumanoidRootPart")
                 if root and root:IsA("BasePart") and hum and hum.Health>0 and not root.Anchored then
                     local p=root.Position
-                    if C.outsideWorld(p.X,p.Y,p.Z) or not Layout.contains(p.X,p.Z,8) then
+                    if C.outsideWorld(p.X,p.Y,p.Z) then
                         local ok,err=pcall(function()
                             local h=hum.HipHeight+root.Size.Y/2+1
                             if not C.finite(h) then h=5 end

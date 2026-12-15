@@ -60,6 +60,11 @@ function Inventory.activated(player,key)
     local s=active(player)
     if s and Rules.activated(s,key) then sync(player,s); status(player,"Desafio concluído! Recompensas recebidas.") end
 end
+function Inventory.mission(player,id)
+    local s=active(player)
+    if s and Rules.mission(s,id) then sync(player,s);status(player,"Desafio concluído! Missão e recompensa registradas.");return true end
+    return false
+end
 -- Detached copy for trusted diagnostics; never exposed as a client grant.
 function Inventory.export(player)
     local s=active(player)

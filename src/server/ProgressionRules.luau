@@ -3,7 +3,7 @@ local R = {}
 R.VERSION = 1
 R.PROPERTIES = table.freeze({"Elasticity","Antigravity","Propulsion"})
 R.RECIPES = table.freeze({"Antigravity+Elasticity","Elasticity+Propulsion","Antigravity+Propulsion"})
-R.CHALLENGES = table.freeze({"first_discovery","first_activation","explore_beacon","first_recipe","combined_activation"})
+R.CHALLENGES = table.freeze({"first_discovery","first_activation","explore_beacon","first_recipe","combined_activation","a03_extract","a03_explorer","a03_gravity","a03_propulsion","a03_duel","a03_secret"})
 local propertySet = {Elasticity=true,Antigravity=true,Propulsion=true}
 local recipeParts = {
     ["Antigravity+Elasticity"]={"Antigravity","Elasticity"},
@@ -15,6 +15,12 @@ local rewards = {
     first_activation={xp=40,credits=10,unlock="Antigravity"},
     explore_beacon={xp=35,credits=10,unlock="Propulsion"},
     first_recipe={xp=50,credits=15},
+    a03_extract={xp=15,credits=4},
+    a03_explorer={xp=80,credits=25},
+    a03_gravity={xp=65,credits=20},
+    a03_propulsion={xp=65,credits=20},
+    a03_duel={xp=60,credits=15},
+    a03_secret={xp=90,credits=30},
     combined_activation={xp=60,credits=20},
 }
 function R.new()
@@ -83,6 +89,11 @@ function R.activated(s,key)
     local combined=recipeParts[key] and complete(s,"combined_activation")
     if first or combined then return changed(s) end
     return false
+end
+local missionIds={a03_extract=true,a03_explorer=true,a03_gravity=true,a03_propulsion=true,a03_duel=true,a03_secret=true}
+function R.mission(s,id)
+    if type(id)~="string" or not missionIds[id] or not complete(s,id) then return false end
+    return changed(s)
 end
 local function copyMap(source)
     local result={}

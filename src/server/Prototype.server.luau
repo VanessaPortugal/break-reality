@@ -21,6 +21,7 @@ local Controls=require(shared:WaitForChild("ControlConfig"))
 local Guard=require(script.Parent:WaitForChild("ActionGuard"))
 local Registry=require(script.Parent:WaitForChild("InteractionRegistry"))
 local Regions=require(script.Parent:WaitForChild("RegionService"))
+local Mission=require(script.Parent:WaitForChild("Mission03"))
 local RANGE=Controls.RANGE.station
 local COOLDOWN = 2
 local MAX_STATIONS = C.STATION_COUNT
@@ -170,6 +171,7 @@ for i, id in ipairs(sourceIds) do
         msg(player, "Propriedade extraída. Vá à sua bancada.")
         visualEvent(player,"extraction",id,p,nil)
         tutorial(player,state,"extract")
+        Inventory.mission(player,"a03_extract")
     end)
 end
 part("ElevatedTarget", Vector3.new(12, 1, 12), Vector3.new(C.TARGET.x,C.TARGET.y,C.TARGET.z), Color3.fromRGB(77, 128, 140), true)
@@ -247,6 +249,7 @@ local function setup(player)
         end
         cube:SetAttribute("BR_EffectPulse",(cube:GetAttribute("BR_EffectPulse") or 0)+1)
         Inventory.activated(actor,Combinations.key(state.applied))
+        Mission.activation(actor,state,Combinations.key(state.applied))
         tutorial(actor,state,"activate")
         msg(actor, "Efeito ativado: " .. recipe.label)
     end)
@@ -331,5 +334,6 @@ end, function(player) return Arena.isEngaged(player) or not Inventory.ready(play
 Arena.start(world, function(player) return Impact.isActive(player) or not Inventory.ready(player) end,Impact.isActive)
 Guard.start(function(p) return Impact.isActive(p) or Arena.isDown(p) end,Arena.isActive)
 Regions.start(world)
+Mission.start(world,Inventory,Guard,function(player) return Impact.isActive(player) or Arena.isEngaged(player) end)
 World.finalizeCollisionGroups()
 World.startRecovery(spawn,function(player) return Impact.isActive(player) or Arena.isActive(player) end)
