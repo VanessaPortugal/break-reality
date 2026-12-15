@@ -1,0 +1,1 @@
+BLOCKED_COMPILER: luau-compile not installed; official compile NOT_RUN

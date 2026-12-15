@@ -85,9 +85,12 @@ local function physical(parent,name,c,origin)
         local size
         if c.axis=="x" then surface=surface*CFrame.Angles(0,0,math.atan2(dy,dx));size=Vector3.new(math.sqrt(dx*dx+dy*dy),thickness,dz)
         else surface=surface*CFrame.Angles(-math.atan2(dy,dz),0,0);size=Vector3.new(dx,thickness,math.sqrt(dz*dz+dy*dy)) end
-        return box(parent,name,size,origin*surface*CFrame.new(0,-thickness/2,0))
+        local p=box(parent,name,size,origin*surface*CFrame.new(0,-thickness/2,0));p:SetAttribute("BR_WalkFloor",true);return p
     end
-    return box(parent,name,V(c.size),origin*CFrame.new(V(c.center))*CFrame.Angles(0,math.rad(c.yaw or 0),0))
+    local p=box(parent,name,V(c.size),origin*CFrame.new(V(c.center))*CFrame.Angles(0,math.rad(c.yaw or 0),0))
+    -- Thin horizontal surfaces only; walls and props are not checkpoints.
+    if c.size[2]<=1 and c.size[1]>=2 and c.size[3]>=2 then p:SetAttribute("BR_WalkFloor",true) end
+    return p
 end
 function A.mount(world)
     ensure(not world:FindFirstChild("BR008_Integrated"),"District already mounted")
@@ -128,11 +131,27 @@ function A.mount(world)
 end
 -- Region envelope is bounded by the actual BR008 source. Fall-Y protection remains in WorldConfig.
 -- Seam at z=-272 matches the existing Alpha02 spawn slab. Engine validation is still required.
+-- Precomputed actual horizontal collider footprints, not a bounding rectangle.
+local walkRects={}
+for _,s in pairs(data.models) do
+    local angle=math.rad(s.yaw or 0);local co,si=math.cos(angle),math.sin(angle)
+    for _,c in ipairs(s.colliders) do
+        local cx,cz,w,d
+        if c.type=="ramp" then cx=(c.x[1]+c.x[2])/2;cz=(c.z[1]+c.z[2])/2;w=math.abs(c.x[2]-c.x[1]);d=math.abs(c.z[2]-c.z[1])
+        elseif c.size and c.size[2]<=1 and c.size[1]>=2 and c.size[3]>=2 then cx=c.center[1];cz=c.center[3];w=c.size[1];d=c.size[3] end
+        if w and w>0 and d>0 then
+            local a=angle+math.rad(c.yaw or 0)
+            table.insert(walkRects,{offset.X+s.position[1]+co*cx+si*cz,offset.Z+s.position[3]-si*cx+co*cz,w/2,d/2,math.cos(a),math.sin(a)})
+        end
+    end
+end
 function A.contains(x,z,margin)
     margin=margin or 0
-    local function rect(x0,x1,z0,z1)
-        return x>=x0-margin and x<=x1+margin and z>=z0-margin and z<=z1+margin
+    if x< -56-margin or x>88+margin or z< -464-margin or z> -272+margin then return false end
+    for _,r in ipairs(walkRects) do
+        local dx,dz=x-r[1],z-r[2]
+        if math.abs(r[5]*dx-r[6]*dz)<=r[3]+margin and math.abs(r[6]*dx+r[5]*dz)<=r[4]+margin then return true end
     end
-    return rect(-40,40,-464,-352) or rect(-56,56,-352,-272) or rect(56,88,-330,-286)
+    return false
 end
 return table.freeze(A)

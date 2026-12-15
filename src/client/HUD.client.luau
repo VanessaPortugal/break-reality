@@ -1,270 +1,3111 @@
--- ART003 shell. Menu and loading are client presentation only; gameplay continues on server.
+-- BR009 R01: isolated replacement of P09 HUD only. No server authority changes.
 local Players=game:GetService("Players")
-local ReplicatedStorage=game:GetService("ReplicatedStorage")
-local UserInputService=game:GetService("UserInputService")
-local player=Players.LocalPlayer
-local shared=ReplicatedStorage:WaitForChild("BreakReality")
-local P=require(shared:WaitForChild("PresentationRules"))
-local preferenceRemote=shared:WaitForChild("BR_InventoryAction")
-local U=require(shared:WaitForChild("PresentationUI"))
-local C=require(shared:WaitForChild("WorldConfig"))
-local Controls=require(shared:WaitForChild("ControlConfig"))
-local gui=Instance.new("ScreenGui"); gui.Name="BR_HUD"; gui.ResetOnSpawn=false; gui.DisplayOrder=3
-gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets; gui.ClipToDeviceSafeArea=true
-gui.Parent=player:WaitForChild("PlayerGui")
-local overlay=Instance.new("Frame"); overlay.Name="MenuOverlay"; overlay.Size=UDim2.fromScale(1,1)
-overlay.BackgroundColor3=U.bg; overlay.BackgroundTransparency=.08; overlay.BorderSizePixel=0; overlay.Active=true; overlay.Parent=gui
-local card=U.panelFrame(overlay,"Menu")
-card.AnchorPoint=Vector2.new(.5,.5); card.Position=UDim2.fromScale(.5,.5); card.Size=UDim2.new(.94,0,.94,0)
-local cap=Instance.new("UISizeConstraint"); cap.MaxSize=Vector2.new(520,500); cap.Parent=card
-local scroll=Instance.new("ScrollingFrame"); scroll.Name="MenuContent"; scroll.Size=UDim2.new(1,-24,1,-24)
-scroll.Position=UDim2.fromOffset(12,12); scroll.BackgroundTransparency=1; scroll.BorderSizePixel=0
-scroll.CanvasSize=UDim2.new(); scroll.AutomaticCanvasSize=Enum.AutomaticSize.Y; scroll.ScrollBarThickness=4; scroll.Parent=card
-local list=Instance.new("UIListLayout"); list.Padding=UDim.new(0,8); list.SortOrder=Enum.SortOrder.LayoutOrder; list.Parent=scroll
-local order=0
-local function add(o,h)
-    order+=1; o.LayoutOrder=order; o.Size=UDim2.new(1,-6,0,h); return o
-end
-local studio=add(U.label(scroll,"Studio","PLAY VOLTAGE!   /   ALPHA 03",13),24); studio.TextColor3=U.cyan
-local title=add(U.label(scroll,"Title","BREAK REALITY • logo R4 pendente",24),48); title.Font=Enum.Font.GothamBold
-local logo=Instance.new("ImageLabel");logo.Name="ApprovedLogo";logo.BackgroundTransparency=1;logo.ScaleType=Enum.ScaleType.Fit;logo.Parent=scroll;add(logo,116)
-local imageRegistry=shared:FindFirstChild("ART008_R3_Images")
-local logoAsset=imageRegistry and imageRegistry:FindFirstChild("Logo")
-local hasLogo=logoAsset and logoAsset:IsA("StringValue") and logoAsset.Value:match("^rbxassetid://%d+$")
-logo.Visible=hasLogo~=nil and hasLogo~=false;title.Visible=not logo.Visible
-if hasLogo then logo.Image=logoAsset.Value else warn("[BR ALPHA02 ART] Logo.png not registered; menu uses labeled text only.") end
-local subtitle=add(U.label(scroll,"Subtitle","Preparando Alpha 02…",16),50)
-local enter=add(U.button(scroll,"Continue","Continuar",true),48)
-local settings=add(U.button(scroll,"Settings","Configurações",false),48)
-local help=add(U.button(scroll,"Help","Como jogar",false),48)
-local quality=add(U.button(scroll,"Quality","Qualidade: baixa (K)",false),48)
-local motion=add(U.button(scroll,"Motion","Movimento reduzido: desligado",false),48)
-local helpText=add(U.label(scroll,"HelpText","Explore os núcleos coloridos. E: extrair/aplicar; F: ativar; R: reiniciar. B: inventário; M: menu; K: gráficos. I/O: zoom nativo. No controle: X interage, Y ativa; Select navega na interface. No toque, use os prompts e botões. Arena voluntária no spawn: Q/G/L ou botões para poder, impacto e saída.",14),150)
-local back=add(U.button(scroll,"Back","Voltar",false),48)
-local loaded=false; local page="loading"
-local function reduced() return player:GetAttribute("BR_LocalReducedMotion")==true end
-local function show(which)
-    page=which
-    overlay.Visible=which~="closed"
-    player:SetAttribute("BR_LocalMenuOpen",overlay.Visible)
-    subtitle.Text=which=="loading" and "Aguardando mundo e dados de pesquisa…" or (which=="settings" and "Preferências temporárias • sem impacto nas regras" or "Alpha fechada • progresso temporário por servidor.")
-    enter.Visible=which=="home"; settings.Visible=which=="home"; help.Visible=which=="home"
-    quality.Visible=which=="settings"; motion.Visible=which=="settings"; helpText.Visible=which=="help"; back.Visible=which=="settings" or which=="help"
-    if overlay.Visible then scroll.CanvasPosition=Vector2.zero; U.animate(card,reduced()) end
-end
-local function preferences()
-    local q=player:GetAttribute("BR_LocalQuality")
-    quality.Text="Qualidade: "..(q=="high" and "alta" or (q=="medium" and "média" or "baixa")).." (K)"
-    motion.Text="Movimento reduzido: "..(reduced() and "ligado" or "desligado")
-end
-quality.Activated:Connect(function() preferenceRemote:FireServer("preference","quality",P.nextQuality(player:GetAttribute("BR_LocalQuality") or "low")) end)
-motion.Activated:Connect(function() preferenceRemote:FireServer("preference","reducedMotion",not reduced()) end)
-player:GetAttributeChangedSignal("BR_LocalQuality"):Connect(preferences)
-player:GetAttributeChangedSignal("BR_LocalReducedMotion"):Connect(preferences)
-enter.Activated:Connect(function() if loaded then show("closed") end end)
-settings.Activated:Connect(function() show("settings") end)
-help.Activated:Connect(function() show("help") end)
-back.Activated:Connect(function() show("home") end)
-local top=U.panelFrame(gui,"Telemetry"); top.Position=UDim2.fromOffset(8,64); top.Size=UDim2.new(.94,0,0,116)
-local limit=Instance.new("UISizeConstraint"); limit.MaxSize=Vector2.new(440,116); limit.Parent=top
-local zone=U.label(top,"Zone","SECTOR ZERO",14); zone.TextColor3=U.cyan
-zone.Position=UDim2.fromOffset(10,3); zone.Size=UDim2.new(1,-20,0,24)
-local selected=U.label(top,"Selection","",13); selected.Position=UDim2.fromOffset(10,27); selected.Size=UDim2.new(1,-20,0,50)
-local feedback=U.label(top,"Feedback","",13); feedback.Position=UDim2.fromOffset(10,78); feedback.Size=UDim2.new(1,-20,0,34)
-local navGui=Instance.new("ScreenGui"); navGui.Name="BR_Navigation"; navGui.ResetOnSpawn=false; navGui.DisplayOrder=7
-navGui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets; navGui.ClipToDeviceSafeArea=true; navGui.Parent=gui.Parent
-local nav=U.panelFrame(navGui,"Navigation"); nav.AnchorPoint=Vector2.new(.5,0); nav.Position=UDim2.new(.5,0,0,6); nav.Size=UDim2.new(.94,0,0,52)
-local navCap=Instance.new("UISizeConstraint"); navCap.MaxSize=Vector2.new(340,52); navCap.Parent=nav
-local menu=U.button(nav,"OpenMenu","Menu",false); menu.Position=UDim2.new(0,4,0,4); menu.Size=UDim2.new(1/3,-7,0,44)
-local research=U.button(nav,"Research","Pesquisa ("..Controls.KEYS.inventory..")",true); research.Position=UDim2.new(1/3,3,0,4); research.Size=UDim2.new(1/3,-6,0,44)
-local guide=U.button(nav,"Guide","Guia",false); guide.Position=UDim2.new(2/3,3,0,4); guide.Size=UDim2.new(1/3,-7,0,44)
-research.Activated:Connect(function() player:SetAttribute("BR_LocalInventoryToggle",not player:GetAttribute("BR_LocalInventoryToggle")) end)
-local missions=U.button(nav,"Missions","Quests",false)
-missions.Activated:Connect(function() player:SetAttribute("BR_LocalMissionToggle",not player:GetAttribute("BR_LocalMissionToggle")) end)
-guide.Activated:Connect(function() player:SetAttribute("BR_LocalGuideToggle",not player:GetAttribute("BR_LocalGuideToggle")) end)
--- ART008-R5: lower hotbar, actual P09 property-selection contract (one selection, not 3 equipped).
-local slots=Instance.new("Frame"); slots.Name="Properties"; slots.BackgroundTransparency=1; slots.AnchorPoint=Vector2.new(.5,1); slots.Parent=gui
-local slotViews={}
-local inv=nil
-local function gradient(o,a,b)
-    local g=Instance.new("UIGradient");g.Color=ColorSequence.new(a,b);g.Rotation=90;g.Parent=o;return g
-end
-local function stroke(o,c,t)
-    local u=Instance.new("UIStroke");u.Color=c;u.Thickness=t;u.ApplyStrokeMode=Enum.ApplyStrokeMode.Border;u.Parent=o;return u
-end
-local function titleText(parent,name,txt,sz)
-    local t=U.label(parent,name,txt,sz);t.TextXAlignment=Enum.TextXAlignment.Center;t.Font=Enum.Font.GothamBold;return t
-end
-local keys={"","",""}
-local function equip(id)
-    if not loaded or page~="closed" or player:GetAttribute("BR_LocalInventoryOpen")==true or not P.canOpen(player:GetAttribute("BR_DuelMode"),player:GetAttribute("BR_Ragdoll")) then return end
-    if inv and inv.discovered[id]==true and player:GetAttribute("BR_SelectedKey")~=id then preferenceRemote:FireServer("equip",id) end
-end
-for i,id in ipairs(P.PROPERTIES) do
-    local f=Instance.new("TextButton");f.Name=id;f.Text="";f.AutoButtonColor=false;f.Selectable=true;f.BackgroundColor3=Color3.fromRGB(19,35,65);f.BorderSizePixel=0;f.Parent=slots;U.corner(f)
-    gradient(f,Color3.fromRGB(255,255,255),Color3.fromRGB(93,126,175))
-    local edge=stroke(f,Color3.fromRGB(128,164,203),1.4)
-    local halo=Instance.new("Frame");halo.Name="Halo";halo.BackgroundTransparency=1;halo.Size=UDim2.new(1,8,1,8);halo.Position=UDim2.fromOffset(-4,-4);halo.ZIndex=1;halo.Parent=f;U.corner(halo);local glow=stroke(halo,Color3.fromRGB(44,232,255),3);glow.Transparency=.68;halo.Visible=false
-    local gem=U.icon(f,id);gem.Position=UDim2.fromScale(.14,.10);gem.Size=UDim2.fromScale(.72,.65)
-    local k=titleText(f,"Key",keys[i],13);k.BackgroundTransparency=0;k.BackgroundColor3=Color3.fromRGB(11,23,45);k.Size=UDim2.fromOffset(22,22);k.Position=UDim2.fromOffset(-4,-5);U.corner(k);stroke(k,Color3.fromRGB(134,179,225),1)
-    local name=titleText(f,"Name",({"ELAS","ANTI","PROP"})[i],11);name.Position=UDim2.fromScale(.02,.76);name.Size=UDim2.fromScale(.96,.18)
-    local state=titleText(f,"State","",10);state.Size=UDim2.new(1,0,0,15);state.Position=UDim2.new(0,0,1,3)
-    local mark=Instance.new("Frame");mark.Name="SelectedMark";mark.AnchorPoint=Vector2.new(.5,.5);mark.Position=UDim2.new(.5,0,1,0);mark.Size=UDim2.fromOffset(9,9);mark.Rotation=45;mark.BackgroundColor3=Color3.fromRGB(50,236,255);mark.BorderSizePixel=0;mark.Visible=false;mark.Parent=f
-    local shade=Instance.new("Frame");shade.BackgroundColor3=Color3.fromRGB(5,11,27);shade.BackgroundTransparency=.22;shade.Size=UDim2.fromScale(1,1);shade.Visible=false;shade.ZIndex=5;shade.Parent=f;U.corner(shade)
-    local timer=titleText(shade,"Timer","",18);timer.Size=UDim2.fromScale(1,1);timer.ZIndex=6
-    f.Activated:Connect(function() equip(id) end)
-    slotViews[id]={f=f,edge=edge,halo=halo,gem=gem,k=k,name=name,state=state,mark=mark,shade=shade,timer=timer}
-end
--- Click/touch/gamepad selection only; native number keys remain untouched.
--- Level/XP and research credits: only authoritative P09 inventory values.
-local profile=U.panelFrame(gui,"ResearchProfile");profile.AnchorPoint=Vector2.new(0,1)
-local avatar=Instance.new("ImageLabel");avatar.Name="Avatar";avatar.BackgroundColor3=Color3.fromRGB(15,31,58);avatar.Size=UDim2.fromOffset(44,44);avatar.Position=UDim2.fromOffset(4,4);avatar.Parent=profile;U.corner(avatar);stroke(avatar,U.cyan,1.5)
-local lv=U.label(profile,"Level","Nível —",14);lv.Position=UDim2.fromOffset(54,5);lv.Size=UDim2.new(1,-60,0,22);lv.Font=Enum.Font.GothamBold
-local xpTrack=Instance.new("Frame");xpTrack.BackgroundColor3=Color3.fromRGB(7,20,43);xpTrack.Position=UDim2.fromOffset(54,31);xpTrack.Size=UDim2.new(1,-63,0,10);xpTrack.Parent=profile;U.corner(xpTrack)
-local xpFill=Instance.new("Frame");xpFill.BackgroundColor3=Color3.fromRGB(255,255,255);xpFill.BorderSizePixel=0;xpFill.Size=UDim2.fromScale(0,1);xpFill.Parent=xpTrack;U.corner(xpFill);gradient(xpFill,Color3.fromRGB(42,176,255),Color3.fromRGB(235,101,238)).Rotation=0
-local xpLabel=U.label(profile,"XP","",10);xpLabel.Position=UDim2.fromOffset(54,42);xpLabel.Size=UDim2.new(1,-58,0,14)
-local credits=U.panelFrame(gui,"ResearchCredits");credits.AnchorPoint=Vector2.new(1,0);credits.Size=UDim2.fromOffset(176,38)
-local cr=U.label(credits,"Credits","Pesquisa: —",14);cr.Position=UDim2.fromOffset(12,0);cr.Size=UDim2.new(1,-20,1,0);cr.TextColor3=U.amber;cr.Font=Enum.Font.GothamBold
--- No hard-coded asset id. Roblox resolves player thumbnail itself.
-task.spawn(function() local ok,content=pcall(function() return Players:GetUserThumbnailAsync(player.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size100x100) end);if ok and avatar.Parent then avatar.Image=content end end)
-local function resizeHUD()
-    local w,h=gui.AbsoluteSize.X,gui.AbsoluteSize.Y
-    if w<1 or h<1 then return end
-    local touch=UserInputService.PreferredInput==Enum.PreferredInput.Touch
-    local compact=touch or w<900 or h<530
-    local narrow=w<450
-    local size=compact and math.clamp(math.floor(w*.075),44,52) or 66
-    local gap=compact and 7 or 10
-    slots.Size=UDim2.fromOffset(size*3+gap*2,size+18)
-    slots.Position=UDim2.new(.5,0,1,(touch and narrow) and -94 or -12)
-    for i,id in ipairs(P.PROPERTIES) do
-        local v=slotViews[id];v.f.Position=UDim2.fromOffset((i-1)*(size+gap),0);v.f.Size=UDim2.fromOffset(size,size)
-        v.k.Visible=false;v.name.TextSize=compact and 9 or 11;v.state.TextSize=compact and 9 or 10
-    end
-    -- Profile stays in the upper safe inset, never above the native thumbstick.
-    local pw=narrow and math.floor(w*.37) or (compact and 146 or 206)
-    profile.AnchorPoint=Vector2.zero;profile.Position=UDim2.fromOffset(6,6);profile.Size=UDim2.fromOffset(pw,48)
-    avatar.Size=UDim2.fromOffset(32,32);avatar.Position=UDim2.fromOffset(4,6)
-    lv.Position=UDim2.fromOffset(40,3);lv.Size=UDim2.new(1,-44,0,16);lv.TextSize=compact and 11 or 13
-    xpTrack.Position=UDim2.fromOffset(40,20);xpTrack.Size=UDim2.new(1,-45,0,5)
-    xpLabel.Position=UDim2.fromOffset(40,27);xpLabel.Size=UDim2.new(1,-44,0,18);xpLabel.TextSize=narrow and 8 or 10
-    nav.AnchorPoint=Vector2.new(1,0);nav.Position=UDim2.new(1,-6,0,6)
-    local nw=math.max(1,math.min(compact and 258 or 330,w-pw-18))
-    nav.Size=UDim2.fromOffset(nw,50);navCap.MaxSize=Vector2.new(340,52)
-    for i,b in ipairs({menu,research,guide,missions}) do
-        b.Position=UDim2.new((i-1)/4,2,0,3);b.Size=UDim2.new(1/4,-4,0,44);b.TextSize=narrow and 9 or 11
-    end
-    top.Position=UDim2.fromOffset(6,60);top.Size=UDim2.fromOffset(math.min(compact and 250 or 300,math.floor(w*.44)),compact and 72 or 88)
-    limit.MaxSize=Vector2.new(320,100)
-    zone.Size=UDim2.new(1,-12,0,18);zone.Position=UDim2.fromOffset(6,2);zone.TextSize=compact and 10 or 12
-    selected.Position=UDim2.fromOffset(6,20);selected.Size=UDim2.new(1,-12,0,compact and 24 or 31);selected.TextSize=compact and 10 or 12
-    feedback.Position=UDim2.fromOffset(6,compact and 45 or 53);feedback.Size=UDim2.new(1,-12,0,compact and 25 or 32);feedback.TextSize=compact and 10 or 12
-    card.Size=UDim2.fromOffset(math.max(1,math.min(w-12,450)),math.max(1,math.min(h-12,hasLogo and 360 or 320)))
-    cap.MaxSize=Vector2.new(450,420)
-    logo.Size=UDim2.new(1,-6,0,math.clamp(math.floor(h*.28),64,116))
-    studio.Size=UDim2.new(1,-6,0,18);subtitle.Size=UDim2.new(1,-6,0,36)
-    research.Text=narrow and "Itens" or "Pesquisa (B)"
-end
-gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resizeHUD);UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(resizeHUD);resizeHUD()
-local function openMenu()
-    if loaded and P.canOpen(player:GetAttribute("BR_DuelMode"),player:GetAttribute("BR_Ragdoll")) then show(page=="closed" and "home" or "closed") end
-end
-menu.Activated:Connect(openMenu)
-UserInputService.InputBegan:Connect(function(input,processed)
-    if not processed and input.KeyCode==Enum.KeyCode[Controls.KEYS.menu] and not UserInputService:GetFocusedTextBox() then openMenu() end
-end)
-local function currentZone()
-    local char=player.Character; local root=char and char:FindFirstChild("HumanoidRootPart")
-    if not root or not root:IsA("BasePart") then return "SECTOR ZERO" end
-    local pos=root.Position
-    for _,id in ipairs({"LAB","SPAWN","TRAIN"}) do
-        local z=C.ZONES[id]
-        if math.abs(pos.X-z.x)<=z.width/2 and math.abs(pos.Z-z.z)<=z.depth/2 then
-            return "SECTOR ZERO / "..id
-        end
-    end
-    if pos.X>300 and pos.Z>200 then return "APEX / DISTRITO" end
-    return "VOLT CITY / TRÂNSITO"
-end
 local Http=game:GetService("HttpService")
-local toastUntil=0
-local toastMessage=""
-local function inventory()
+local RS=game:GetService("ReplicatedStorage")
+local Input=game:GetService("UserInputService")
+local player=Players.LocalPlayer
+local shared=RS:WaitForChild("BreakReality")
+local P=require(shared:WaitForChild("PresentationRules"))
+local Controls=require(shared:WaitForChild("ControlConfig"))
+local World=require(shared:WaitForChild("WorldConfig"))
+local remote=shared:WaitForChild("BR_InventoryAction")
+local spec=Http:JSONDecode([====[{
+  "palette": {
+    "bg": "#101D36",
+    "panel": "#182D50",
+    "edge": "#577DA4",
+    "white": "#F5F8FF",
+    "muted": "#B1C5DF",
+    "cyan": "#39E9FF",
+    "gold": "#FFC65C",
+    "violet": "#B78AFF",
+    "green": "#50F4B3",
+    "orange": "#FFAD57"
+  },
+  "layouts": {
+    "desktop": {
+      "width": 1280,
+      "height": 720,
+      "widgets": [
+        {
+          "id": "profile",
+          "kind": "panel",
+          "box": [
+            20,
+            18,
+            290,
+            82
+          ],
+          "bg": "#101D36",
+          "edge": "#577DA4",
+          "radius": 10,
+          "group": "hud"
+        },
+        {
+          "id": "avatarFrame",
+          "kind": "panel",
+          "box": [
+            28,
+            26,
+            64,
+            64
+          ],
+          "bg": "#243D62",
+          "edge": "#39E9FF",
+          "radius": 9,
+          "group": "hud"
+        },
+        {
+          "id": "avatar",
+          "kind": "image",
+          "box": [
+            31,
+            29,
+            58,
+            58
+          ],
+          "asset": "avatar",
+          "group": "hud"
+        },
+        {
+          "id": "avatarFallback",
+          "kind": "text",
+          "box": [
+            30,
+            28,
+            60,
+            60
+          ],
+          "text": "YOU",
+          "size": 9,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "player",
+          "kind": "text",
+          "box": [
+            102,
+            24,
+            200,
+            17
+          ],
+          "text": "RESEARCHER",
+          "size": 13,
+          "color": "#B1C5DF",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "level",
+          "kind": "text",
+          "box": [
+            102,
+            41,
+            200,
+            22
+          ],
+          "text": "LEVEL 02",
+          "size": 18,
+          "color": "#F5F8FF",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "xpTrack",
+          "kind": "panel",
+          "box": [
+            102,
+            77,
+            200,
+            7
+          ],
+          "bg": "#080F23",
+          "edge": "#334C6B",
+          "radius": 4,
+          "group": "hud"
+        },
+        {
+          "id": "xpFill",
+          "kind": "panel",
+          "box": [
+            102,
+            77,
+            120.0,
+            7
+          ],
+          "bg": "#39E9FF",
+          "edge": "#39E9FF",
+          "radius": 4,
+          "group": "hud"
+        },
+        {
+          "id": "xp",
+          "kind": "text",
+          "box": [
+            102,
+            84,
+            200,
+            13
+          ],
+          "text": "160 / 200 XP",
+          "size": 10,
+          "color": "#B1C5DF",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "zonePanel",
+          "kind": "panel",
+          "box": [
+            940,
+            18,
+            320,
+            68
+          ],
+          "bg": "#101D36",
+          "edge": "#577DA4",
+          "radius": 10,
+          "group": "hud"
+        },
+        {
+          "id": "region",
+          "kind": "text",
+          "box": [
+            950,
+            23,
+            300,
+            20
+          ],
+          "text": "SECTOR ZERO / LAB",
+          "size": 15,
+          "color": "#39E9FF",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "credits",
+          "kind": "text",
+          "box": [
+            950,
+            44,
+            300,
+            18
+          ],
+          "text": "RESEARCH CREDITS  •  35",
+          "size": 14,
+          "color": "#FFC65C",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "station",
+          "kind": "text",
+          "box": [
+            950,
+            63,
+            300,
+            16
+          ],
+          "text": "STATION 01  /  1 OF 2 APPLIED",
+          "size": 13,
+          "color": "#B1C5DF",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "menu",
+          "kind": "button",
+          "box": [
+            20,
+            250,
+            112,
+            37
+          ],
+          "text": "MENU",
+          "size": 14,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "research",
+          "kind": "button",
+          "box": [
+            20,
+            291,
+            112,
+            37
+          ],
+          "text": "RESEARCH",
+          "size": 14,
+          "bg": "#182D50",
+          "edge": "#FFC65C",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "guide",
+          "kind": "button",
+          "box": [
+            20,
+            332,
+            112,
+            37
+          ],
+          "text": "GUIDE",
+          "size": 14,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot1Halo",
+          "kind": "panel",
+          "box": [
+            450,
+            563,
+            124,
+            126
+          ],
+          "bg": "#1D4766",
+          "edge": "#39E9FF",
+          "radius": 13,
+          "group": "hud",
+          "visible": true
+        },
+        {
+          "id": "slot1",
+          "kind": "button",
+          "box": [
+            453,
+            566,
+            118,
+            120
+          ],
+          "text": "",
+          "size": 14,
+          "bg": "#1B3154",
+          "edge": "#50F4B3",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot1Top",
+          "kind": "panel",
+          "box": [
+            463,
+            572,
+            98,
+            3
+          ],
+          "bg": "#50F4B3",
+          "edge": "#50F4B3",
+          "radius": 2,
+          "group": "hud"
+        },
+        {
+          "id": "slot1Icon",
+          "kind": "image",
+          "box": [
+            461,
+            576,
+            102,
+            84
+          ],
+          "asset": "Elasticity",
+          "group": "hud"
+        },
+        {
+          "id": "slot1Missing",
+          "kind": "text",
+          "box": [
+            459,
+            578,
+            106,
+            83
+          ],
+          "text": "ART\nPENDING",
+          "size": 10,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "slot1Name",
+          "kind": "text",
+          "box": [
+            455,
+            655,
+            114,
+            15
+          ],
+          "text": "ELASTICITY",
+          "size": 12,
+          "color": "#F5F8FF",
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot1State",
+          "kind": "text",
+          "box": [
+            455,
+            670,
+            114,
+            13
+          ],
+          "text": "SELECTED",
+          "size": 11,
+          "color": "#39E9FF",
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot1Shade",
+          "kind": "panel",
+          "box": [
+            458,
+            576,
+            108,
+            78
+          ],
+          "bg": "#0B1428",
+          "edge": "#344968",
+          "radius": 7,
+          "group": "hud",
+          "visible": false,
+          "alpha": 0.88
+        },
+        {
+          "id": "slot1Timer",
+          "kind": "text",
+          "box": [
+            458,
+            576,
+            108,
+            78
+          ],
+          "text": "LOCKED",
+          "size": 12,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "slot2Halo",
+          "kind": "panel",
+          "box": [
+            578,
+            563,
+            124,
+            126
+          ],
+          "bg": "#1D4766",
+          "edge": "#39E9FF",
+          "radius": 13,
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "slot2",
+          "kind": "button",
+          "box": [
+            581,
+            566,
+            118,
+            120
+          ],
+          "text": "",
+          "size": 14,
+          "bg": "#1B3154",
+          "edge": "#B78AFF",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot2Top",
+          "kind": "panel",
+          "box": [
+            591,
+            572,
+            98,
+            3
+          ],
+          "bg": "#B78AFF",
+          "edge": "#B78AFF",
+          "radius": 2,
+          "group": "hud"
+        },
+        {
+          "id": "slot2Icon",
+          "kind": "image",
+          "box": [
+            589,
+            576,
+            102,
+            84
+          ],
+          "asset": "Antigravity",
+          "group": "hud"
+        },
+        {
+          "id": "slot2Missing",
+          "kind": "text",
+          "box": [
+            587,
+            578,
+            106,
+            83
+          ],
+          "text": "ART\nPENDING",
+          "size": 10,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "slot2Name",
+          "kind": "text",
+          "box": [
+            583,
+            655,
+            114,
+            15
+          ],
+          "text": "ANTIGRAVITY",
+          "size": 12,
+          "color": "#F5F8FF",
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot2State",
+          "kind": "text",
+          "box": [
+            583,
+            670,
+            114,
+            13
+          ],
+          "text": "AVAILABLE",
+          "size": 11,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot2Shade",
+          "kind": "panel",
+          "box": [
+            586,
+            576,
+            108,
+            78
+          ],
+          "bg": "#0B1428",
+          "edge": "#344968",
+          "radius": 7,
+          "group": "hud",
+          "visible": false,
+          "alpha": 0.88
+        },
+        {
+          "id": "slot2Timer",
+          "kind": "text",
+          "box": [
+            586,
+            576,
+            108,
+            78
+          ],
+          "text": "LOCKED",
+          "size": 12,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "slot3Halo",
+          "kind": "panel",
+          "box": [
+            706,
+            563,
+            124,
+            126
+          ],
+          "bg": "#1D4766",
+          "edge": "#39E9FF",
+          "radius": 13,
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "slot3",
+          "kind": "button",
+          "box": [
+            709,
+            566,
+            118,
+            120
+          ],
+          "text": "",
+          "size": 14,
+          "bg": "#1B3154",
+          "edge": "#FFAD57",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot3Top",
+          "kind": "panel",
+          "box": [
+            719,
+            572,
+            98,
+            3
+          ],
+          "bg": "#FFAD57",
+          "edge": "#FFAD57",
+          "radius": 2,
+          "group": "hud"
+        },
+        {
+          "id": "slot3Icon",
+          "kind": "image",
+          "box": [
+            717,
+            576,
+            102,
+            84
+          ],
+          "asset": "Propulsion",
+          "group": "hud"
+        },
+        {
+          "id": "slot3Missing",
+          "kind": "text",
+          "box": [
+            715,
+            578,
+            106,
+            83
+          ],
+          "text": "ART\nPENDING",
+          "size": 10,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "slot3Name",
+          "kind": "text",
+          "box": [
+            711,
+            655,
+            114,
+            15
+          ],
+          "text": "PROPULSION",
+          "size": 12,
+          "color": "#F5F8FF",
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot3State",
+          "kind": "text",
+          "box": [
+            711,
+            670,
+            114,
+            13
+          ],
+          "text": "LOCKED",
+          "size": 11,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot3Shade",
+          "kind": "panel",
+          "box": [
+            714,
+            576,
+            108,
+            78
+          ],
+          "bg": "#0B1428",
+          "edge": "#344968",
+          "radius": 7,
+          "group": "hud",
+          "visible": true,
+          "alpha": 0.88
+        },
+        {
+          "id": "slot3Timer",
+          "kind": "text",
+          "box": [
+            714,
+            576,
+            108,
+            78
+          ],
+          "text": "LOCKED",
+          "size": 12,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud",
+          "visible": true
+        },
+        {
+          "id": "comboPanel",
+          "kind": "panel",
+          "box": [
+            520.0,
+            523,
+            240,
+            35
+          ],
+          "bg": "#142744",
+          "edge": "#B78AFF",
+          "radius": 8,
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "comboIcon",
+          "kind": "image",
+          "box": [
+            525.0,
+            526,
+            29,
+            29
+          ],
+          "asset": "Antigravity+Elasticity",
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "comboText",
+          "kind": "text",
+          "box": [
+            560.0,
+            525,
+            195,
+            31
+          ],
+          "text": "COMBINATION  /  FLOATING JUMP",
+          "size": 10,
+          "color": "#B78AFF",
+          "align": "left",
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "statusPanel",
+          "kind": "panel",
+          "box": [
+            924,
+            100,
+            336,
+            64
+          ],
+          "bg": "#101D36",
+          "edge": "#577DA4",
+          "radius": 10,
+          "group": "hud"
+        },
+        {
+          "id": "statusTitle",
+          "kind": "text",
+          "box": [
+            934,
+            104,
+            316,
+            16
+          ],
+          "text": "EXPERIMENT STATUS",
+          "size": 11,
+          "color": "#39E9FF",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "status",
+          "kind": "text",
+          "box": [
+            934,
+            120,
+            316,
+            41
+          ],
+          "text": "Apply the selected property at your station.",
+          "size": 14,
+          "color": "#F5F8FF",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "veil",
+          "kind": "panel",
+          "box": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "bg": "#080F20",
+          "edge": "#080F20",
+          "radius": 0,
+          "group": "menu",
+          "alpha": 0.86
+        },
+        {
+          "id": "menuPanel",
+          "kind": "panel",
+          "box": [
+            424,
+            130,
+            432,
+            460
+          ],
+          "bg": "#111F39",
+          "edge": "#FFC65C",
+          "radius": 16,
+          "group": "menu"
+        },
+        {
+          "id": "brand",
+          "kind": "text",
+          "box": [
+            442,
+            142,
+            396,
+            20
+          ],
+          "text": "PLAY VOLTAGE!  /  SECTOR ZERO",
+          "size": 12,
+          "color": "#39E9FF",
+          "align": "center",
+          "group": "menu"
+        },
+        {
+          "id": "menuTitle",
+          "kind": "text",
+          "box": [
+            442,
+            164,
+            396,
+            138
+          ],
+          "text": "BREAK REALITY",
+          "size": 36,
+          "color": "#F5F8FF",
+          "align": "center",
+          "group": "menu",
+          "visible": false
+        },
+        {
+          "id": "menuLogo",
+          "kind": "image",
+          "box": [
+            442,
+            164,
+            396,
+            138
+          ],
+          "asset": "Logo",
+          "group": "menu"
+        },
+        {
+          "id": "menuSubtitle",
+          "kind": "text",
+          "box": [
+            442,
+            303,
+            396,
+            27
+          ],
+          "text": "Discover. Extract. Combine.",
+          "size": 14,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "menu"
+        },
+        {
+          "id": "continue",
+          "kind": "button",
+          "box": [
+            448,
+            336,
+            384,
+            45
+          ],
+          "text": "CONTINUE",
+          "size": 15,
+          "bg": "#17667E",
+          "edge": "#39E9FF",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "home"
+        },
+        {
+          "id": "settings",
+          "kind": "button",
+          "box": [
+            448,
+            389,
+            384,
+            45
+          ],
+          "text": "SETTINGS",
+          "size": 15,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "home"
+        },
+        {
+          "id": "how",
+          "kind": "button",
+          "box": [
+            448,
+            442,
+            384,
+            45
+          ],
+          "text": "HOW TO PLAY",
+          "size": 15,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "home"
+        },
+        {
+          "id": "quality",
+          "kind": "button",
+          "box": [
+            448,
+            336,
+            384,
+            45
+          ],
+          "text": "GRAPHICS: HIGH",
+          "size": 15,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "settings"
+        },
+        {
+          "id": "motion",
+          "kind": "button",
+          "box": [
+            448,
+            389,
+            384,
+            45
+          ],
+          "text": "REDUCED MOTION: OFF",
+          "size": 15,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "settings"
+        },
+        {
+          "id": "helpText",
+          "kind": "text",
+          "box": [
+            448,
+            336,
+            384,
+            108
+          ],
+          "text": "Explore the colored cores. E: extract / apply. F: activate. R: reset. B: research. M: menu. Touch: use prompts and buttons. Native camera and movement stay unchanged.",
+          "size": 13,
+          "color": "#F5F8FF",
+          "align": "left",
+          "group": "help"
+        },
+        {
+          "id": "back",
+          "kind": "button",
+          "box": [
+            448,
+            442,
+            384,
+            45
+          ],
+          "text": "BACK",
+          "size": 14,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "sub"
+        },
+        {
+          "id": "quests",
+          "kind": "button",
+          "box": [
+            20,
+            373,
+            112,
+            37
+          ],
+          "text": "QUESTS",
+          "size": 14,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "hud"
+        }
+      ],
+      "tutorial": [
+        640,
+        68,
+        360,
+        86
+      ]
+    },
+    "landscape": {
+      "width": 844,
+      "height": 390,
+      "widgets": [
+        {
+          "id": "profile",
+          "kind": "panel",
+          "box": [
+            12,
+            9,
+            220,
+            68
+          ],
+          "bg": "#101D36",
+          "edge": "#577DA4",
+          "radius": 10,
+          "group": "hud"
+        },
+        {
+          "id": "avatarFrame",
+          "kind": "panel",
+          "box": [
+            20,
+            17,
+            50,
+            50
+          ],
+          "bg": "#243D62",
+          "edge": "#39E9FF",
+          "radius": 9,
+          "group": "hud"
+        },
+        {
+          "id": "avatar",
+          "kind": "image",
+          "box": [
+            23,
+            20,
+            44,
+            44
+          ],
+          "asset": "avatar",
+          "group": "hud"
+        },
+        {
+          "id": "avatarFallback",
+          "kind": "text",
+          "box": [
+            22,
+            19,
+            46,
+            46
+          ],
+          "text": "YOU",
+          "size": 9,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "player",
+          "kind": "text",
+          "box": [
+            80,
+            15,
+            144,
+            17
+          ],
+          "text": "RESEARCHER",
+          "size": 11,
+          "color": "#B1C5DF",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "level",
+          "kind": "text",
+          "box": [
+            80,
+            32,
+            144,
+            22
+          ],
+          "text": "LEVEL 02",
+          "size": 16,
+          "color": "#F5F8FF",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "xpTrack",
+          "kind": "panel",
+          "box": [
+            80,
+            54,
+            144,
+            7
+          ],
+          "bg": "#080F23",
+          "edge": "#334C6B",
+          "radius": 4,
+          "group": "hud"
+        },
+        {
+          "id": "xpFill",
+          "kind": "panel",
+          "box": [
+            80,
+            54,
+            86.39999999999999,
+            7
+          ],
+          "bg": "#39E9FF",
+          "edge": "#39E9FF",
+          "radius": 4,
+          "group": "hud"
+        },
+        {
+          "id": "xp",
+          "kind": "text",
+          "box": [
+            80,
+            61,
+            144,
+            13
+          ],
+          "text": "160 / 200 XP",
+          "size": 10,
+          "color": "#B1C5DF",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "zonePanel",
+          "kind": "panel",
+          "box": [
+            602,
+            9,
+            230,
+            65
+          ],
+          "bg": "#101D36",
+          "edge": "#577DA4",
+          "radius": 10,
+          "group": "hud"
+        },
+        {
+          "id": "region",
+          "kind": "text",
+          "box": [
+            612,
+            14,
+            210,
+            20
+          ],
+          "text": "SECTOR ZERO / LAB",
+          "size": 13,
+          "color": "#39E9FF",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "credits",
+          "kind": "text",
+          "box": [
+            612,
+            35,
+            210,
+            18
+          ],
+          "text": "RESEARCH CREDITS  •  35",
+          "size": 12,
+          "color": "#FFC65C",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "station",
+          "kind": "text",
+          "box": [
+            612,
+            54,
+            210,
+            16
+          ],
+          "text": "STATION 01  /  1 OF 2 APPLIED",
+          "size": 11,
+          "color": "#B1C5DF",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "menu",
+          "kind": "button",
+          "box": [
+            289,
+            9,
+            62,
+            44
+          ],
+          "text": "MENU",
+          "size": 12,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "research",
+          "kind": "button",
+          "box": [
+            355,
+            9,
+            62,
+            44
+          ],
+          "text": "RESEARCH",
+          "size": 12,
+          "bg": "#182D50",
+          "edge": "#FFC65C",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "guide",
+          "kind": "button",
+          "box": [
+            421,
+            9,
+            62,
+            44
+          ],
+          "text": "GUIDE",
+          "size": 12,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot1Halo",
+          "kind": "panel",
+          "box": [
+            271,
+            281,
+            98,
+            97
+          ],
+          "bg": "#1D4766",
+          "edge": "#39E9FF",
+          "radius": 13,
+          "group": "hud",
+          "visible": true
+        },
+        {
+          "id": "slot1",
+          "kind": "button",
+          "box": [
+            274,
+            284,
+            92,
+            91
+          ],
+          "text": "",
+          "size": 14,
+          "bg": "#1B3154",
+          "edge": "#50F4B3",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot1Top",
+          "kind": "panel",
+          "box": [
+            284,
+            290,
+            72,
+            3
+          ],
+          "bg": "#50F4B3",
+          "edge": "#50F4B3",
+          "radius": 2,
+          "group": "hud"
+        },
+        {
+          "id": "slot1Icon",
+          "kind": "image",
+          "box": [
+            282,
+            294,
+            76,
+            55
+          ],
+          "asset": "Elasticity",
+          "group": "hud"
+        },
+        {
+          "id": "slot1Missing",
+          "kind": "text",
+          "box": [
+            280,
+            296,
+            80,
+            54
+          ],
+          "text": "ART\nPENDING",
+          "size": 10,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "slot1Name",
+          "kind": "text",
+          "box": [
+            276,
+            344,
+            88,
+            15
+          ],
+          "text": "ELASTICITY",
+          "size": 10,
+          "color": "#F5F8FF",
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot1State",
+          "kind": "text",
+          "box": [
+            276,
+            359,
+            88,
+            13
+          ],
+          "text": "SELECTED",
+          "size": 9,
+          "color": "#39E9FF",
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot1Shade",
+          "kind": "panel",
+          "box": [
+            279,
+            294,
+            82,
+            49
+          ],
+          "bg": "#0B1428",
+          "edge": "#344968",
+          "radius": 7,
+          "group": "hud",
+          "visible": false,
+          "alpha": 0.88
+        },
+        {
+          "id": "slot1Timer",
+          "kind": "text",
+          "box": [
+            279,
+            294,
+            82,
+            49
+          ],
+          "text": "LOCKED",
+          "size": 10,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "slot2Halo",
+          "kind": "panel",
+          "box": [
+            373,
+            281,
+            98,
+            97
+          ],
+          "bg": "#1D4766",
+          "edge": "#39E9FF",
+          "radius": 13,
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "slot2",
+          "kind": "button",
+          "box": [
+            376,
+            284,
+            92,
+            91
+          ],
+          "text": "",
+          "size": 14,
+          "bg": "#1B3154",
+          "edge": "#B78AFF",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot2Top",
+          "kind": "panel",
+          "box": [
+            386,
+            290,
+            72,
+            3
+          ],
+          "bg": "#B78AFF",
+          "edge": "#B78AFF",
+          "radius": 2,
+          "group": "hud"
+        },
+        {
+          "id": "slot2Icon",
+          "kind": "image",
+          "box": [
+            384,
+            294,
+            76,
+            55
+          ],
+          "asset": "Antigravity",
+          "group": "hud"
+        },
+        {
+          "id": "slot2Missing",
+          "kind": "text",
+          "box": [
+            382,
+            296,
+            80,
+            54
+          ],
+          "text": "ART\nPENDING",
+          "size": 10,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "slot2Name",
+          "kind": "text",
+          "box": [
+            378,
+            344,
+            88,
+            15
+          ],
+          "text": "ANTIGRAVITY",
+          "size": 10,
+          "color": "#F5F8FF",
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot2State",
+          "kind": "text",
+          "box": [
+            378,
+            359,
+            88,
+            13
+          ],
+          "text": "AVAILABLE",
+          "size": 9,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot2Shade",
+          "kind": "panel",
+          "box": [
+            381,
+            294,
+            82,
+            49
+          ],
+          "bg": "#0B1428",
+          "edge": "#344968",
+          "radius": 7,
+          "group": "hud",
+          "visible": false,
+          "alpha": 0.88
+        },
+        {
+          "id": "slot2Timer",
+          "kind": "text",
+          "box": [
+            381,
+            294,
+            82,
+            49
+          ],
+          "text": "LOCKED",
+          "size": 10,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "slot3Halo",
+          "kind": "panel",
+          "box": [
+            475,
+            281,
+            98,
+            97
+          ],
+          "bg": "#1D4766",
+          "edge": "#39E9FF",
+          "radius": 13,
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "slot3",
+          "kind": "button",
+          "box": [
+            478,
+            284,
+            92,
+            91
+          ],
+          "text": "",
+          "size": 14,
+          "bg": "#1B3154",
+          "edge": "#FFAD57",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot3Top",
+          "kind": "panel",
+          "box": [
+            488,
+            290,
+            72,
+            3
+          ],
+          "bg": "#FFAD57",
+          "edge": "#FFAD57",
+          "radius": 2,
+          "group": "hud"
+        },
+        {
+          "id": "slot3Icon",
+          "kind": "image",
+          "box": [
+            486,
+            294,
+            76,
+            55
+          ],
+          "asset": "Propulsion",
+          "group": "hud"
+        },
+        {
+          "id": "slot3Missing",
+          "kind": "text",
+          "box": [
+            484,
+            296,
+            80,
+            54
+          ],
+          "text": "ART\nPENDING",
+          "size": 10,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "slot3Name",
+          "kind": "text",
+          "box": [
+            480,
+            344,
+            88,
+            15
+          ],
+          "text": "PROPULSION",
+          "size": 10,
+          "color": "#F5F8FF",
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot3State",
+          "kind": "text",
+          "box": [
+            480,
+            359,
+            88,
+            13
+          ],
+          "text": "LOCKED",
+          "size": 9,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot3Shade",
+          "kind": "panel",
+          "box": [
+            483,
+            294,
+            82,
+            49
+          ],
+          "bg": "#0B1428",
+          "edge": "#344968",
+          "radius": 7,
+          "group": "hud",
+          "visible": true,
+          "alpha": 0.88
+        },
+        {
+          "id": "slot3Timer",
+          "kind": "text",
+          "box": [
+            483,
+            294,
+            82,
+            49
+          ],
+          "text": "LOCKED",
+          "size": 10,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud",
+          "visible": true
+        },
+        {
+          "id": "comboPanel",
+          "kind": "panel",
+          "box": [
+            313.0,
+            241,
+            218,
+            35
+          ],
+          "bg": "#142744",
+          "edge": "#B78AFF",
+          "radius": 8,
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "comboIcon",
+          "kind": "image",
+          "box": [
+            318.0,
+            244,
+            29,
+            29
+          ],
+          "asset": "Antigravity+Elasticity",
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "comboText",
+          "kind": "text",
+          "box": [
+            353.0,
+            243,
+            173,
+            31
+          ],
+          "text": "COMBINATION  /  FLOATING JUMP",
+          "size": 10,
+          "color": "#B78AFF",
+          "align": "left",
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "statusPanel",
+          "kind": "panel",
+          "box": [
+            598,
+            82,
+            234,
+            56
+          ],
+          "bg": "#101D36",
+          "edge": "#577DA4",
+          "radius": 10,
+          "group": "hud"
+        },
+        {
+          "id": "statusTitle",
+          "kind": "text",
+          "box": [
+            608,
+            86,
+            214,
+            16
+          ],
+          "text": "EXPERIMENT STATUS",
+          "size": 11,
+          "color": "#39E9FF",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "status",
+          "kind": "text",
+          "box": [
+            608,
+            102,
+            214,
+            33
+          ],
+          "text": "Apply the selected property at your station.",
+          "size": 12,
+          "color": "#F5F8FF",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "veil",
+          "kind": "panel",
+          "box": [
+            0,
+            0,
+            844,
+            390
+          ],
+          "bg": "#080F20",
+          "edge": "#080F20",
+          "radius": 0,
+          "group": "menu",
+          "alpha": 0.86
+        },
+        {
+          "id": "menuPanel",
+          "kind": "panel",
+          "box": [
+            252,
+            20,
+            340,
+            350
+          ],
+          "bg": "#111F39",
+          "edge": "#FFC65C",
+          "radius": 16,
+          "group": "menu"
+        },
+        {
+          "id": "brand",
+          "kind": "text",
+          "box": [
+            270,
+            32,
+            304,
+            20
+          ],
+          "text": "PLAY VOLTAGE!  /  SECTOR ZERO",
+          "size": 12,
+          "color": "#39E9FF",
+          "align": "center",
+          "group": "menu"
+        },
+        {
+          "id": "menuTitle",
+          "kind": "text",
+          "box": [
+            270,
+            54,
+            304,
+            80
+          ],
+          "text": "BREAK REALITY",
+          "size": 29,
+          "color": "#F5F8FF",
+          "align": "center",
+          "group": "menu",
+          "visible": false
+        },
+        {
+          "id": "menuLogo",
+          "kind": "image",
+          "box": [
+            270,
+            54,
+            304,
+            80
+          ],
+          "asset": "Logo",
+          "group": "menu"
+        },
+        {
+          "id": "menuSubtitle",
+          "kind": "text",
+          "box": [
+            270,
+            135,
+            304,
+            27
+          ],
+          "text": "Discover. Extract. Combine.",
+          "size": 14,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "menu"
+        },
+        {
+          "id": "continue",
+          "kind": "button",
+          "box": [
+            276,
+            168,
+            292,
+            45
+          ],
+          "text": "CONTINUE",
+          "size": 15,
+          "bg": "#17667E",
+          "edge": "#39E9FF",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "home"
+        },
+        {
+          "id": "settings",
+          "kind": "button",
+          "box": [
+            276,
+            221,
+            292,
+            45
+          ],
+          "text": "SETTINGS",
+          "size": 15,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "home"
+        },
+        {
+          "id": "how",
+          "kind": "button",
+          "box": [
+            276,
+            274,
+            292,
+            45
+          ],
+          "text": "HOW TO PLAY",
+          "size": 15,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "home"
+        },
+        {
+          "id": "quality",
+          "kind": "button",
+          "box": [
+            276,
+            168,
+            292,
+            45
+          ],
+          "text": "GRAPHICS: HIGH",
+          "size": 15,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "settings"
+        },
+        {
+          "id": "motion",
+          "kind": "button",
+          "box": [
+            276,
+            221,
+            292,
+            45
+          ],
+          "text": "REDUCED MOTION: OFF",
+          "size": 15,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "settings"
+        },
+        {
+          "id": "helpText",
+          "kind": "text",
+          "box": [
+            276,
+            168,
+            292,
+            108
+          ],
+          "text": "Explore the colored cores. E: extract / apply. F: activate. R: reset. B: research. M: menu. Touch: use prompts and buttons. Native camera and movement stay unchanged.",
+          "size": 13,
+          "color": "#F5F8FF",
+          "align": "left",
+          "group": "help"
+        },
+        {
+          "id": "back",
+          "kind": "button",
+          "box": [
+            276,
+            274,
+            292,
+            45
+          ],
+          "text": "BACK",
+          "size": 14,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "sub"
+        },
+        {
+          "id": "quests",
+          "kind": "button",
+          "box": [
+            487,
+            9,
+            62,
+            44
+          ],
+          "text": "QUESTS",
+          "size": 12,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "hud"
+        }
+      ],
+      "tutorial": [
+        422,
+        66,
+        280,
+        86
+      ]
+    },
+    "portrait": {
+      "width": 390,
+      "height": 844,
+      "widgets": [
+        {
+          "id": "profile",
+          "kind": "panel",
+          "box": [
+            10,
+            12,
+            188,
+            70
+          ],
+          "bg": "#101D36",
+          "edge": "#577DA4",
+          "radius": 10,
+          "group": "hud"
+        },
+        {
+          "id": "avatarFrame",
+          "kind": "panel",
+          "box": [
+            18,
+            20,
+            52,
+            52
+          ],
+          "bg": "#243D62",
+          "edge": "#39E9FF",
+          "radius": 9,
+          "group": "hud"
+        },
+        {
+          "id": "avatar",
+          "kind": "image",
+          "box": [
+            21,
+            23,
+            46,
+            46
+          ],
+          "asset": "avatar",
+          "group": "hud"
+        },
+        {
+          "id": "avatarFallback",
+          "kind": "text",
+          "box": [
+            20,
+            22,
+            48,
+            48
+          ],
+          "text": "YOU",
+          "size": 9,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "player",
+          "kind": "text",
+          "box": [
+            80,
+            18,
+            110,
+            17
+          ],
+          "text": "RESEARCHER",
+          "size": 11,
+          "color": "#B1C5DF",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "level",
+          "kind": "text",
+          "box": [
+            80,
+            35,
+            110,
+            22
+          ],
+          "text": "LEVEL 02",
+          "size": 16,
+          "color": "#F5F8FF",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "xpTrack",
+          "kind": "panel",
+          "box": [
+            80,
+            59,
+            110,
+            7
+          ],
+          "bg": "#080F23",
+          "edge": "#334C6B",
+          "radius": 4,
+          "group": "hud"
+        },
+        {
+          "id": "xpFill",
+          "kind": "panel",
+          "box": [
+            80,
+            59,
+            66.0,
+            7
+          ],
+          "bg": "#39E9FF",
+          "edge": "#39E9FF",
+          "radius": 4,
+          "group": "hud"
+        },
+        {
+          "id": "xp",
+          "kind": "text",
+          "box": [
+            80,
+            66,
+            110,
+            13
+          ],
+          "text": "160 / 200 XP",
+          "size": 10,
+          "color": "#B1C5DF",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "zonePanel",
+          "kind": "panel",
+          "box": [
+            204,
+            12,
+            176,
+            70
+          ],
+          "bg": "#101D36",
+          "edge": "#577DA4",
+          "radius": 10,
+          "group": "hud"
+        },
+        {
+          "id": "region",
+          "kind": "text",
+          "box": [
+            214,
+            17,
+            156,
+            20
+          ],
+          "text": "SECTOR ZERO / LAB",
+          "size": 13,
+          "color": "#39E9FF",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "credits",
+          "kind": "text",
+          "box": [
+            214,
+            38,
+            156,
+            18
+          ],
+          "text": "CREDITS  •  35",
+          "size": 12,
+          "color": "#FFC65C",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "station",
+          "kind": "text",
+          "box": [
+            214,
+            57,
+            156,
+            16
+          ],
+          "text": "STATION 01  /  1/2",
+          "size": 11,
+          "color": "#B1C5DF",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "menu",
+          "kind": "button",
+          "box": [
+            57,
+            93,
+            65,
+            46
+          ],
+          "text": "MENU",
+          "size": 12,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "research",
+          "kind": "button",
+          "box": [
+            126,
+            93,
+            65,
+            46
+          ],
+          "text": "RESEARCH",
+          "size": 12,
+          "bg": "#182D50",
+          "edge": "#FFC65C",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "guide",
+          "kind": "button",
+          "box": [
+            195,
+            93,
+            65,
+            46
+          ],
+          "text": "GUIDE",
+          "size": 12,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot1Halo",
+          "kind": "panel",
+          "box": [
+            45,
+            672,
+            94,
+            108
+          ],
+          "bg": "#1D4766",
+          "edge": "#39E9FF",
+          "radius": 13,
+          "group": "hud",
+          "visible": true
+        },
+        {
+          "id": "slot1",
+          "kind": "button",
+          "box": [
+            48,
+            675,
+            88,
+            102
+          ],
+          "text": "",
+          "size": 14,
+          "bg": "#1B3154",
+          "edge": "#50F4B3",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot1Top",
+          "kind": "panel",
+          "box": [
+            58,
+            681,
+            68,
+            3
+          ],
+          "bg": "#50F4B3",
+          "edge": "#50F4B3",
+          "radius": 2,
+          "group": "hud"
+        },
+        {
+          "id": "slot1Icon",
+          "kind": "image",
+          "box": [
+            56,
+            685,
+            72,
+            66
+          ],
+          "asset": "Elasticity",
+          "group": "hud"
+        },
+        {
+          "id": "slot1Missing",
+          "kind": "text",
+          "box": [
+            54,
+            687,
+            76,
+            65
+          ],
+          "text": "ART\nPENDING",
+          "size": 10,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "slot1Name",
+          "kind": "text",
+          "box": [
+            50,
+            746,
+            84,
+            15
+          ],
+          "text": "ELASTICITY",
+          "size": 10,
+          "color": "#F5F8FF",
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot1State",
+          "kind": "text",
+          "box": [
+            50,
+            761,
+            84,
+            13
+          ],
+          "text": "SELECTED",
+          "size": 9,
+          "color": "#39E9FF",
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot1Shade",
+          "kind": "panel",
+          "box": [
+            53,
+            685,
+            78,
+            60
+          ],
+          "bg": "#0B1428",
+          "edge": "#344968",
+          "radius": 7,
+          "group": "hud",
+          "visible": false,
+          "alpha": 0.88
+        },
+        {
+          "id": "slot1Timer",
+          "kind": "text",
+          "box": [
+            53,
+            685,
+            78,
+            60
+          ],
+          "text": "LOCKED",
+          "size": 10,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "slot2Halo",
+          "kind": "panel",
+          "box": [
+            148,
+            672,
+            94,
+            108
+          ],
+          "bg": "#1D4766",
+          "edge": "#39E9FF",
+          "radius": 13,
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "slot2",
+          "kind": "button",
+          "box": [
+            151,
+            675,
+            88,
+            102
+          ],
+          "text": "",
+          "size": 14,
+          "bg": "#1B3154",
+          "edge": "#B78AFF",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot2Top",
+          "kind": "panel",
+          "box": [
+            161,
+            681,
+            68,
+            3
+          ],
+          "bg": "#B78AFF",
+          "edge": "#B78AFF",
+          "radius": 2,
+          "group": "hud"
+        },
+        {
+          "id": "slot2Icon",
+          "kind": "image",
+          "box": [
+            159,
+            685,
+            72,
+            66
+          ],
+          "asset": "Antigravity",
+          "group": "hud"
+        },
+        {
+          "id": "slot2Missing",
+          "kind": "text",
+          "box": [
+            157,
+            687,
+            76,
+            65
+          ],
+          "text": "ART\nPENDING",
+          "size": 10,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "slot2Name",
+          "kind": "text",
+          "box": [
+            153,
+            746,
+            84,
+            15
+          ],
+          "text": "ANTIGRAVITY",
+          "size": 10,
+          "color": "#F5F8FF",
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot2State",
+          "kind": "text",
+          "box": [
+            153,
+            761,
+            84,
+            13
+          ],
+          "text": "AVAILABLE",
+          "size": 9,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot2Shade",
+          "kind": "panel",
+          "box": [
+            156,
+            685,
+            78,
+            60
+          ],
+          "bg": "#0B1428",
+          "edge": "#344968",
+          "radius": 7,
+          "group": "hud",
+          "visible": false,
+          "alpha": 0.88
+        },
+        {
+          "id": "slot2Timer",
+          "kind": "text",
+          "box": [
+            156,
+            685,
+            78,
+            60
+          ],
+          "text": "LOCKED",
+          "size": 10,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "slot3Halo",
+          "kind": "panel",
+          "box": [
+            251,
+            672,
+            94,
+            108
+          ],
+          "bg": "#1D4766",
+          "edge": "#39E9FF",
+          "radius": 13,
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "slot3",
+          "kind": "button",
+          "box": [
+            254,
+            675,
+            88,
+            102
+          ],
+          "text": "",
+          "size": 14,
+          "bg": "#1B3154",
+          "edge": "#FFAD57",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot3Top",
+          "kind": "panel",
+          "box": [
+            264,
+            681,
+            68,
+            3
+          ],
+          "bg": "#FFAD57",
+          "edge": "#FFAD57",
+          "radius": 2,
+          "group": "hud"
+        },
+        {
+          "id": "slot3Icon",
+          "kind": "image",
+          "box": [
+            262,
+            685,
+            72,
+            66
+          ],
+          "asset": "Propulsion",
+          "group": "hud"
+        },
+        {
+          "id": "slot3Missing",
+          "kind": "text",
+          "box": [
+            260,
+            687,
+            76,
+            65
+          ],
+          "text": "ART\nPENDING",
+          "size": 10,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "slot3Name",
+          "kind": "text",
+          "box": [
+            256,
+            746,
+            84,
+            15
+          ],
+          "text": "PROPULSION",
+          "size": 10,
+          "color": "#F5F8FF",
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot3State",
+          "kind": "text",
+          "box": [
+            256,
+            761,
+            84,
+            13
+          ],
+          "text": "LOCKED",
+          "size": 9,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud"
+        },
+        {
+          "id": "slot3Shade",
+          "kind": "panel",
+          "box": [
+            259,
+            685,
+            78,
+            60
+          ],
+          "bg": "#0B1428",
+          "edge": "#344968",
+          "radius": 7,
+          "group": "hud",
+          "visible": true,
+          "alpha": 0.88
+        },
+        {
+          "id": "slot3Timer",
+          "kind": "text",
+          "box": [
+            259,
+            685,
+            78,
+            60
+          ],
+          "text": "LOCKED",
+          "size": 10,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "hud",
+          "visible": true
+        },
+        {
+          "id": "comboPanel",
+          "kind": "panel",
+          "box": [
+            86.0,
+            632,
+            218,
+            35
+          ],
+          "bg": "#142744",
+          "edge": "#B78AFF",
+          "radius": 8,
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "comboIcon",
+          "kind": "image",
+          "box": [
+            91.0,
+            635,
+            29,
+            29
+          ],
+          "asset": "Antigravity+Elasticity",
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "comboText",
+          "kind": "text",
+          "box": [
+            126.0,
+            634,
+            173,
+            31
+          ],
+          "text": "COMBINATION  /  FLOATING JUMP",
+          "size": 10,
+          "color": "#B78AFF",
+          "align": "left",
+          "group": "hud",
+          "visible": false
+        },
+        {
+          "id": "statusPanel",
+          "kind": "panel",
+          "box": [
+            10,
+            153,
+            370,
+            58
+          ],
+          "bg": "#101D36",
+          "edge": "#577DA4",
+          "radius": 10,
+          "group": "hud"
+        },
+        {
+          "id": "statusTitle",
+          "kind": "text",
+          "box": [
+            20,
+            157,
+            350,
+            16
+          ],
+          "text": "EXPERIMENT STATUS",
+          "size": 11,
+          "color": "#39E9FF",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "status",
+          "kind": "text",
+          "box": [
+            20,
+            173,
+            350,
+            35
+          ],
+          "text": "Apply the selected property at your station.",
+          "size": 12,
+          "color": "#F5F8FF",
+          "align": "left",
+          "group": "hud"
+        },
+        {
+          "id": "veil",
+          "kind": "panel",
+          "box": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "bg": "#080F20",
+          "edge": "#080F20",
+          "radius": 0,
+          "group": "menu",
+          "alpha": 0.86
+        },
+        {
+          "id": "menuPanel",
+          "kind": "panel",
+          "box": [
+            20,
+            230,
+            350,
+            350
+          ],
+          "bg": "#111F39",
+          "edge": "#FFC65C",
+          "radius": 16,
+          "group": "menu"
+        },
+        {
+          "id": "brand",
+          "kind": "text",
+          "box": [
+            38,
+            242,
+            314,
+            20
+          ],
+          "text": "PLAY VOLTAGE!  /  SECTOR ZERO",
+          "size": 12,
+          "color": "#39E9FF",
+          "align": "center",
+          "group": "menu"
+        },
+        {
+          "id": "menuTitle",
+          "kind": "text",
+          "box": [
+            38,
+            264,
+            314,
+            80
+          ],
+          "text": "BREAK REALITY",
+          "size": 29,
+          "color": "#F5F8FF",
+          "align": "center",
+          "group": "menu",
+          "visible": false
+        },
+        {
+          "id": "menuLogo",
+          "kind": "image",
+          "box": [
+            38,
+            264,
+            314,
+            80
+          ],
+          "asset": "Logo",
+          "group": "menu"
+        },
+        {
+          "id": "menuSubtitle",
+          "kind": "text",
+          "box": [
+            38,
+            345,
+            314,
+            27
+          ],
+          "text": "Discover. Extract. Combine.",
+          "size": 14,
+          "color": "#B1C5DF",
+          "align": "center",
+          "group": "menu"
+        },
+        {
+          "id": "continue",
+          "kind": "button",
+          "box": [
+            44,
+            378,
+            302,
+            45
+          ],
+          "text": "CONTINUE",
+          "size": 15,
+          "bg": "#17667E",
+          "edge": "#39E9FF",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "home"
+        },
+        {
+          "id": "settings",
+          "kind": "button",
+          "box": [
+            44,
+            431,
+            302,
+            45
+          ],
+          "text": "SETTINGS",
+          "size": 15,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "home"
+        },
+        {
+          "id": "how",
+          "kind": "button",
+          "box": [
+            44,
+            484,
+            302,
+            45
+          ],
+          "text": "HOW TO PLAY",
+          "size": 15,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "home"
+        },
+        {
+          "id": "quality",
+          "kind": "button",
+          "box": [
+            44,
+            378,
+            302,
+            45
+          ],
+          "text": "GRAPHICS: HIGH",
+          "size": 15,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "settings"
+        },
+        {
+          "id": "motion",
+          "kind": "button",
+          "box": [
+            44,
+            431,
+            302,
+            45
+          ],
+          "text": "REDUCED MOTION: OFF",
+          "size": 15,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "settings"
+        },
+        {
+          "id": "helpText",
+          "kind": "text",
+          "box": [
+            44,
+            378,
+            302,
+            108
+          ],
+          "text": "Explore the colored cores. E: extract / apply. F: activate. R: reset. B: research. M: menu. Touch: use prompts and buttons. Native camera and movement stay unchanged.",
+          "size": 13,
+          "color": "#F5F8FF",
+          "align": "left",
+          "group": "help"
+        },
+        {
+          "id": "back",
+          "kind": "button",
+          "box": [
+            44,
+            484,
+            302,
+            45
+          ],
+          "text": "BACK",
+          "size": 14,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "sub"
+        },
+        {
+          "id": "quests",
+          "kind": "button",
+          "box": [
+            264,
+            93,
+            65,
+            46
+          ],
+          "text": "QUESTS",
+          "size": 12,
+          "bg": "#182D50",
+          "edge": "#577DA4",
+          "color": "#F5F8FF",
+          "radius": 9,
+          "align": "center",
+          "group": "hud"
+        }
+      ],
+      "tutorial": [
+        195,
+        220,
+        280,
+        86
+      ]
+    }
+  }
+}]====])
+local pg=player:WaitForChild("PlayerGui")
+local gui=Instance.new("ScreenGui")
+gui.Name="BR_HUD";gui.ResetOnSpawn=false;gui.DisplayOrder=3
+gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets;gui.ClipToDeviceSafeArea=true;gui.Parent=pg
+local canvas=Instance.new("Frame");canvas.Name="BR009Canvas";canvas.BackgroundTransparency=1;canvas.AnchorPoint=Vector2.new(.5,.5);canvas.Position=UDim2.fromScale(.5,.5);canvas.Parent=gui
+local scale=Instance.new("UIScale");scale.Parent=canvas
+local v={};local definitions={};local connections={};local page="loading";local loaded=false;local inv=nil;local activeLayout=nil;local scaleValue=1
+local readinessTimedOut=false;local thumb="";local toastUntil=0;local toast="";local previousGuide=nil;local lastEquip=0
+local function connect(signal,fn) local c=signal:Connect(fn);table.insert(connections,c);return c end
+local function rgb(h) return Color3.fromRGB(tonumber(h:sub(2,3),16),tonumber(h:sub(4,5),16),tonumber(h:sub(6,7),16)) end
+local function getAsset(key)
+    local registry=shared:FindFirstChild("ART008_R3_Images")
+    local item=registry and registry:FindFirstChild(key)
+    if item and item:IsA("StringValue") and item.Value:match("^rbxassetid://%d+$") then return item.Value end
+    return ""
+end
+local function decode()
     local raw=player:GetAttribute("BR_Inventory")
-    if type(raw)~="string" then inv=nil; return end
-    local ok,s=pcall(function() return Http:JSONDecode(raw) end)
-    inv=ok and P.inventory(s) or nil
+    if type(raw)~="string" then inv=nil;return end
+    local ok,result=pcall(function() return Http:JSONDecode(raw) end)
+    inv=ok and P.inventory(result) or nil
 end
-player:GetAttributeChangedSignal("BR_Inventory"):Connect(inventory)
-inventory()
-player:GetAttributeChangedSignal("BR_InventoryStatus"):Connect(function()
-    local message=player:GetAttribute("BR_InventoryStatus")
-    local kind=P.feedback(message)
-    if kind=="unlock" or kind=="error" then toastMessage=message; toastUntil=os.clock()+3 end
-end)
-local function update()
-    local mode=player:GetAttribute("BR_DuelMode")
-    local blocked=not P.canOpen(mode,player:GetAttribute("BR_Ragdoll"))
-    if blocked and page~="closed" and loaded then show("closed") end
-    local showingResult=mode=="result" and P.remaining(player:GetAttribute("BR_DuelResultUntil"),workspace:GetServerTimeNow())>0
-    local visible=loaded and page=="closed" and mode~="match" and mode~="queue" and not showingResult and player:GetAttribute("BR_LocalInventoryOpen")~=true
-    top.Visible=visible; nav.Visible=loaded and page=="closed" and not blocked and not showingResult; slots.Visible=visible and not blocked
-    research.Text=player:GetAttribute("BR_LocalInventoryOpen")==true and "Fechar" or (gui.AbsoluteSize.X<450 and "Itens" or "Pesquisa (B)")
-    local z=currentZone(); zone.Text=z.."  •  BANCADA "..tostring(player:GetAttribute("BR_Station") or "—")
-    local now=workspace:GetServerTimeNow()
-    local remaining=P.remaining(player:GetAttribute("BR_ReadyAt"),now)
-    selected.Text=string.format("Selecionada: %s | Aplicado %s/2: %s\nCombinação: %s • %.1fs",tostring(player:GetAttribute("BR_Selected") or "—"),tostring(player:GetAttribute("BR_AppliedCount") or 0),tostring(player:GetAttribute("BR_Applied") or "—"),tostring(player:GetAttribute("BR_Combo") or "—"),remaining)
-    local status=tostring(player:GetAttribute("BR_Status") or "")
-    if os.clock()<toastUntil then status=toastMessage end
-    if z=="SECTOR ZERO / TRAIN" or player:GetAttribute("BR_Ragdoll")==true then
-        status=tostring(player:GetAttribute("BR_ImpactStatus") or status).." • Proteção "..string.format("%.1fs",P.remaining(player:GetAttribute("BR_ImpactReadyAt"),now))
+local function canOpen() return P.canOpen(player:GetAttribute("BR_DuelMode"),player:GetAttribute("BR_Ragdoll")) end
+local function show(nextPage)
+    page=nextPage;player:SetAttribute("BR_LocalMenuOpen",page~="closed")
+end
+local function equip(id)
+    if not loaded or page~="closed" or player:GetAttribute("BR_LocalInventoryOpen")==true or not canOpen() then return end
+    if inv and inv.discovered[id]==true and inv.equipped~=id and os.clock()-lastEquip>.2 then
+        lastEquip=os.clock();remote:FireServer("equip",id)
     end
-    local kind=P.feedback(status)
-    feedback.TextColor3=kind=="error" and U.amber or (kind=="success" and U.green or (kind=="unlock" and U.cyan or U.muted))
-    feedback.Text=status
-    local profileStatus=player:GetAttribute("BR_ProfileStatus")
-    if type(profileStatus)=="string" and string.find(profileStatus,"pendente",1,true) then feedback.Text=profileStatus; feedback.TextColor3=U.amber end
-    profile.Visible=visible;credits.Visible=false
-    local appliedKey=player:GetAttribute("BR_AppliedKey") or ""
-    local applied=P.components(appliedKey) or {}
-    local selectedKey=player:GetAttribute("BR_SelectedKey") or ""
-    local core=workspace:FindFirstChild("BR_Prototype")
-    local cube=core and core:FindFirstChild("Cube_"..player.UserId)
+end
+local function toggleMenu()
+    if loaded and canOpen() then show(page=="closed" and "home" or "closed") end
+end
+local actions={menu=toggleMenu,research=function() player:SetAttribute("BR_LocalInventoryToggle",not player:GetAttribute("BR_LocalInventoryToggle")) end,
+    guide=function() player:SetAttribute("BR_LocalGuideToggle",not player:GetAttribute("BR_LocalGuideToggle")) end,
+    quests=function() player:SetAttribute("BR_LocalMissionToggle",not player:GetAttribute("BR_LocalMissionToggle")) end,
+    ["continue"]=function() if loaded then show("closed") end end,settings=function() show("settings") end,how=function() show("help") end,
+    back=function() show("home") end,
+    quality=function() remote:FireServer("preference","quality",P.nextQuality(player:GetAttribute("BR_LocalQuality") or "low")) end,
+    motion=function() remote:FireServer("preference","reducedMotion",player:GetAttribute("BR_LocalReducedMotion")~=true) end}
+for i,id in ipairs(P.PROPERTIES) do local key=id;actions["slot"..i]=function() equip(key) end end
+local function make(d,index)
+    local obj=Instance.new(d.kind=="button" and "TextButton" or (d.kind=="text" and "TextLabel" or (d.kind=="image" and "ImageLabel" or "Frame")))
+    obj.Name=d.id;obj.BorderSizePixel=0;obj.ZIndex=index;obj.Parent=canvas
+    local b=d.box;obj.Position=UDim2.fromOffset(b[1],b[2]);obj.Size=UDim2.fromOffset(b[3],b[4]);obj.BackgroundTransparency=1
+    if d.bg then obj.BackgroundColor3=rgb(d.bg);obj.BackgroundTransparency=1-(d.alpha or 1);local c=Instance.new("UICorner");c.CornerRadius=UDim.new(0,d.radius or 8);c.Parent=obj
+        local s=Instance.new("UIStroke");s.Name="Edge";s.Color=rgb(d.edge);s.Thickness=d.id:find("Halo") and 2 or 1;s.ApplyStrokeMode=Enum.ApplyStrokeMode.Border;s.Parent=obj
+    end
+    if d.kind=="text" or d.kind=="button" then
+        obj.Text=d.text or "";obj.TextColor3=rgb(d.color or spec.palette.white);obj.Font=Enum.Font.GothamBold;obj.TextWrapped=true;obj.TextScaled=true
+        local limit=Instance.new("UITextSizeConstraint");limit.MinTextSize=8;limit.MaxTextSize=d.size or 14;limit.Parent=obj
+        obj.TextXAlignment=d.align=="center" and Enum.TextXAlignment.Center or Enum.TextXAlignment.Left
+        obj.TextYAlignment=Enum.TextYAlignment.Center
+    elseif d.kind=="image" then obj.ScaleType=Enum.ScaleType.Fit;obj.Image=d.asset=="avatar" and thumb or getAsset(d.asset) end
+    if obj:IsA("GuiButton") then obj.AutoButtonColor=true;obj.Selectable=true;local fn=actions[d.id];if fn then obj.Activated:Connect(fn) end end
+    -- Decorative widgets do not intercept input; veil blocks gameplay prompts only via existing menu attribute.
+    if d.id=="veil" then obj.Active=true end
+    v[d.id]=obj;definitions[d.id]=d
+end
+local function resize()
+    local size=gui.AbsoluteSize;local w,h=size.X,size.Y;if w<1 or h<1 then return end
+    local key=w<h and "portrait" or ((Input.PreferredInput==Enum.PreferredInput.Touch or w<950 or h<520) and "landscape" or "desktop")
+    local L=spec.layouts[key]
+    scaleValue=math.min(w/L.width,h/L.height)
+    canvas.Size=UDim2.fromOffset(L.width,L.height);scale.Scale=scaleValue
+    if activeLayout~=key then
+        for _,o in pairs(v) do o:Destroy() end;v={};definitions={};activeLayout=key
+        for index,d in ipairs(L.widgets) do make(d,index) end
+    end
+end
+local function txt(id,t) local o=v[id];if o then o.Text=t end end
+local function vis(id,b) local o=v[id];if o then o.Visible=b end end
+local function zone()
+    local char=player.Character;local root=char and char:FindFirstChild("HumanoidRootPart")
+    if root and root:IsA("BasePart") then
+        for _,id in ipairs({"LAB","SPAWN","TRAIN"}) do local z=World.ZONES[id];if z and math.abs(root.Position.X-z.x)<=z.width/2 and math.abs(root.Position.Z-z.z)<=z.depth/2 then return "SECTOR ZERO / "..id end end
+    end
+    if root and root.Position.Z < -272 and root.Position.Z >= -464 then return "VOLT CITY / PLAZA" end
+    return "VOLT CITY / TRANSIT"
+end
+local function guideLayout()
+    local tutorial=pg:FindFirstChild("BR_Tutorial");local card=tutorial and tutorial:FindFirstChild("Guide");if not card or not card:IsA("GuiObject") then return end
+    if not previousGuide then previousGuide={object=card,pos=card.Position,anchor=card.AnchorPoint,size=card.Size} end
+    local t=spec.layouts[activeLayout].tutorial;local sz=gui.AbsoluteSize;local off=(sz.Y-spec.layouts[activeLayout].height*scaleValue)/2
+    card.AnchorPoint=Vector2.new(.5,0);card.Position=UDim2.new(.5,0,0,off+t[2]*scaleValue);card.Size=UDim2.fromOffset(t[3]*scaleValue,t[4]*scaleValue)
+end
+local function refresh()
+    if not activeLayout then return end
+    local mode=player:GetAttribute("BR_DuelMode");local blocked=not canOpen()
+    if blocked and loaded and page~="closed" then show("closed") end
+    local result=mode=="result" and P.remaining(player:GetAttribute("BR_DuelResultUntil"),workspace:GetServerTimeNow())>0
+    local hud=loaded and page=="closed" and not blocked and not result and player:GetAttribute("BR_LocalInventoryOpen")~=true
+    local menuVisible=page~="closed" and not blocked
+    for id,o in pairs(v) do local d=definitions[id];local group=d.group;o.Visible=group=="hud" and hud or (group=="menu" and menuVisible) or (menuVisible and (group==page or (group=="sub" and (page=="settings" or page=="help")))) end
+    if player:GetAttribute("BR_LocalMissionsOpen")==true then for id,o in pairs(v) do if definitions[id].group=="hud" then o.Visible=false end end;return end
+    if not hud then for _,id in ipairs({"avatarFallback","comboPanel","comboIcon","comboText"}) do vis(id,false) end end
+    if menuVisible then
+        local logo=getAsset("Logo");v.menuLogo.Image=logo;vis("menuLogo",logo~="");vis("menuTitle",logo=="")
+        txt("menuSubtitle",page=="loading" and "Waiting for world and research profile..." or (page=="settings" and "Presentation preferences" or (readinessTimedOut and "Research profile still pending." or "Discover. Extract. Combine.")))
+        txt("quality","GRAPHICS: "..string.upper(player:GetAttribute("BR_LocalQuality") or "low"));txt("motion","REDUCED MOTION: "..(player:GetAttribute("BR_LocalReducedMotion")==true and "ON" or "OFF"))
+    end
+    guideLayout()
+    if not hud then return end
+    txt("player",player.DisplayName);txt("level",inv and string.format("LEVEL %02d",inv.level) or "LEVEL —")
+    txt("xp",inv and string.format("%d / %d XP",inv.xp,inv.nextLevelXP) or "PROFILE PENDING")
+    local b=definitions.xpTrack.box;v.xpFill.Size=UDim2.fromOffset(b[3]*(inv and math.clamp(P.progress(inv) or 0,0,1) or 0),b[4])
+    v.xpFill.Visible=inv~=nil and (P.progress(inv) or 0)>0;v.avatar.Image=thumb;vis("avatarFallback",thumb=="")
+    txt("region",zone());local creditLabel=activeLayout=="portrait" and "CREDITS  •  " or "RESEARCH CREDITS  •  ";txt("credits",creditLabel..tostring(inv and inv.credits or "—"))
+    txt("station","STATION "..tostring(player:GetAttribute("BR_Station") or "—").."  /  "..tostring(player:GetAttribute("BR_AppliedCount") or 0)..(activeLayout=="portrait" and "/2" or " OF 2 APPLIED"))
+    local msg=os.clock()<toastUntil and toast or tostring(player:GetAttribute("BR_Status") or "")
+    local profile=player:GetAttribute("BR_ProfileStatus");if type(profile)=="string" and profile:find("pendente",1,true) then msg=profile end
+    if zone()=="SECTOR ZERO / TRAIN" then msg=tostring(player:GetAttribute("BR_ImpactStatus") or msg) end
+    txt("status",msg~="" and msg or "Explore the colored cores.")
+    local kind=P.feedback(msg);v.status.TextColor3=rgb(kind=="error" and spec.palette.gold or (kind=="success" and spec.palette.green or spec.palette.white))
+    local selected=player:GetAttribute("BR_SelectedKey") or "";local appliedKey=player:GetAttribute("BR_AppliedKey") or "";local applied=P.components(appliedKey) or {}
+    local remaining=P.remaining(player:GetAttribute("BR_ReadyAt"),workspace:GetServerTimeNow())
+    local core=workspace:FindFirstChild("BR_Prototype");local cube=core and core:FindFirstChild("Cube_"..player.UserId)
     local running=cube and cube:IsA("BasePart") and not cube.Anchored and cube:GetAttribute("BR_RecipeKey")==appliedKey
-    lv.Text=inv and ("Nível "..tostring(inv.level)) or "Nível —"
-    xpFill.Size=UDim2.fromScale(inv and math.clamp(P.progress(inv) or 0,0,1) or 0,1)
-    xpLabel.Text=inv and (tostring(inv.xp).." XP · "..tostring(inv.credits).." cr") or ""
-    cr.Text=inv and ("Pesquisa: "..tostring(inv.credits)) or "Pesquisa: —"
-    for id,v in pairs(slotViews) do
-        local available=inv~=nil and inv.discovered[id]==true
-        local chosen=selectedKey==id
-        local equipped=inv~=nil and inv.equipped==id
-        local isApplied=table.find(applied,id)~=nil
-        v.f.Active=available and not blocked;v.f.Selectable=v.f.Active
-        v.f.BackgroundColor3=chosen and Color3.fromRGB(28,59,103) or Color3.fromRGB(19,35,65)
-        v.edge.Color=chosen and Color3.fromRGB(50,236,255) or (equipped and U.amber or Color3.fromRGB(115,146,185));v.edge.Thickness=chosen and 2.8 or 1.3
-        v.halo.Visible=chosen;v.mark.Visible=chosen
-        v.gem.Visible=available -- preserve approved icon; locked state not a fake unlock
-        v.name.TextColor3=available and U.text or U.muted
-        v.state.Text=not available and "BLOQ." or (chosen and "SELECIONADO" or (equipped and "EQUIPADO" or (isApplied and (running and "EM TESTE" or "APLICADO") or "DISPONÍVEL")))
-        v.state.TextColor3=chosen and U.cyan or (isApplied and running and U.green or (equipped and U.amber or U.muted))
-        v.shade.Visible=not available or (isApplied and remaining>0)
-        v.timer.Text=not available and "—" or string.format("%.1fs",remaining)
-        -- BR_ReadyAt is the station cooldown; no fabricated per-power timer or active duration.
+    local combo=#applied==2;vis("comboPanel",combo);vis("comboText",combo);v.comboIcon.Image=combo and getAsset(appliedKey) or "";vis("comboIcon",combo and v.comboIcon.Image~="")
+    local labels={["Antigravity+Elasticity"]="FLOATING JUMP",["Elasticity+Propulsion"]="RICOCHET",["Antigravity+Propulsion"]="SHORT FLIGHT"};txt("comboText",combo and ("COMBINATION / "..(labels[appliedKey] or appliedKey)) or "")
+    for i,id in ipairs(P.PROPERTIES) do
+        local prefix="slot"..i;local available=inv~=nil and inv.discovered[id]==true;local chosen=available and selected==id;local equipped=available and inv.equipped==id
+        local isApplied=table.find(applied,id)~=nil;local cooldown=available and isApplied and remaining>0
+        local button=v[prefix];button.Active=available;button.Selectable=available;button.Edge.Color=rgb(chosen and spec.palette.cyan or (equipped and spec.palette.gold or definitions[prefix].edge));button.Edge.Thickness=chosen and 2.5 or 1
+        vis(prefix.."Halo",chosen);local asset=getAsset(id);v[prefix.."Icon"].Image=asset;vis(prefix.."Icon",asset~="");vis(prefix.."Missing",asset=="" and available)
+        local state=not available and (inv and "LOCKED" or "PENDING") or (isApplied and running and "ACTIVE" or (chosen and "SELECTED" or (equipped and "EQUIPPED" or (isApplied and "APPLIED" or "AVAILABLE"))))
+        txt(prefix.."State",state);v[prefix.."State"].TextColor3=rgb(chosen and spec.palette.cyan or (equipped and spec.palette.gold or (running and isApplied and spec.palette.green or spec.palette.muted)))
+        vis(prefix.."Shade",not available or cooldown);vis(prefix.."Timer",not available or cooldown);txt(prefix.."Timer",not available and (inv and "LOCKED" or "—") or string.format("%.1fs",remaining))
     end
 end
-top.Visible=false; nav.Visible=false; slots.Visible=false; profile.Visible=false; credits.Visible=false
-preferences(); show("loading")
+connect(gui:GetPropertyChangedSignal("AbsoluteSize"),resize);connect(Input:GetPropertyChangedSignal("PreferredInput"),resize)
+connect(Input.InputBegan,function(input,processed) if not processed and not Input:GetFocusedTextBox() and input.KeyCode==Enum.KeyCode[Controls.KEYS.menu] then toggleMenu() end end)
+connect(player:GetAttributeChangedSignal("BR_Inventory"),decode)
+connect(player:GetAttributeChangedSignal("BR_InventoryStatus"),function() local msg=player:GetAttribute("BR_InventoryStatus");local k=P.feedback(msg);if k=="unlock" or k=="error" then toast=tostring(msg);toastUntil=os.clock()+3 end end)
+connect(script.Destroying,function() for _,c in ipairs(connections) do c:Disconnect() end;if previousGuide and previousGuide.object.Parent then local o=previousGuide.object;o.Position=previousGuide.pos;o.AnchorPoint=previousGuide.anchor;o.Size=previousGuide.size end;gui:Destroy();player:SetAttribute("BR_LocalMenuOpen",false) end)
+resize();decode();show("loading")
+task.spawn(function() local ok,image=pcall(function() return Players:GetUserThumbnailAsync(player.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size100x100) end);if ok then thumb=image end end)
 task.spawn(function()
-    -- Readiness is real, not a fabricated percentage. Timeout allows a functional retry/continue.
-    local deadline=os.clock()+30
-    repeat
-        local world=workspace:FindFirstChild("BR_Prototype")
-        if world and world:GetAttribute("BR_ArtReady")==true and world:FindFirstChild("SectorZero") and inv then loaded=true; break end
-        task.wait(.2)
-    until os.clock()>=deadline
-    local ready=loaded
-    if ready then show("home") else show("loading"); subtitle.Text="Importação incompleta ou perfil indisponível. Confira Output [BR ALPHA02]." end
+    local deadline=os.clock()+30;local ready=false;repeat local world=workspace:FindFirstChild("BR_Prototype");if world and world:FindFirstChild("BR008_Integrated") and inv then ready=true;break end;task.wait(.2) until os.clock()>=deadline or not gui.Parent
+    if gui.Parent then readinessTimedOut=not ready;loaded=ready;if ready then show("home") else show("loading") end end
 end)
-script.Destroying:Connect(function() navGui:Destroy(); gui:Destroy() end)
-task.spawn(function() while gui.Parent do update(); task.wait(.2) end end)
+task.spawn(function() while gui.Parent do refresh();task.wait(.15) end end)

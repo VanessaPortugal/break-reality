@@ -3,6 +3,7 @@ local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local HttpService=game:GetService("HttpService")
 local Rules=require(script.Parent:WaitForChild("ProgressionRules"))
+local Research=require(script.Parent:WaitForChild("ResearchSessionR03"))
 local shared=ReplicatedStorage:WaitForChild("BreakReality")
 local C=require(shared:WaitForChild("WorldConfig"))
 local Inventory={}
@@ -14,7 +15,15 @@ local function active(player)
     return persistence and persistence.ready(player) and profiles[player] or nil
 end
 local function sync(player,s)
-    if player.Parent==Players then player:SetAttribute("BR_Inventory",HttpService:JSONEncode(Rules.snapshot(s))) end
+    if player.Parent~=Players then return false end
+    local view,extension=Research.sync(player,Rules.export(s))
+    if not view then
+        profiles[player]=nil;player:SetAttribute("BR_Inventory",nil);player:SetAttribute("BR_ResearchR03",nil)
+        player:Kick("Research profile failed validation. No data was replaced.");return false
+    end
+    player:SetAttribute("BR_Inventory",HttpService:JSONEncode(view))
+    player:SetAttribute("BR_ResearchR03",HttpService:JSONEncode(extension))
+    return true
 end
 local function status(player,message)
     if player.Parent==Players then player:SetAttribute("BR_InventoryStatus",message) end
@@ -27,7 +36,7 @@ local function setup(player,profile,preferences)
     player:SetAttribute("BR_LocalQuality",preferences.quality)
     player:SetAttribute("BR_LocalReducedMotion",preferences.reducedMotion)
     sync(player,profile)
-    status(player,"Explore os núcleos e complete desafios.")
+    status(player,"Explore the cores and complete challenges.")
 end
 function Inventory.ready(player)
     return active(player)~=nil
@@ -39,7 +48,7 @@ end
 function Inventory.discover(player,id)
     local s=active(player)
     if not s then return false end
-    if Rules.discover(s,id) then sync(player,s); status(player,"Nova propriedade descoberta!") end
+    if Rules.discover(s,id) then sync(player,s); status(player,"New property discovered!") end
     return Inventory.has(player,id)
 end
 function Inventory.equip(player,id)
@@ -54,16 +63,25 @@ function Inventory.clear(player)
 end
 function Inventory.recordRecipe(player,key)
     local s=active(player)
-    if s and Rules.recordRecipe(s,key) then sync(player,s); status(player,"Nova receita registrada!") end
+    if s and Rules.recordRecipe(s,key) then sync(player,s); status(player,"New recipe registered!") end
 end
 function Inventory.activated(player,key)
     local s=active(player)
-    if s and Rules.activated(s,key) then sync(player,s); status(player,"Desafio concluído! Recompensas recebidas.") end
+    if not s then return end
+    local legacyChanged=Rules.activated(s,key)
+    if not sync(player,s) then return end
+    local recorded=Research.experiment(player,key)
+    if recorded then sync(player,s);status(player,"Experiment recorded.")
+    elseif legacyChanged then status(player,"Challenge completed! Rewards received.") end
 end
 function Inventory.mission(player,id)
     local s=active(player)
-    if s and Rules.mission(s,id) then sync(player,s);status(player,"Desafio concluído! Missão e recompensa registradas.");return true end
+    if s and Rules.mission(s,id) then sync(player,s);status(player,"Challenge completed! Quest reward recorded.");return true end
     return false
+end
+-- Server-only bridge for validated collectible callbacks. No grant RemoteEvent.
+function Inventory.refreshResearch(player)
+    local s=active(player);return s~=nil and sync(player,s)
 end
 -- Detached copy for trusted diagnostics; never exposed as a client grant.
 function Inventory.export(player)
@@ -105,11 +123,11 @@ function Inventory.start(world,blocked,onEquip,adapter,registry,alphaAccess)
         end
         if select("#",...)~=0 or action~="equip" or not Rules.isProperty(id) then return end
         if blocked(player) or not liveRoot(player) or not Inventory.has(player,id) then
-            status(player,"Seleção indisponível ou propriedade não descoberta.")
+            status(player,"Selection unavailable or property not discovered.")
             return
         end
         -- The bootstrap owns the laboratory selection and calls Inventory.equip.
-        if onEquip(player,id) then status(player,"Propriedade equipada.") else status(player,"Bancada indisponível.") end
+        if onEquip(player,id) then status(player,"Property equipped.") else status(player,"Station unavailable.") end
     end)
     local terminal=Instance.new("Part")
     terminal.Name="ExplorationBeacon"
@@ -121,8 +139,8 @@ function Inventory.start(world,blocked,onEquip,adapter,registry,alphaAccess)
     terminal:SetAttribute("BR_VisualKey","challenge.explore_beacon")
     terminal.Parent=world
     local prompt=Instance.new("ProximityPrompt")
-    prompt.ActionText="Investigar"
-    prompt.ObjectText="Terminal de exploração"
+    prompt.ActionText="Investigate"
+    prompt.ObjectText="Exploration Terminal"
     prompt.MaxActivationDistance=9
     prompt:SetAttribute("BR_PromptKind","terminal"); prompt:SetAttribute("BR_OwnerUserId",0)
     prompt.Exclusivity=Enum.ProximityPromptExclusivity.OnePerButton; prompt.ClickablePrompt=true
@@ -137,8 +155,8 @@ function Inventory.start(world,blocked,onEquip,adapter,registry,alphaAccess)
         if not root or not ((root.Position-terminal.Position).Magnitude<=9) then return end
         local s=active(player)
         if not s then return end
-        if Rules.explore(s) then sync(player,s); status(player,"Terminal descoberto! Desafio e recompensa registrados.")
-        else status(player,"Terminal já registrado.") end
+        if Rules.explore(s) then sync(player,s); status(player,"Terminal discovered! Challenge reward recorded.")
+        else status(player,"Terminal already registered.") end
     end)
 end
 return table.freeze(Inventory)

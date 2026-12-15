@@ -1,0 +1,15 @@
+{
+  "status": "GEOMETRY_ONLY",
+  "walkable_candidate_rectangles": 113,
+  "central_seam_samples": 33,
+  "central_seam_all_covered": true,
+  "seam_step_studs": 0.35,
+  "old_spawn_edge_z": -272,
+  "visual_clearance": "NOT_RUN",
+  "physical_clearance": "NOT_RUN",
+  "terrain_overlap": "NOT_RUN",
+  "old_route_widths_unchanged": [
+    24,
+    12
+  ]
+}

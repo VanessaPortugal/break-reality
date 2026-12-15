@@ -1,0 +1,4 @@
+# STAGE02 / BR-INT-01 R03
+Base: 829049ab595673bee0e592766ea753b936eee30e. Alpha03 source recovery: 1aaa58602d476711792f7a6ac218a33545c2c144 on dev/p10-alpha03-recovered; 44 pinned original blobs, 28 exact edits, 3 added modules. Stage02: 50 pins verified; 23 unique edits; 5 new modules; source only, BLOCKED_ART_IMPORT / NOT_RUN Studio. 13 LuaTeX domain tests; 8 LuaTeX syntax parses; 6 Python asset gate tests; 33 seam samples. Official Luau compiler unavailable. No Roblox writes, no costs, no Work, no merge.
+Drive ZIP: https://drive.google.com/file/d/1VXxpWxH50YSscSCfweriK7VJS8oPfW88/view SHA256 60a4ad14750a532070f7d7dd294f1f20e9c5de243762d417abdc02c4f2d4eb12
+Source bundle: https://drive.google.com/file/d/1ezRsUrws3rnnUh4-MdGmqL3d7QusP1pp/view SHA256 e0de289f99f2a9a090a457e44d154339b7d77697aed117fc8c4b72e2d2f03ce0

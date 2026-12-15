@@ -1,0 +1,48 @@
+{
+  "owner": "12185514645",
+  "status": "REUSED_PRIOR_LOCAL_RECORD_NOT_RECHECKED_TODAY",
+  "images": {
+    "Elasticity": {
+      "asset_id": "108840711476947",
+      "sha256": "e98ff95fe9cdc24c05857b2f03114071bd4974575a2c38c6609c69e2ab088c8b",
+      "prior_status": "approved",
+      "current_studio_status": "NOT_RUN"
+    },
+    "Antigravity": {
+      "asset_id": "99119564357362",
+      "sha256": "ab784a1fce818fab34f4b6731bc08f7a6e7c9e4b48fe1dbd3ca60e53ee92d88b",
+      "prior_status": "approved",
+      "current_studio_status": "NOT_RUN"
+    },
+    "Propulsion": {
+      "asset_id": "97572951177235",
+      "sha256": "d7e5955b4237a85db1f930c9f4dae7d725b37c4706121da005ea3fb71cfaae59",
+      "prior_status": "approved",
+      "current_studio_status": "NOT_RUN"
+    },
+    "Antigravity+Elasticity": {
+      "asset_id": "116304750391117",
+      "sha256": "b82439f5401ba8a67e3943ce7d83151dd823276dd935f4322f1ae6cbc66b0705",
+      "prior_status": "approved",
+      "current_studio_status": "NOT_RUN"
+    },
+    "Antigravity+Propulsion": {
+      "asset_id": "129850509154574",
+      "sha256": "81dab9ada71fe4bc42a1f9bb380b4617c8c88f2d80a8b095f47c9bcb81cc1ccd",
+      "prior_status": "approved",
+      "current_studio_status": "NOT_RUN"
+    },
+    "Elasticity+Propulsion": {
+      "asset_id": "125754906635764",
+      "sha256": "804a9b853fdccf19fe0938ad03c0d7eff3cefee3e110020454e275f7028bae0f",
+      "prior_status": "approved",
+      "current_studio_status": "NOT_RUN"
+    },
+    "Logo": {
+      "asset_id": "96384652289949",
+      "sha256": "9e4d50f0d5ed4bbd5b59353af1c6427270345aaf4b981b7f2842e79bdf6e2234",
+      "prior_status": "approved",
+      "current_studio_status": "NOT_RUN"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "source": "BR010/02_DEMOS/A_HUD_P09/HUD.client.luau",
+  "sha256": "9041baf7fdece6c30a15bdef1dbaf5a55537fb82049a7c4cc0c24f1e38baf317",
+  "changes": [
+    "Quest button in existing navigation",
+    "hide HUD while journal open",
+    "require mounted BR008 for Continue",
+    "region label"
+  ],
+  "studio": "NOT_RUN"
+}

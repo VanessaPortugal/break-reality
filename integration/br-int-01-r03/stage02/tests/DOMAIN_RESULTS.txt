@@ -1,0 +1,14 @@
+PASS legacy balance retained, no duplicate legacy grants
+PASS invalid legacy rejected
+PASS legacy rollback rejected
+PASS disabled purchase and insufficient credit
+PASS server price, atomic purchase, replay denied
+PASS rarity boundaries
+PASS deduplicate token, drop cap across points
+PASS collection distinct-point and rarity quest grants
+PASS exchange retains last specimen and bounded ledger
+PASS forged point rejected
+PASS unknown experiment rejected and 3 unique required
+PASS canonical recipe completion only once
+PASS detached view preserves private state
+TOTAL 13 passed

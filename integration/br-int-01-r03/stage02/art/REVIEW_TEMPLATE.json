@@ -1,0 +1,98 @@
+{
+  "owner": "12185514645",
+  "audit_sha256": "FILL_AFTER_READ_ONLY_AUDIT",
+  "zero_cost_confirmed": false,
+  "quota_confirmed": false,
+  "decisions": {
+    "BR_ARC_001_R05_INTERIOR": {
+      "decision": "UNRESOLVED",
+      "evidence": "",
+      "asset_id": null
+    },
+    "BR_ARC_002_INTERIOR_R04_LAYOUT": {
+      "decision": "UNRESOLVED",
+      "evidence": "",
+      "asset_id": null
+    },
+    "BR_ENR_003": {
+      "decision": "UNRESOLVED",
+      "evidence": "",
+      "asset_id": null
+    },
+    "BR_ENR_004": {
+      "decision": "UNRESOLVED",
+      "evidence": "",
+      "asset_id": null
+    },
+    "BR_ENR_005": {
+      "decision": "UNRESOLVED",
+      "evidence": "",
+      "asset_id": null
+    },
+    "BR_MON_001": {
+      "decision": "UNRESOLVED",
+      "evidence": "",
+      "asset_id": null
+    },
+    "BR_MON_002": {
+      "decision": "UNRESOLVED",
+      "evidence": "",
+      "asset_id": null
+    },
+    "BR_PAV_001": {
+      "decision": "UNRESOLVED",
+      "evidence": "",
+      "asset_id": null
+    },
+    "BR_ROAD_001_BR008_R02": {
+      "decision": "UNRESOLVED",
+      "evidence": "",
+      "asset_id": null
+    },
+    "BR_ROAD_002_BR008_R02": {
+      "decision": "UNRESOLVED",
+      "evidence": "",
+      "asset_id": null
+    },
+    "BR_ROAD_003_BR008_R02": {
+      "decision": "UNRESOLVED",
+      "evidence": "",
+      "asset_id": null
+    },
+    "BR_SCI_009": {
+      "decision": "UNRESOLVED",
+      "evidence": "",
+      "asset_id": null
+    },
+    "BR_URB_001": {
+      "decision": "UNRESOLVED",
+      "evidence": "",
+      "asset_id": null
+    },
+    "BR_URB_002": {
+      "decision": "UNRESOLVED",
+      "evidence": "",
+      "asset_id": null
+    },
+    "BR_URB_003": {
+      "decision": "UNRESOLVED",
+      "evidence": "",
+      "asset_id": null
+    },
+    "BR_VEG_001": {
+      "decision": "UNRESOLVED",
+      "evidence": "",
+      "asset_id": null
+    },
+    "BR_VEG_002": {
+      "decision": "UNRESOLVED",
+      "evidence": "",
+      "asset_id": null
+    },
+    "BR_VEG_003": {
+      "decision": "UNRESOLVED",
+      "evidence": "",
+      "asset_id": null
+    }
+  }
+}

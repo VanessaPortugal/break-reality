@@ -1,0 +1,136 @@
+{
+  "base_commit": "829049ab595673bee0e592766ea753b936eee30e",
+  "edits": [
+    {
+      "file": "InventoryService.luau",
+      "old": "local Rules=require(script.Parent:WaitForChild(\"ProgressionRules\"))",
+      "new": "local Rules=require(script.Parent:WaitForChild(\"ProgressionRules\"))\nlocal Research=require(script.Parent:WaitForChild(\"ResearchSessionR03\"))"
+    },
+    {
+      "file": "InventoryService.luau",
+      "old": "    if player.Parent==Players then player:SetAttribute(\"BR_Inventory\",HttpService:JSONEncode(Rules.snapshot(s))) end",
+      "new": "    if player.Parent~=Players then return false end\n    local view,extension=Research.sync(player,Rules.export(s))\n    if not view then\n        profiles[player]=nil;player:SetAttribute(\"BR_Inventory\",nil);player:SetAttribute(\"BR_ResearchR03\",nil)\n        player:Kick(\"Research profile failed validation. No data was replaced.\");return false\n    end\n    player:SetAttribute(\"BR_Inventory\",HttpService:JSONEncode(view))\n    player:SetAttribute(\"BR_ResearchR03\",HttpService:JSONEncode(extension))\n    return true"
+    },
+    {
+      "file": "InventoryService.luau",
+      "old": "    if s and Rules.activated(s,key) then sync(player,s); status(player,\"Desafio conclu\u00eddo! Recompensas recebidas.\") end",
+      "new": "    if not s then return end\n    local legacyChanged=Rules.activated(s,key)\n    if not sync(player,s) then return end\n    local recorded=Research.experiment(player,key)\n    if recorded then sync(player,s);status(player,\"Experiment recorded.\")\n    elseif legacyChanged then status(player,\"Challenge completed! Rewards received.\") end"
+    },
+    {
+      "file": "InventoryService.luau",
+      "old": "-- Detached copy for trusted diagnostics; never exposed as a client grant.",
+      "new": "-- Server-only bridge for validated collectible callbacks. No grant RemoteEvent.\nfunction Inventory.refreshResearch(player)\n    local s=active(player);return s~=nil and sync(player,s)\nend\n-- Detached copy for trusted diagnostics; never exposed as a client grant."
+    },
+    {
+      "file": "InventoryService.luau",
+      "old": "Explore os n\u00facleos e complete desafios.",
+      "new": "Explore the cores and complete challenges."
+    },
+    {
+      "file": "InventoryService.luau",
+      "old": "Nova propriedade descoberta!",
+      "new": "New property discovered!"
+    },
+    {
+      "file": "InventoryService.luau",
+      "old": "Nova receita registrada!",
+      "new": "New recipe registered!"
+    },
+    {
+      "file": "InventoryService.luau",
+      "old": "Desafio conclu\u00eddo! Miss\u00e3o e recompensa registradas.",
+      "new": "Challenge completed! Quest reward recorded."
+    },
+    {
+      "file": "InventoryService.luau",
+      "old": "Sele\u00e7\u00e3o indispon\u00edvel ou propriedade n\u00e3o descoberta.",
+      "new": "Selection unavailable or property not discovered."
+    },
+    {
+      "file": "InventoryService.luau",
+      "old": "Propriedade equipada.",
+      "new": "Property equipped."
+    },
+    {
+      "file": "InventoryService.luau",
+      "old": "Bancada indispon\u00edvel.",
+      "new": "Station unavailable."
+    },
+    {
+      "file": "InventoryService.luau",
+      "old": "Investigar",
+      "new": "Investigate"
+    },
+    {
+      "file": "InventoryService.luau",
+      "old": "Terminal de explora\u00e7\u00e3o",
+      "new": "Exploration Terminal"
+    },
+    {
+      "file": "InventoryService.luau",
+      "old": "Terminal descoberto! Desafio e recompensa registrados.",
+      "new": "Terminal discovered! Challenge reward recorded."
+    },
+    {
+      "file": "InventoryService.luau",
+      "old": "Terminal j\u00e1 registrado.",
+      "new": "Terminal already registered."
+    },
+    {
+      "file": "WorldBuilder.luau",
+      "old": "local District=require(script.Parent:WaitForChild(\"ArtLoaderR03\"))",
+      "new": "local District=require(script.Parent:WaitForChild(\"ArtLoaderR03\"))\nlocal Recovery=require(script.Parent:WaitForChild(\"WorldRecoveryR03\"))"
+    },
+    {
+      "file": "WorldBuilder.luau",
+      "old": "floors[f[1]]=collider(structural,f[1]..\"Floor\",Vector3.new(f[5],depth,f[6]),CFrame.new(f[2],f[3]-depth/2,f[4]),false)",
+      "new": "floors[f[1]]=collider(structural,f[1]..\"Floor\",Vector3.new(f[5],depth,f[6]),CFrame.new(f[2],f[3]-depth/2,f[4]),false)\n        floors[f[1]]:SetAttribute(\"BR_WalkFloor\",true)"
+    },
+    {
+      "file": "WorldBuilder.luau",
+      "old": "collider(structural,b[1]..\"Path\",Vector3.new(b[8],1,delta.Magnitude),cf-up*.5,false)",
+      "new": "collider(structural,b[1]..\"Path\",Vector3.new(b[8],1,delta.Magnitude),cf-up*.5,false):SetAttribute(\"BR_WalkFloor\",true)"
+    },
+    {
+      "file": "ArtLoaderR03.luau",
+      "old": "return box(parent,name,size,origin*surface*CFrame.new(0,-thickness/2,0))",
+      "new": "local p=box(parent,name,size,origin*surface*CFrame.new(0,-thickness/2,0));p:SetAttribute(\"BR_WalkFloor\",true);return p"
+    },
+    {
+      "file": "ArtLoaderR03.luau",
+      "old": "return box(parent,name,V(c.size),origin*CFrame.new(V(c.center))*CFrame.Angles(0,math.rad(c.yaw or 0),0))",
+      "new": "local p=box(parent,name,V(c.size),origin*CFrame.new(V(c.center))*CFrame.Angles(0,math.rad(c.yaw or 0),0))\n    -- Thin horizontal surfaces only; walls and props are not checkpoints.\n    if c.size[2]<=1 and c.size[1]>=2 and c.size[3]>=2 then p:SetAttribute(\"BR_WalkFloor\",true) end\n    return p"
+    },
+    {
+      "file": "Alpha02Layout.luau",
+      "old": "        local dx,dz=b[5]-b[2],b[7]-b[4];local t=math.clamp(((x-b[2])*dx+(z-b[4])*dz)/(dx*dx+dz*dz),0,1)\n        if (x-b[2]-dx*t)^2+(z-b[4]-dz*t)^2<=(b[8]/2+margin)^2 then return true end",
+      "new": "        local dx,dz=b[5]-b[2],b[7]-b[4];local length=math.sqrt(dx*dx+dz*dz)\n        if length>0 then\n            local px,pz=x-b[2],z-b[4]\n            local along=(px*dx+pz*dz)/length;local across=(px*dz-pz*dx)/length\n            if along>=-margin and along<=length+margin and math.abs(across)<=b[8]/2+margin then return true end\n        end"
+    }
+  ],
+  "tail_edits": [
+    {
+      "file": "WorldBuilder.luau",
+      "marker": "function W.startRecovery(spawn,blocked)\n",
+      "tail": "return table.freeze(W)\n",
+      "new": "local function contains(x,z,margin)\n    return Layout.contains(x,z,margin) or District.contains(x,z,margin)\nend\nfunction W.startRecovery(spawn,blocked)\n    Recovery.start(spawn,blocked,C,contains)\nend\nfunction W.safePortalFloor(position,player)\n    return Recovery.safeFloor(player,position,contains)\nend\nreturn table.freeze(W)\n"
+    },
+    {
+      "file": "ArtLoaderR03.luau",
+      "marker": "function A.contains(x,z,margin)\n",
+      "tail": "return table.freeze(A)\n",
+      "new": "-- Precomputed actual horizontal collider footprints, not a bounding rectangle.\nlocal walkRects={}\nfor _,s in pairs(data.models) do\n    local angle=math.rad(s.yaw or 0);local co,si=math.cos(angle),math.sin(angle)\n    for _,c in ipairs(s.colliders) do\n        local cx,cz,w,d\n        if c.type==\"ramp\" then cx=(c.x[1]+c.x[2])/2;cz=(c.z[1]+c.z[2])/2;w=math.abs(c.x[2]-c.x[1]);d=math.abs(c.z[2]-c.z[1])\n        elseif c.size and c.size[2]<=1 and c.size[1]>=2 and c.size[3]>=2 then cx=c.center[1];cz=c.center[3];w=c.size[1];d=c.size[3] end\n        if w and w>0 and d>0 then\n            local a=angle+math.rad(c.yaw or 0)\n            table.insert(walkRects,{offset.X+s.position[1]+co*cx+si*cz,offset.Z+s.position[3]-si*cx+co*cz,w/2,d/2,math.cos(a),math.sin(a)})\n        end\n    end\nend\nfunction A.contains(x,z,margin)\n    margin=margin or 0\n    if x< -56-margin or x>88+margin or z< -464-margin or z> -272+margin then return false end\n    for _,r in ipairs(walkRects) do\n        local dx,dz=x-r[1],z-r[2]\n        if math.abs(r[5]*dx-r[6]*dz)<=r[3]+margin and math.abs(r[6]*dx+r[5]*dz)<=r[4]+margin then return true end\n    end\n    return false\nend\nreturn table.freeze(A)\n"
+    }
+  ],
+  "replacement_sources": {
+    "Missions.client.luau": "src/client/Missions.client.luau",
+    "HUD.client.luau": "src/client/HUD.client.luau",
+    "QuestCatalogR03.luau": "src/shared/QuestCatalogR03.luau"
+  },
+  "new_sources": {
+    "WorldRecoveryR03.luau": "src/server/WorldRecoveryR03.luau",
+    "ResearchDomainR03.luau": "src/server/ResearchDomainR03.luau",
+    "CollectibleR03.luau": "src/server/CollectibleR03.luau",
+    "ResearchSessionR03.luau": "src/server/ResearchSessionR03.luau",
+    "PortalR03.luau": "src/server/PortalR03.luau"
+  }
+}

@@ -100,8 +100,12 @@ L.routes={
 function L.contains(x,z,margin)
     for _,f in ipairs(L.floors) do if math.abs(x-f[2])<=f[5]/2+margin and math.abs(z-f[4])<=f[6]/2+margin then return true end end
     for _,b in ipairs(L.routes) do
-        local dx,dz=b[5]-b[2],b[7]-b[4];local t=math.clamp(((x-b[2])*dx+(z-b[4])*dz)/(dx*dx+dz*dz),0,1)
-        if (x-b[2]-dx*t)^2+(z-b[4]-dz*t)^2<=(b[8]/2+margin)^2 then return true end
+        local dx,dz=b[5]-b[2],b[7]-b[4];local length=math.sqrt(dx*dx+dz*dz)
+        if length>0 then
+            local px,pz=x-b[2],z-b[4]
+            local along=(px*dx+pz*dz)/length;local across=(px*dz-pz*dx)/length
+            if along>=-margin and along<=length+margin and math.abs(across)<=b[8]/2+margin then return true end
+        end
     end
     return false
 end

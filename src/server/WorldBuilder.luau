@@ -11,6 +11,7 @@ local Guard=require(script.Parent:WaitForChild("ActionGuard"))
 local GUARD="BR_WalkBarrier"
 local Layout=require(script.Parent:WaitForChild("Alpha02Layout"))
 local District=require(script.Parent:WaitForChild("ArtLoaderR03"))
+local Recovery=require(script.Parent:WaitForChild("WorldRecoveryR03"))
 local function collider(parent,name,size,cf,guard)
     local p=Instance.new("Part");p.Name=name;p.Size=size;p.CFrame=cf
     p.Anchored=true;p.Transparency=1;p.CanCollide=true;p.CanTouch=false;p.CanQuery=true;p.CastShadow=false
@@ -25,11 +26,12 @@ function W.build(world)
     for _,f in ipairs(Layout.floors) do
         local depth=1
         floors[f[1]]=collider(structural,f[1].."Floor",Vector3.new(f[5],depth,f[6]),CFrame.new(f[2],f[3]-depth/2,f[4]),false)
+        floors[f[1]]:SetAttribute("BR_WalkFloor",true)
     end
     for _,b in ipairs(Layout.routes) do
         local a=Vector3.new(b[2],b[3],b[4]);local z=Vector3.new(b[5],b[6],b[7]);local delta=z-a
         local cf=CFrame.lookAt((a+z)/2,z);local up=cf.UpVector
-        collider(structural,b[1].."Path",Vector3.new(b[8],1,delta.Magnitude),cf-up*.5,false)
+        collider(structural,b[1].."Path",Vector3.new(b[8],1,delta.Magnitude),cf-up*.5,false):SetAttribute("BR_WalkFloor",true)
     end
     for _,o in ipairs(Layout.obstacles) do
         collider(structural,"ArtCollider_"..o[1],Vector3.new(o[5],o[6],o[7]),CFrame.new(o[2],o[3],o[4]),true)
@@ -52,36 +54,13 @@ function W.finalizeCollisionGroups()
         if PhysicsService:IsCollisionGroupRegistered(group) then PhysicsService:CollisionGroupSetCollidable(GUARD,group,false) end
     end
 end
+local function contains(x,z,margin)
+    return Layout.contains(x,z,margin) or District.contains(x,z,margin)
+end
 function W.startRecovery(spawn,blocked)
-    local elapsed=0
-    RunService.Heartbeat:Connect(function(dt)
-        elapsed+=dt
-        if elapsed<C.RECOVERY_INTERVAL then return end
-        elapsed=0
-        for _,player in ipairs(Players:GetPlayers()) do
-            if not blocked(player) then
-                local char=player.Character
-                local hum=char and char:FindFirstChildOfClass("Humanoid")
-                local root=char and char:FindFirstChild("HumanoidRootPart")
-                if root and root:IsA("BasePart") and hum and hum.Health>0 and not root.Anchored then
-                    local p=root.Position
-                    if C.outsideWorld(p.X,p.Y,p.Z) or (not Layout.contains(p.X,p.Z,8) and not District.contains(p.X,p.Z,0)) then
-                        local ok,err=pcall(function()
-                            local h=hum.HipHeight+root.Size.Y/2+1
-                            if not C.finite(h) then h=5 end
-                            hum.Sit=false
-                            char:PivotTo(CFrame.new(C.SPAWN.x,C.ZONES.SPAWN.floor+math.clamp(h,4,14),C.SPAWN.z))
-                            Guard.rebase(player)
-                            root.AssemblyLinearVelocity=Vector3.zero
-                            root.AssemblyAngularVelocity=Vector3.zero
-                            player.RespawnLocation=spawn
-                            player:SetAttribute("BR_Status","Você retornou ao spawn com segurança.")
-                        end)
-                        if not ok then warn("[BR P06] Fall recovery:",err) end
-                    end
-                end
-            end
-        end
-    end)
+    Recovery.start(spawn,blocked,C,contains)
+end
+function W.safePortalFloor(position,player)
+    return Recovery.safeFloor(player,position,contains)
 end
 return table.freeze(W)

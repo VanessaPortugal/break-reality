@@ -1,0 +1,9 @@
+PARSE PASS src/client/HUD.client.luau
+PARSE PASS src/client/Missions.client.luau
+PARSE PASS src/server/CollectibleR03.luau
+PARSE PASS src/server/PortalR03.luau
+PARSE PASS src/server/ResearchDomainR03.luau
+PARSE PASS src/server/ResearchSessionR03.luau
+PARSE PASS src/server/WorldRecoveryR03.luau
+PARSE PASS src/shared/QuestCatalogR03.luau
+TOTAL 8 parsed
