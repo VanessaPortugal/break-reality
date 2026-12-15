@@ -1,0 +1,41 @@
+﻿id;fase;categoria;nome;objetivo;xp;credits;extra
+first_discovery;A;Core;First Extraction;Primeira propriedade descoberta;20;5;"Legado; +15 XP por descoberta conforme regra existente"
+first_activation;A;Core;First Experiment;Primeira ativação válida;40;10;"Legado; Antigravity"
+explore_beacon;A;Core;Lab Discovery;Interagir com terminal existente;35;10;"Legado; Propulsion"
+first_recipe;A;Core;Breaking the Rules;Registrar primeira receita;50;15;"Legado; +25 XP por receita conforme regra existente"
+combined_activation;A;Core;Reality Breaker;Ativar combinação válida;60;20;Legado
+story_welcome;A;Story;Welcome to Volt City;Visitar praça e entrada do laboratório;25;5;Guia contextual
+story_signal;A;Story;Strange Signal;Examinar 2 balizas distintas;30;8;Balizas e rotas cadastradas
+story_research;A;Story;Research Assistant;Validar 3 experimentos distintos;40;10;Título Research Assistant
+story_power;B;Story;Power Outage;Reativar 3 nós industriais em ordem;60;15;Industrial e consoles funcionais
+story_gravity;B;Story;Gravity Crisis;Estabilizar 3 anomalias por interação;75;20;Gravity District
+story_apex;B;Story;Apex Signal;Decodificar 3 terminais secretos;90;25;APEX e pistas
+story_rift;B;Story;The Reality Rift;Completar cadeia Power/Gravity/Apex e desafio final;120;35;"Título Rift Explorer; área construída"
+explore_sector;A;Exploration;Beyond Sector Zero;Descobrir 3 POIs únicos;25;6;Mapa aberto
+explore_market;A;Exploration;City Lights;Visitar 2 interiores comerciais acessíveis;20;5;BR008
+explore_plaza;A;Exploration;Crystal Landmark;Descobrir monumento da praça;15;4;Monumento real
+explore_gardens;B;Exploration;Neon Gardens;Encontrar 3 pontos do parque;35;8;Parque
+explore_coast;B;Exploration;Coastal Route;Atravessar 4 checkpoints costeiros;35;8;Costa
+explore_roof;B;Exploration;Above the City;Alcançar 2 mirantes acessíveis;40;10;Rotas verticais seguras
+explore_underground;B;Exploration;Beneath Volt City;Encontrar entrada e 3 POIs subterrâneos;55;15;Underground
+explore_cartographer;B;Exploration;City Cartographer;Descobrir todos os POIs do catálogo lançado;80;20;Título Cartographer
+science_elastic;A;Science;Elasticity Lab;Validar ativação e alvo de Elasticity;30;8;Alvo físico validado
+science_antigravity;A;Science;Gravity Lab;Validar ativação e alvo de Antigravity;30;8;Alvo físico validado
+science_propulsion;A;Science;Momentum Lab;Validar ativação e alvo de Propulsion;30;8;Alvo físico validado
+science_recipes;A;Science;Formula Collector;Registrar 3 receitas canônicas;45;12;Catálogo existente
+science_precision;B;Science;Precision Engineer;Acertar 3 alvos distintos de bancada;55;15;Instrumentação server-side
+science_master;B;Science;Master of Physics;Completar os 3 labs e Precision Engineer;80;20;Título Physicist
+crystal_hunter;A;Collection;Anomaly Hunter;Coletar 3 cristais de pontos diferentes;25;6;Coleção
+crystal_spectrum;A;Collection;Crystal Spectrum;Registrar 2 raridades distintas;35;10;Common/Rare/Epic
+crystal_rare;A;Collection;Rare Discovery;Registrar primeiro Rare;30;8;Badge interno de coleção
+crystal_epic;A;Collection;Epic Resonance;Registrar primeiro Epic;50;15;Título Crystal Seeker
+crystal_atlas;B;Collection;Crystal Atlas;Coletar cristais de 5 distritos distintos;70;20;Coleção por região
+trial_training;A;Challenge;Impact Training;Completar 3 impactos ambientais distintos;30;8;Treino e recuperação existentes
+trial_gravity;B;Challenge;Gravity Trial;Percurso ordenado de 5 checkpoints;50;12;"Desafio construído; não presumir voo de avatar"
+trial_speed;B;Challenge;Velocity Circuit;Percorrer 6 checkpoints em rota legítima;50;12;Tempo calibrado após playtest
+trial_arena;B;Challenge;Arena Challenger;Completar duelo 1v1 válido;0;0;"Título opcional; sem vantagem ou farm PvP, validar regras existentes"
+daily_explore;C;Daily;Daily Discovery;Visitar 3 POIs válidos distintos por dia;20;5;Uma recompensa por dia UTC
+daily_collect;C;Daily;Daily Resonance;Coletar 5 pontos distintos por dia;20;5;Uma recompensa por dia UTC
+daily_science;C;Daily;Daily Experiment;Ativar 2 receitas distintas por dia;25;6;Uma recompensa por dia UTC
+weekly_explore;C;Weekly;Frontier Survey;Visitar 6 POIs distintos durante a semana;60;15;Uma recompensa por semana UTC
+weekly_science;C;Weekly;Reality Research;Completar 5 experimentos distintos na semana;75;20;Uma recompensa por semana UTC
