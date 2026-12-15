@@ -1,0 +1,6 @@
+# BR008 — quota e proteção de preço zero / 2026-12-15
+Consulta retornou RATE_LIMIT_CREATOR_STORE_DISTRIBUTE MODEL/MESH_PART/DECAL 200 por mês, PLUGIN 10 por mês; RATE_LIMIT_UPLOAD AUDIO 2000/mês e VIDEO 20/dia. Nenhuma quota privada MODEL de upload informada. Não declarar 200 como quota de importação. Painel PlayVoltage mostra 1–6 de 6 modelos, todos A02. Auditoria sem candidatos BR008, 18 hashes GLB conferidos. Ausência absoluta não demonstrada; reconsulta pré-POST preservada.
+Alteração: plano portátil, quota_status MODEL_UPLOAD_QUOTA_NOT_EXPOSED, expected_price_robux=0, creationContext.expectedPrice=0. API oficial documenta erro 400 caso taxa real supere valor esperado: https://github.com/Roblox/creator-docs/blob/main/content/en-us/reference/cloud/assets/v1.json. Lote interrompe em erro HTTP, não repete POST. Autorização exata ainda obrigatória. Teste offline com cliente simulado confirma preço zero, parada no primeiro 400 e rejeição de autorização ausente. Nenhuma chamada Roblox.
+Drive pacote: https://drive.google.com/file/d/1Czp-7A31Yfv7yOk8piczW091YI6KPz94/view
+ZIP SHA256: 27dec860603adb2ea7b570d02fc18467875e4780894e44db69d45bba9e563714
+Plano SHA256: 7a9bcd8a79233a0cbb201959a0fe6800f6b2d4b0ad7a1711a483179cee096829. 18 modelos. Não autorizado. Sem merge/publicação/Roblox upload/despesa.

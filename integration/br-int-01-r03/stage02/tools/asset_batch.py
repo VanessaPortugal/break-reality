@@ -65,7 +65,7 @@ def audit(c,out):
 def plan(audit_file,review_file,glb_dir,out):
     a=read(audit_file);review=read(review_file);require(a['owner']==OWNER and a['inventory_complete'] and not a['errors'],'Incomplete account audit')
     require(review['audit_sha256']==sha(audit_file) and review['owner']==OWNER,'Review does not match audit')
-    require(review.get('zero_cost_confirmed') is True and review.get('quota_confirmed') is True,'Confirm quota and no fee separately')
+    require(review.get('quota_status')=='MODEL_UPLOAD_QUOTA_NOT_EXPOSED' and review.get('expected_price_robux')==0,'Require documented quota status and zero-price guard')
     require(set(review['decisions'])==set(a['required']),'Review must cover all required assets')
     items=[]
     for n,v in sorted(a['required'].items()):
@@ -75,15 +75,17 @@ def plan(audit_file,review_file,glb_dir,out):
             require(d.get('asset_id') in v['candidate_ids'] or d.get('asset_id') in v['hash_name_matches'],'Reuse ID not seen in audit '+n);continue
         require(not v['candidate_ids'] and not v['hash_name_matches'],'Candidate exists; reconcile before upload '+n)
         path=P.Path(glb_dir)/(n+'.glb');require(sha(path)==v['sha256'],'GLB hash mismatch '+n)
-        items.append({'name':n,'sha256':v['sha256'],'file':str(path.resolve())})
-    write_new(out,{'schema':1,'owner':OWNER,'created_at':now(),'audit_sha256':sha(audit_file),'review_sha256':sha(review_file),'items':items,'cost_limit':0,'status':'AWAITING_EXPLICIT_UPLOAD_AUTHORIZATION'})
+        items.append({'name':n,'sha256':v['sha256'],'file':os.path.relpath(path.resolve(),P.Path(out).resolve().parent)})
+    write_new(out,{'schema':1,'owner':OWNER,'created_at':now(),'audit_sha256':sha(audit_file),'review_sha256':sha(review_file),'items':items,'cost_limit':0,'expected_price_robux':0,'quota_status':review['quota_status'],'status':'AWAITING_EXPLICIT_UPLOAD_AUTHORIZATION'})
 def submit(c,plan_file,auth_file,journal):
-    p=read(plan_file);a=read(auth_file);require(p['owner']==OWNER and p['cost_limit']==0 and p['status']=='AWAITING_EXPLICIT_UPLOAD_AUTHORIZATION','Invalid plan')
+    p=read(plan_file);a=read(auth_file);require(p['owner']==OWNER and p['cost_limit']==0 and p.get('expected_price_robux')==0 and p.get('quota_status')=='MODEL_UPLOAD_QUOTA_NOT_EXPOSED' and p['status']=='AWAITING_EXPLICIT_UPLOAD_AUTHORIZATION','Invalid plan')
     require(a=={'owner':OWNER,'plan_sha256':sha(plan_file),'authorize_new_model_uploads':True,'max_uploads':len(p['items']),'cost_limit':0},'Authorization must match exact plan and count')
     require(0<len(p['items'])<=18 and len({x['name'] for x in p['items']})==len(p['items']),'Invalid batch size')
     expected=read(ROOT/'art/known_asset_ids.json')['required']
+    def model_file(x):
+        return P.Path(plan_file).resolve().parent / x['file']
     for x in p['items']:
-        require(x['name'] in expected and x['sha256']==expected[x['name']]['sha256'] and sha(x['file'])==x['sha256'],'Unapproved file/hash')
+        require(x['name'] in expected and x['sha256']==expected[x['name']]['sha256'] and sha(model_file(x))==x['sha256'],'Unapproved file/hash')
     # Re-scan immediately before POST, including all metadata. No silent repeat.
     for aid in c.inventory():
         r=meta(c.get(aid))
@@ -94,9 +96,9 @@ def submit(c,plan_file,auth_file,journal):
         def log(v):f.write(json.dumps(v)+'\n');f.flush();os.fsync(f.fileno())
         log({'plan_sha256':sha(plan_file),'time':now(),'status':'START','owner':OWNER})
         for x in p['items']:
-            raw=P.Path(x['file']).read_bytes();require(hashlib.sha256(raw).hexdigest()==x['sha256'],'File changed')
+            raw=model_file(x).read_bytes();require(hashlib.sha256(raw).hexdigest()==x['sha256'],'File changed')
             boundary='BR'+uuid.uuid4().hex
-            request={'assetType':'Model','displayName':x['name'],'description':'BR-INT-01 SHA256 '+x['sha256'],'creationContext':{'creator':{'userId':OWNER}}}
+            request={'assetType':'Model','displayName':x['name'],'description':'BR-INT-01 SHA256 '+x['sha256'],'creationContext':{'creator':{'userId':OWNER},'expectedPrice':0}}
             head=(f'--{boundary}\r\nContent-Disposition: form-data; name="request"\r\nContent-Type: application/json\r\n\r\n'+json.dumps(request)+f'\r\n--{boundary}\r\nContent-Disposition: form-data; name="fileContent"; filename="{x["name"]}.glb"\r\nContent-Type: model/gltf-binary\r\n\r\n').encode()
             log({'name':x['name'],'sha256':x['sha256'],'status':'SUBMITTING_DO_NOT_RETRY','time':now()})
             result=c.call('/assets/v1/assets',head+raw+f'\r\n--{boundary}--\r\n'.encode(),'multipart/form-data; boundary='+boundary)
