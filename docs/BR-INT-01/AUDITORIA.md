@@ -1,0 +1,20 @@
+# Auditoria de transferência — 15/12/2026
+## Evidência
+- Pasta lida pela conta pessoal: https://drive.google.com/drive/folders/1mLSdD_lZX8zuUZTBVOfcRQDCwPOyaNo4 . Conta corporativa não retornou itens.
+- Relatório: https://docs.google.com/document/d/1y4KnNLHYRyJ7qpIbbT0l6b6hjUHtcy1m/edit ; manual: https://docs.google.com/document/d/1wWoy0q5m4X8dtkoebUgtAc5Yo_jGUhpy/edit ; checklist: https://docs.google.com/document/d/1vgxiwtZraOKzcTzDyEu8yiQapMAhBZ06/edit .
+- Partes 95.000.000 + 89.326.754 bytes conferidas pelo manifesto. SHA256 final conferido, 138 entradas, 137 hashes internos válidos, CRC sem erro. Nove ZIPs anteriores aninhados abertos e CRC sem erro. 59 GLBs conferidos por hash e cabeçalho GLB v2 (26.579.156 bytes de arquivos); não equivale a validação completa de geometria no motor.
+- Manifesto BR008: 121 modelos posicionados, 18 IDs distintos, 581 registros de colisores, extensão X [-56,88], Z [-112,80] e Y [-0,65;39,588]. Spawn da demo [0,2,-8]. Hash de cada modelo de posicionamento corresponde ao inventário de GLBs.
+- RBXLX solto byte a byte idêntico à demo A. XML contém 39 scripts (31 ModuleScript, 7 LocalScript, 1 Script), nenhuma MeshPart serializada. O mundo P09 é gerado em runtime. Screenshots 03–08 mostram plataformas antigas, HUD e navegação; 09 mostra pasta B, não teste da montagem. HUD tem sobreposição de notificação nativa, instrução central repetitiva e idioma misto, conforme relatório e evidências. Não inferir desempenho, PvP ou persistência pelas imagens.
+- Demo B requer 18 modelos reais e proíbe execução em P09 ou jogo principal no preflight; C (12 modelos) e D (10) são separadas. Instaladores de arte podem alterar iluminação/UI e não foram projetados para coexistir. O instalador BR009 exige igualdade exata com HUD P09 original, senão pede merge manual. Não executar os instaladores A–D sequencialmente na build de gameplay.
+- BR010 reporta 66 casos de teste, nenhum executado no motor no momento da criação do pacote. Teste A posterior é parcial. A arte 001–009 é aprovada, não a integração.
+
+## Evidência GitHub (leitura, sem mudanças)
+PR13: https://github.com/VanessaPortugal/break-reality/pull/13 ; commit cb1f535905550d803bd1935c0b00e969ee181083. Comparação com dev/p09-core-hardening indica 51 commits à frente, 6 atrás, ancestral 49cafc6c3074034aa9e284e3947f9663fb33d6ef. Não aplicar BR009 P09 por cima de P10 sem revisão dos contratos.
+- src/shared/WorldConfig.luau: MIN=-300/MAX=300, FALL_Y=8, SPAWN=(0,12.5,-245), LAB=(0,0) piso16, TRAIN=(-160,-112) piso16, arena=(-160,32) piso16 half20. C.outsideWorld rejeita valores além dos limites.
+- src/server/Alpha02Layout.luau: 5 pisos, 2 caminhos, 49 obstáculos; L.contains limita área navegável. Terreno visual 1536 não é terreno integralmente jogável.
+- src/server/WorldBuilder.luau: cria pisos invisíveis, obstáculos, iluminação; recuperação usa C.outsideWorld ou não Layout.contains com margem 8, reposiciona spawn e rebase do guard. Aumentar apenas MIN/MAX não resolve.
+- src/server/AlphaWorld.luau: requer BR_Alpha02Prepared com seis cenas R5, verifica contagens, MeshParts ancorados e sem colisão/toque/query, rejeita executáveis/prompts; sem fallback. Não remover guardas para aceitar BR010; criar adaptador próprio em cópia de integração.
+- src/server/Prototype.server.luau usa WorldBuilder, AlphaWorld, RegionService, InteractionRegistry, StationAllocation, ArenaService, InventoryService, PersistenceService e Guard; mudanças de mundo precisam preservar esses contratos.
+
+## Diagnóstico
+Confirmado P0 de processo: demo de HUD não é build integrada; demo B não foi testada. Confirmado P1: circulação Alpha02 restrita por regras de piso/rotas; ampliar só malhas não corrige. Confirmado P1: incompatibilidade de instaladores/versões. Pendentes: último Alpha03 local, IDs/moderação/permissões, orientação/importação real, desempenho e multiplayer. Não há evidência de que os GLBs aprovados sejam defeituosos no motor. Não há garantia de fidelidade à prancha conceitual. Nenhuma publicação, alteração no GitHub ou integração definitiva foi realizada nesta auditoria.
