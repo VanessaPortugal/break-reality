@@ -1,0 +1,3 @@
+# Autorização específica BR008 — 15/12/2026
+
+Fundadora autorizou exclusivamente a importação dos 18 modelos BR008 do plano SHA256 7a9bcd8a79233a0cbb201959a0fe6800f6b2d4b0ad7a1711a483179cee096829 na conta corporativa PLAY VOLTAGE!, com custo zero, sem publicação ou substituição de assets existentes; interromper em caso de erro ou cobrança. Hash do plano e 18 GLBs reconferidos offline. Arquivo de autorização: https://drive.google.com/file/d/1cD0LA8jKfXRTrtaLN2uY4RUSLNzsmFnZ/view. Execução local pendente; nenhum upload Roblox realizado nesta sessão. Não repetir POST ambíguo; preservar journal. Sem merge, publicação ou despesa.
