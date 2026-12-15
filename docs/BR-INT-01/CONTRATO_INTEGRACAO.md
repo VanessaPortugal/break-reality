@@ -1,0 +1,20 @@
+# BR-INT-01 — Contrato único entre departamentos
+## Autoridade
+Arte entrega biblioteca e dados; programação é proprietária da build cumulativa; QA verifica a mesma build; direção decide aprovação. Não manter quatro experiências separadas como entrega comercial. Preservar fontes aprovadas, versões e IDs. Produção isolada e cópia reversível; integração definitiva/publicação/merge/upload novo apenas com autorização específica. R$0, sem Work.
+
+## Entrada obrigatória
+- BR010 original verificado; mapa/arte 80% VOLT CITY + 20% APEX; revisão de lote conforme LOT_APPROVALS.json; R4 seis ícones e logo.
+- Base de código pinada: verificar Alpha03 ou mais recente e seus hashes, compará-la à PR13 e P09 CORE. Se não houver Alpha03 acessível, registrar bloqueio para integração final; adaptar protótipo local sobre PR13 somente identificando sua base.
+- Importar os 18 modelos obrigatórios BR008 por IDs já autorizados ou fluxo local permitido. Preservar nomes internos exigidos para glow, grupos, luzes, material, escala, pivots. Não importar BR008_DISTRICT.glb junto dos módulos: duplicaria a cena. Reutilizar modelos uma vez por revisão; clonar instâncias conforme manifesto.
+- Uma tabela de registro local de IDs por hash/asset/revisão/proprietário/permissão/moderação. Não inventar ID. Se faltarem permissões, parar e registrar; não pedir ao testador para posicionar manualmente.
+
+## Interface de entrega
+1. Arte fornece `asset_registry.json`, `world_layout.json`, `placement_manifest.json`, `collider_manifest.json`, `lighting_profiles.json` e `ui_contract.md`, com hashes e revisões reais. O manifesto BR008 original é imutável; transformações globais ficam em um arquivo separado.
+2. Programação implementa adaptador único em cópia de QA: `WorldLayout` ou equivalente como fonte comum de posição e região; `WorldBuilder` para terreno/colisão; `ArtLoader` para clonar templates conferidos; `WorldRecovery` para piso seguro/limites/água; `PortalService`, `CollectibleService`, `QuestService` conforme contratos do projeto. Esses nomes são propostas, não módulos existentes.
+3. Aplicar uma transformação rígida por região (translação/rotação) a toda malha, collider, ponto de luz, interação e spawn correspondente. Nada de alterar escala individual para caber. Validar caminhos e interseções. Manter o core de 8 bancadas e arena half20 com testes; mover apenas com migração explícita de coordenadas e dependências.
+4. Uma única fonte de iluminação e efeitos, um HUD, um controlador de perfil gráfico. Não copiar scripts isolados BR007/008 com GUIs de review ou alterações concorrentes de Lighting. Integrar lógica visual BR009 por diff, preservar contratos de remotes e estado servidor. Catalogar localização en-US sem renomear chaves internas persistidas.
+5. Préflight antes de Play: conferir modelos, MeshIds, texturas e hierarquia, dimensões/nomes, script/prompt inesperado, posições 121/581 para BR008 antes de mudanças aprovadas. Rejeitar placeholders obrigatórios, colisão duplicada e ausência de pisos. Validador offline não comprova permissões de Roblox. Nenhuma queda silenciosa para mapa antigo.
+6. Modo QA local: `DataStore` real desabilitado; uso de perfis em memória; sem publicar. Se faltarem modelos reais, entregar status BLOCKED_ART_IMPORT, não uma build artística falsa. Preservar acesso controlado da base. Registrar versão e hash da build e dos assets no relatório.
+
+## Critério do próximo marco — INTEGRATED_LOCAL_QA
+Uma build RBXLX local ou montagem automatizada com préflight, contendo BR008 real integrado a um mundo contínuo com spawn, laboratório, treino, caminhos seguros, HUD BR009 e fluxo de poderes existentes. Protótipo de coleta e missão conforme GAME_DESIGN após definição das regras, sem fingir persistência. Arena/áreas especiais por portal com retorno; multiplayer real pendente de autorização de ambiente. Escopo aberto além da região inicial explicitamente rotulado, sem dizer que 1536x1536 está completo. Somente integrar definitivamente após aprovação da fundadora. QA devolve evidência da build única; não enviar quatro demos como marco.
