@@ -13,7 +13,7 @@ local signs={}
 local connections={}
 local function connect(signal,fn) local c=signal:Connect(fn); table.insert(connections,c) end
 local function blocked()
-    return player:GetAttribute("BR_LocalMenuOpen")==true or player:GetAttribute("BR_LocalInventoryOpen")==true
+    return player:GetAttribute("BR_LocalMenuOpen")==true or player:GetAttribute("BR_LocalInventoryOpen")==true or player:GetAttribute("BR_LocalMissionsOpen")==true
         or not P.canOpen(player:GetAttribute("BR_DuelMode"),player:GetAttribute("BR_Ragdoll"))
         or player:GetAttribute("BR_Inventory")==nil
 end
@@ -45,7 +45,7 @@ connect(world.DescendantAdded,function(item)
 end)
 connect(world.DescendantRemoving,function(item) prompts[item]=nil; signs[item]=nil end)
 for _,item in ipairs(world:GetDescendants()) do track(item) end
-for _,name in ipairs({"BR_LocalMenuOpen","BR_LocalInventoryOpen","BR_DuelMode","BR_Ragdoll","BR_Inventory","BR_SelectedKey","BR_SelectedApplicable","BR_AppliedCount"}) do
+for _,name in ipairs({"BR_LocalMenuOpen","BR_LocalInventoryOpen","BR_LocalMissionsOpen","BR_DuelMode","BR_Ragdoll","BR_Inventory","BR_SelectedKey","BR_SelectedApplicable","BR_AppliedCount"}) do
     connect(player:GetAttributeChangedSignal(name),refresh)
 end
 local gui=Instance.new("ScreenGui"); gui.Name="BR_Tutorial"; gui.ResetOnSpawn=false; gui.DisplayOrder=2

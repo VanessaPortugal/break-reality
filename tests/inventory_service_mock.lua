@@ -29,7 +29,8 @@ local now=100; os.clock=function() return now end
 local function player()
     local root={Position=vector(0,3,0),Anchored=false,IsA=function(_,c) return c=="BasePart" end}
     local hum={Health=100}
-    local p={Parent=players,attrs={},root=root,hum=hum}
+    local p={Parent=players,UserId=#players.members+1,attrs={},root=root,hum=hum}
+    function p:Kick(reason) error("Unexpected profile rejection: "..reason) end
     p.Character={FindFirstChildOfClass=function() return hum end,FindFirstChild=function() return root end}
     function p:SetAttribute(k,v) self.attrs[k]=v end
     table.insert(players.members,p)
@@ -39,9 +40,10 @@ local a,b=player(),player()
 local R=assert(loadfile("src/server/ProgressionRules.luau"))()
 script={Parent={WaitForChild=function(_,name) return name end}}
 local C=assert(loadfile("src/shared/WorldConfig.luau"))()
+local modules={WorldConfig=C,ProgressionRules=R}
 require=function(name)
-    if name=="WorldConfig" then return C end
-    assert(name=="ProgressionRules"); return R
+    if not modules[name] then modules[name]=assert(loadfile("src/server/"..name..".luau"))() end
+    return modules[name]
 end
 local S=assert(loadfile("src/server/InventoryService.luau"))()
 local sessions={}
@@ -130,4 +132,7 @@ check(S.has(a,"Elasticity"),"service export detached")
 players.PlayerRemoving:Fire(a); a.Parent=nil; send(a,"equip","Elasticity"); investigate(a)
 check(S.export(a)==nil and not S.has(a,"Elasticity"),"disconnect cleanup")
 check(S.export(b).xp==70 and S.export(c).xp==0,"disconnect isolation")
+check(b.attrs.BR_ResearchR03.sessionOnly and b.attrs.BR_ResearchR03.shopEnabled==false,"session-only shop remains closed")
+check(b.attrs.BR_ResearchR03.journal.explore_beacon.state=="COMPLETED" and c.attrs.BR_ResearchR03.journal.explore_beacon.state~="COMPLETED","journal matches isolated legacy grant")
+check(not S.mission(b,"a03_duel") and S.export(b).xp==70,"historical award cannot be farmed")
 print("P05 inventory service mock assertions passed: "..n)

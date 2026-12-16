@@ -16,9 +16,9 @@ end
 local function inZone(x: number,z: number,zone: any): boolean
     return math.abs(x-zone.x)<=zone.width/2 and math.abs(z-zone.z)<=zone.depth/2
 end
-check(C.MIN==-256 and C.MAX==256 and C.STATIC_BUDGET==800,"ART002 bounds/budget")
+check(C.MIN==-512 and C.MAX==512 and C.STATIC_BUDGET==800,"R03 bounds; original static budget")
 check(C.ZONES.LAB.width==96 and C.ZONES.LAB.depth==96 and C.ZONES.LAB.floor==16,"lab dimensions")
-check(C.ZONES.SPAWN.width==64 and C.ZONES.SPAWN.depth==48 and C.ZONES.SPAWN.floor==12,"spawn dimensions")
+check(C.ZONES.SPAWN.width==320 and C.ZONES.SPAWN.depth==192 and C.ZONES.SPAWN.floor==12,"spawn dimensions")
 check(C.ZONES.TRAIN.width==96 and C.ZONES.TRAIN.depth==96 and C.ZONES.TRAIN.floor==16,"training dimensions")
 check(C.CORE.y==38 and C.CORE.y+10==48,"core pivot and center")
 check(C.ARENA.x==C.ZONES.PVP.x and C.ARENA.z==C.ZONES.PVP.z and C.ARENA.floor==16 and C.ARENA.half*2==40,"arena exact footprint")
@@ -46,7 +46,7 @@ for i=1,8 do
 end
 check(not C.outsideWorld(0,16,0),"lab safe")
 check(C.outsideWorld(0,C.FALL_Y-1,0),"fall recovery")
-check(C.outsideWorld(257,16,0) and C.outsideWorld(0,16,-257),"out of bounds")
+check(C.outsideWorld(513,16,0) and C.outsideWorld(0,16,-513),"out of bounds")
 check(C.outsideWorld(0/0,16,0) and C.outsideWorld(0,math.huge,0),"nonfinite recovery")
 local tr=C.ZONES.TRAIN
 for i=1,4 do

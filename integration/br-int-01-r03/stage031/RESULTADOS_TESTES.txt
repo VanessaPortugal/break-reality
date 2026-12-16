@@ -1,0 +1,175 @@
+STAGE 03.1 — REGISTRO OFFLINE (2026-12-16)
+BASE: 0b461190a73307647298231752536b6146599ebe
+Official Luau: unavailable; Roblox Studio: NOT_RUN; CI: NOT_RUN
+
+=== 18 legacy mock suites ===
+Alpha02 layout checks passed: 29
+Alpha access checks passed: 21
+Alpha hosted lifecycle mock assertions passed: 14
+P04 ArenaRules assertions passed: 63
+Core arena lifecycle mock checks passed: 26
+P09 ActionGuard mock checks passed: 16
+Core policy checks passed: 157
+P09A gameplay checks passed: 43
+P03 numerical policy assertions passed: 63
+P05 inventory service mock assertions passed: 34
+P08 lifecycle mock assertions passed: 13
+P08 persistence assertions passed: 47
+Physics lifecycle mock checks passed: 19 (no Roblox physics engine)
+P07 pure presentation checks passed: 1499
+P05 progression assertions passed: 109
+P03/P04 lifecycle mock assertions passed: 28
+P02 recipe checks passed: 37 (no physics or multiplayer tested)
+P06 world assertions passed: 531; plan BaseParts=308; physical structures=25
+=== 28 Stage03 tests ===
+PASS catalog unique, exact A totals and waves
+PASS A1 actual progression + recipe/activation proof; every reward once
+PASS rollback, invalid canonical keys and forged claims fail closed
+PASS A2 and A3 locked by default; snapshot isolated and shop disabled
+PASS rarity boundaries and four-point A2 grants
+PASS collection repeat point, replay token and 20 cap
+PASS per-user per-point gate, cooldown/reentry and independent collection
+PASS no A3 configuration means no events or attempts
+PASS A3 real-event contracts: plaza/lab, signal, POI, shop, monument, impacts
+PASS collection display requires three owned species; no rarity inference or consumption
+PASS all eleven A3 science and bench contracts complete from canonical attempts
+PASS attempt isolation, owner/station/cube/recipe spoof and duplicate tokens
+PASS wrong sequence, expired, cancellation, restart and old attempt replay
+PASS lab targets demand activation effect and deadline; speed/route need real proof
+PASS moving target round attempt limit, no award from stationary hit
+PASS deflectors may be distinct in either order, activation cap enforced
+PASS all 30 A objectives fixture complete; 1080 XP / 289 RC nominal excludes other credits
+PASS six historical awards retained; overlapping new objectives reconcile without double XP/RC
+PASS runtime session cannot buy, exchange or equip even with allowlist
+PASS fixture schema migration v1, invalid P08 envelope rejected
+PASS v2 fixture migration preserves spent balance, crystal and ownership; idempotent decode
+PASS lease, server price, insufficiency, repeated purchase, equip ownership and replay
+PASS progress transactions preserve facts, reject rollback, forged property and reordered requests
+PASS atomic exchange keeps last crystal and replay cannot double consume
+PASS storage fail before/after, retry same op, callback replay, restart/reconnect
+PASS fixture rejects corrupted ledger, invalid migration, wrong session and no policy
+PASS actual session adapter reentry, invalid legacy and isolation
+PASS actual session adapter collection and world grants, owner gate
+TOTAL 28 passed (LuaTeX compatibility; no engine)
+=== Stage031 new bridge tests ===
+PASS Stage031 bridge: dwell, discontinuity, respawn, isolation, real registered pads, once-only grant and locked shop
+PASS prepared bench bridge: real registered sensor identity, ownership, verification and reward once
+=== static ===
+PASS 51/60 unchanged Stage03 sources; approved art/HUD/catalog/legacy persistence unchanged, 9 changes + 3 additions
+PASS exact 100 catalog rows, no live persistence/purchases/remote grants or unreviewed world activation
+PASS internal module dependency map
+=== original static on pinned Stage03 checkout ===
+PASS 50 unchanged original source blobs; 5 authorized modifications, 5 additions
+PASS approved 100-row catalog, exact 30 A entries, 59 B and 11 C unchanged
+PASS no new grant remote, spending service, live persistence or world binding
+=== updater (temporary original real XML and synthetic XML fixtures) ===
+PASS actual recovered XML: registry + preparer preserved, disabled scripts, original unchanged; no Studio assembly
+PASS synthetic stage02 update, non-code preservation, source/art gates, no overwrite, no partial output
+PASS synthetic stage03 update, non-code preservation, source/art gates, no overwrite, no partial output
+=== compatible source parser ===
+PASS Lua compatibility parser	src/client/CrystalVisibilityR03.client.luau
+PASS Lua compatibility parser	src/client/Interaction.client.luau
+PASS Lua compatibility parser	src/client/Missions.client.luau
+PASS Lua compatibility parser	src/server/ArenaService.luau
+PASS Lua compatibility parser	src/server/BenchBridgeR031.luau
+PASS Lua compatibility parser	src/server/ImpactService.luau
+PASS Lua compatibility parser	src/server/MissionRuntimeR031.luau
+PASS Lua compatibility parser	src/server/MissionWorldBridgeR031.luau
+PASS Lua compatibility parser	src/server/PortalR03.luau
+PASS Lua compatibility parser	src/server/Prototype.server.luau
+PASS Lua compatibility parser	src/server/ResearchDomainR03.luau
+PASS Lua compatibility parser	src/server/WorldRecoveryR03.luau
+=== geometric audit ===
+{
+  "templates": 18,
+  "template_meshes": 390,
+  "placements": 121,
+  "mounted_meshes": 1052,
+  "colliders": 581,
+  "approx_grid_walkable_cells": 104051,
+  "approx_reachable_cells": 103836,
+  "targets": {
+    "arrival_plaza": {
+      "point": [
+        10,
+        -235
+      ],
+      "walkable": true,
+      "reachable_exact": true,
+      "nearest_reachable_studs": 0.0
+    },
+    "lab_entrance": {
+      "point": [
+        0,
+        -40
+      ],
+      "walkable": true,
+      "reachable_exact": true,
+      "nearest_reachable_studs": 0.0
+    },
+    "training_floor": {
+      "point": [
+        -160,
+        -112
+      ],
+      "walkable": true,
+      "reachable_exact": true,
+      "nearest_reachable_studs": 0.0
+    },
+    "district_seam": {
+      "point": [
+        0,
+        -273
+      ],
+      "walkable": true,
+      "reachable_exact": true,
+      "nearest_reachable_studs": 0.0
+    },
+    "avenue_south": {
+      "point": [
+        15,
+        -449
+      ],
+      "walkable": true,
+      "reachable_exact": true,
+      "nearest_reachable_studs": 0.0
+    },
+    "west_shop_approx": {
+      "point": [
+        -35,
+        -326
+      ],
+      "walkable": true,
+      "reachable_exact": true,
+      "nearest_reachable_studs": 0.0
+    },
+    "east_shop_approx": {
+      "point": [
+        35,
+        -326
+      ],
+      "walkable": false,
+      "reachable_exact": false,
+      "nearest_reachable_studs": 2.0
+    },
+    "monument_approach": {
+      "point": [
+        10,
+        -331
+      ],
+      "walkable": false,
+      "reachable_exact": false,
+      "nearest_reachable_studs": 2.0
+    },
+    "east_link": {
+      "point": [
+        80,
+        -308
+      ],
+      "walkable": true,
+      "reachable_exact": true,
+      "nearest_reachable_studs": 0.0
+    }
+  },
+  "limitations": "1-stud projected grid, 1-stud obstacle expansion, 5.1-stud clearance, ground level only; ignores avatars, exact mesh collision, doors/physics/streaming. Not Studio proof."
+}

@@ -13,7 +13,7 @@ local Registry=require(script.Parent:WaitForChild("InteractionRegistry"))
 local records, active = {}, {}
 local activeCount = 0
 local started = false
-local floor, resolveRecipe, blockedByArena
+local floor, resolveRecipe, blockedByArena, observedImpact
 local pads = {}
 local function tell(player, text)
     player:SetAttribute("BR_ImpactStatus", text)
@@ -134,6 +134,7 @@ local function tryImpact(player, pad, contact)
     if not ok or not applied then finish(player, true, "Impacto cancelado com segurança."); return end
     sync(player, rec)
     tell(player, "Impacto: " .. recipe.label)
+    if observedImpact then local accepted,why=pcall(observedImpact,player,pad);if not accepted then warn("[BR031] Training observation failed",why) end end
 end
 local function part(parent, name, size, position, color)
     local p = Instance.new("Part")
@@ -142,11 +143,15 @@ local function part(parent, name, size, position, color)
     p.Parent = parent
     return p
 end
-function Impact.start(world, resolver, blocked, trainingFloor)
+function Impact.trainingAnchors()
+    local result={};for pad in pairs(pads) do if pad.Name:match("^Impact_") then result[pad.Name]=pad end end;return result
+end
+function Impact.start(world, resolver, blocked, trainingFloor, onSuccessfulImpact)
     assert(not started, "Impact already started")
     started = true
     resolveRecipe = resolver
     blockedByArena = blocked
+    observedImpact=onSuccessfulImpact
     Ragdoll.init()
     local zone = Instance.new("Folder")
     zone.Name = "P03_ImpactZone"

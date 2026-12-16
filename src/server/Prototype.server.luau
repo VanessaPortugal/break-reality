@@ -21,7 +21,7 @@ local Controls=require(shared:WaitForChild("ControlConfig"))
 local Guard=require(script.Parent:WaitForChild("ActionGuard"))
 local Registry=require(script.Parent:WaitForChild("InteractionRegistry"))
 local Regions=require(script.Parent:WaitForChild("RegionService"))
-local Mission=require(script.Parent:WaitForChild("Mission03"))
+local MissionRuntime=require(script.Parent:WaitForChild("MissionRuntimeR031"))
 local RANGE=Controls.RANGE.station
 local COOLDOWN = 2
 local MAX_STATIONS = C.STATION_COUNT
@@ -329,9 +329,12 @@ Impact.start(world, function(player, id)
         return state and Combinations.resolve(state.applied) or nil
     end
     return Combinations.recipes[id]
-end, function(player) return Arena.isEngaged(player) or not Inventory.ready(player) or not Guard.allowed(player) end, floors.TRAIN)
+end, function(player) return Arena.isEngaged(player) or not Inventory.ready(player) or not Guard.allowed(player) end, floors.TRAIN,MissionRuntime.training)
 Arena.start(world, function(player) return Impact.isActive(player) or not Inventory.ready(player) end,Impact.isActive)
 Guard.start(function(p) return Impact.isActive(p) or Arena.isDown(p) end,Arena.isActive)
 Regions.start(world)
 World.finalizeCollisionGroups()
 World.startRecovery(spawn,function(player) return Impact.isActive(player) or Arena.isActive(player) end)
+-- Optional mission binding must not interrupt the established world/PvP/recovery startup.
+local missionOK,missionWhy=pcall(function() return MissionRuntime.start(world,floors,Impact.trainingAnchors(),Inventory,Impact.isActive,Arena.isEngaged,C) end)
+if not missionOK then warn("[BR031] Mission binding blocked",missionWhy) end

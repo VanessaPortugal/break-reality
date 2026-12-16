@@ -177,10 +177,11 @@ function D.view(s,gates,owner)
     local xp,earned,spent,balance=D.totals(s)
     local v=copy(s.legacy);v.xp=xp;v.credits=balance;v.level=math.floor(xp/100)+1;v.nextLevelXP=v.level*100;v.revision=v.revision+s.revision
     local missionRC,dropRC,exchangeRC=0,0,0
+    local preview={};for id,price in pairs(prices) do preview[id]={price=price,owned=s.purchases[id]==true,equipped=s.equippedCosmetics[id]==true} end
     for id in pairs(s.claims) do v.completed[id]=true;local q=Catalog.byId[id];if not awardAlreadyPaid(s,q) then missionRC=missionRC+q.rc end end
     for _,d in pairs(s.drops) do dropRC=dropRC+rarity[d.rarity].rc end
     for r,n in pairs(s.exchanged) do exchangeRC=exchangeRC+n*rarity[r].exchange end
-    return v,{version=3,lifetimeEarnedRC=earned,lifetimeSpentRC=spent,balance=balance,collection=copy(s.collection),claims=copy(s.claims),experiments=count(s.experiments),points=count(s.points),drops=count(s.drops),purchases=copy(s.purchases),equipped=copy(s.equippedCosmetics),sessionOnly=s.sessionOnly,shopEnabled=false,collectionEnabled=gates and gates.collection==true or false,journal=D.journal(s,gates,owner),history={legacyRC=s.legacy.credits,missionRC=missionRC,collectionRC=dropRC,exchangeRC=exchangeRC,spentRC=spent}}
+    return v,{version=3,lifetimeEarnedRC=earned,lifetimeSpentRC=spent,balance=balance,collection=copy(s.collection),claims=copy(s.claims),experiments=count(s.experiments),points=count(s.points),drops=count(s.drops),purchases=copy(s.purchases),equipped=copy(s.equippedCosmetics),sessionOnly=s.sessionOnly,shopEnabled=false,shopPreview=preview,collectionEnabled=gates and gates.collection==true or false,journal=D.journal(s,gates,owner),history={legacyRC=s.legacy.credits,missionRC=missionRC,collectionRC=dropRC,exchangeRC=exchangeRC,spentRC=spent}}
 end
 D.catalog=Catalog
 return D

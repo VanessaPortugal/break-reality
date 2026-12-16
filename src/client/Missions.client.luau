@@ -15,10 +15,13 @@ local corner=Instance.new("UICorner");corner.Parent=panel
 local title=label(panel,"QUEST JOURNAL / VOLT CITY",17);title.Position=UDim2.fromOffset(12,8);title.Size=UDim2.new(1,-96,0,34)
 local close=Instance.new("TextButton");close.Text="Close";close.TextColor3=Color3.new(1,1,1);close.BackgroundColor3=Color3.fromRGB(27,57,85);close.Size=UDim2.fromOffset(70,36);close.Position=UDim2.new(1,-80,0,6);close.Parent=panel
 local balance=label(panel,"Loading research profile…",13);balance.Position=UDim2.fromOffset(12,43);balance.Size=UDim2.new(1,-24,0,88)
-local scroll=Instance.new("ScrollingFrame");scroll.BackgroundTransparency=1;scroll.Position=UDim2.fromOffset(10,134);scroll.Size=UDim2.new(1,-20,1,-146);scroll.CanvasSize=UDim2.new();scroll.AutomaticCanvasSize=Enum.AutomaticSize.Y;scroll.ScrollBarThickness=5;scroll.Parent=panel
+local walletButton=Instance.new("TextButton");walletButton.Text="Wallet & collection";walletButton.TextSize=13;walletButton.BackgroundColor3=Color3.fromRGB(27,57,85);walletButton.TextColor3=Color3.new(1,1,1);walletButton.Position=UDim2.fromOffset(12,134);walletButton.Size=UDim2.new(1,-24,0,32);walletButton.Parent=panel
+local scroll=Instance.new("ScrollingFrame");scroll.BackgroundTransparency=1;scroll.Position=UDim2.fromOffset(10,174);scroll.Size=UDim2.new(1,-20,1,-186);scroll.CanvasSize=UDim2.new();scroll.AutomaticCanvasSize=Enum.AutomaticSize.Y;scroll.ScrollBarThickness=5;scroll.Parent=panel
 local list=Instance.new("UIListLayout");list.SortOrder=Enum.SortOrder.LayoutOrder;list.Padding=UDim.new(0,8);list.Parent=scroll
 local rows={}
 for i,q in ipairs(items) do local row=label(scroll,"",13);row.Size=UDim2.new(1,-8,0,104);row.LayoutOrder=i;rows[q.id]=row end
+local wallet=label(scroll,"",14);wallet.Size=UDim2.new(1,-8,0,300);wallet.LayoutOrder=0;wallet.Visible=false
+local walletOpen=false
 local function blocked() return p:GetAttribute("BR_LocalMenuOpen")==true or p:GetAttribute("BR_LocalInventoryOpen")==true or p:GetAttribute("BR_DuelMode")=="match" or p:GetAttribute("BR_DuelMode")=="queue" or p:GetAttribute("BR_Ragdoll")==true end
 local function num(n) return type(n)=="number" and n==n and n>=0 and math.floor(n) or 0 end
 local function refresh()
@@ -30,7 +33,19 @@ local function refresh()
         local owned=0;for _,v in pairs(type(ext.purchases)=="table" and ext.purchases or {}) do if v==true then owned=owned+1 end end
         balance.Text=("RC %d  |  Earned %d  |  Spent %d\nLegacy %d • Quests %d • Crystals %d • Exchange %d\nOwned cosmetics: %d\n%s"):format(num(ext.balance),num(ext.lifetimeEarnedRC),num(ext.lifetimeSpentRC),num(h.legacyRC),num(h.missionRC),num(h.collectionRC),num(h.exchangeRC),owned,ext.sessionOnly and "Test session — progress is not saved. Shop locked." or "Shop locked — persistence approval pending.")
     else balance.Text="Research profile loading. Shop locked." end
+    local collection=type(ext.collection)=="table" and ext.collection or {}
+    local preview=type(ext.shopPreview)=="table" and ext.shopPreview or {}
+    local lines={"CRYSTAL COLLECTION",("Common: %d  |  Rare: %d  |  Epic: %d"):format(num(collection.Common),num(collection.Rare),num(collection.Epic)),
+        ("Session pickups: %d / 20"):format(num(ext.drops)),ext.collectionEnabled==true and "Collection active" or "Collection locked — approved points pending.",
+        "", "COSMETICS — TEST PRICES / LOCKED", "Visual only; no competitive advantage."}
+    for _,item in ipairs({{"neon_pulse","Neon Pulse"},{"amethyst_core","Amethyst Core"},{"holographic_display","Holographic Display"},{"cherry_blossom","Cherry Blossom"},{"golden_resonance","Golden Resonance"},{"void_emperor","Void Emperor"}}) do
+        local spec=preview[item[1]]
+        if type(spec)=="table" then table.insert(lines,("%s  •  %d RC  •  %s"):format(item[2],num(spec.price),spec.equipped==true and "Equipped" or (spec.owned==true and "Owned" or "Locked"))) end
+    end
+    wallet.Text=table.concat(lines,"\n");wallet.Visible=walletOpen
+    walletButton.Text=walletOpen and "Back to quests" or "Wallet & collection"
     for _,q in ipairs(items) do
+        rows[q.id].Visible=not walletOpen
         local r=type(j[q.id])=="table" and j[q.id] or {}
         local st=r.state=="AVAILABLE" and "AVAILABLE" or (r.state=="COMPLETED" and "COMPLETED" or "LOCKED")
         local objective=type(r.objective)=="string" and r.objective or "Awaiting server profile."
@@ -41,6 +56,7 @@ local function refresh()
     if blocked() then panel.Visible=false end
     p:SetAttribute("BR_LocalMissionsOpen",panel.Visible)
 end
+walletButton.Activated:Connect(function() walletOpen=not walletOpen;scroll.CanvasPosition=Vector2.zero;refresh() end)
 close.Activated:Connect(function() panel.Visible=false;refresh() end)
 p:GetAttributeChangedSignal("BR_LocalMissionToggle"):Connect(function() if not blocked() then panel.Visible=not panel.Visible;refresh() end end)
 for _,k in ipairs({"BR_ResearchR03","BR_LocalMenuOpen","BR_LocalInventoryOpen","BR_DuelMode","BR_Ragdoll"}) do p:GetAttributeChangedSignal(k):Connect(refresh) end

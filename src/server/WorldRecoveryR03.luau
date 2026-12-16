@@ -26,8 +26,8 @@ function W.safeFloor(p,position,contains)
     return CFrame.new(target)*rootToPivot
 end
 function W.start(spawn,blocked,C,contains)
-    local last={};local elapsed=0
-    Players.PlayerRemoving:Connect(function(p) last[p]=nil end)
+    local last={};local lastProbe={};local warned={};local elapsed=0
+    Players.PlayerRemoving:Connect(function(p) last[p]=nil;lastProbe[p]=nil;warned[p]=nil end)
     RunService.Heartbeat:Connect(function(dt)
         elapsed=elapsed+dt;if elapsed<C.RECOVERY_INTERVAL then return end;elapsed=0
         for _,p in ipairs(Players:GetPlayers()) do
@@ -38,16 +38,23 @@ function W.start(spawn,blocked,C,contains)
                     local outside=not (finite(pos.X) and finite(pos.Y) and finite(pos.Z)) or C.outsideWorld(pos.X,pos.Y,pos.Z) or not contains(pos.X,pos.Z,8)
                     if not outside then
                         if h.FloorMaterial~=Enum.Material.Air and not h.Sit and Guard.allowed(p) then
-                            local cf=W.safeFloor(p,pos,contains)
-                            if cf then last[p]={character=c,position=pos} end
+                            local now=os.clock();local probe=lastProbe[p]
+                            -- Keep 5 Hz recovery checks, but avoid repeated overlap queries
+                            -- while standing still. Failed probes are throttled too.
+                            if not probe or probe.character~=c or now-probe.at>=1 or (pos-probe.position).Magnitude>=2 then
+                                lastProbe[p]={character=c,at=now,position=pos}
+                                local cf=W.safeFloor(p,pos,contains)
+                                if cf then last[p]={character=c,position=pos} end
+                            end
                         end
                     else
                         local saved=last[p];local cf=saved and saved.character==c and W.safeFloor(p,saved.position,contains)
                         if not cf then cf=W.safeFloor(p,Vector3.new(C.SPAWN.x,C.ZONES.SPAWN.floor+4,C.SPAWN.z),contains) end
                         if cf then
                             local ok=pcall(function() h.Sit=false;c:PivotTo(cf);r.AssemblyLinearVelocity=Vector3.zero;r.AssemblyAngularVelocity=Vector3.zero;Guard.rebase(p);p.RespawnLocation=spawn;p:SetAttribute('BR_Status','Returned to a safe checkpoint.') end)
-                            if not ok then warn('[BR R03] Recovery failed') end
-                        else warn('[BR R03] No verified recovery floor; no unsafe teleport') end
+                            if ok then lastProbe[p]=nil;warned[p]=nil
+                            elseif os.clock()-(warned[p] or -math.huge)>=5 then warned[p]=os.clock();warn('[BR R03] Recovery failed') end
+                        elseif os.clock()-(warned[p] or -math.huge)>=5 then warned[p]=os.clock();warn('[BR R03] No verified recovery floor; no unsafe teleport') end
                     end
                 end
             end
