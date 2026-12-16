@@ -11,6 +11,7 @@ local Guard=require(script.Parent:WaitForChild("ActionGuard"))
 local GUARD="BR_WalkBarrier"
 local Layout=require(script.Parent:WaitForChild("Alpha02Layout"))
 local District=require(script.Parent:WaitForChild("ArtLoaderR03"))
+local extension=nil -- QA-only BR04B2, never enabled in live bootstrap
 local Recovery=require(script.Parent:WaitForChild("WorldRecoveryR03"))
 local function collider(parent,name,size,cf,guard)
     local p=Instance.new("Part");p.Name=name;p.Size=size;p.CFrame=cf
@@ -46,6 +47,13 @@ function W.build(world)
     if defaultSpawn and defaultSpawn:IsA("SpawnLocation") then defaultSpawn.Enabled=false end
     assert(floors.SPAWN and floors.LAB and floors.TRAIN,"missing gameplay floors")
     District.mount(world)
+    -- Explicit editor-side QA opt-in. No publication or default runtime activation.
+    if RunService:IsStudio() and workspace:GetAttribute("BR_Stage04B2QA")==true then
+        local E=require(script.Parent:WaitForChild("Stage04B2Candidate"))
+        local candidate=E.prepare() -- fails closed on missing approved templates
+        candidate.Parent=world
+        extension=E -- recovery coverage only while the physical QA model exists
+    end
     return floors
 end
 -- Called after Ragdoll/Arena register their collision groups.
@@ -56,6 +64,7 @@ function W.finalizeCollisionGroups()
 end
 local function contains(x,z,margin)
     return Layout.contains(x,z,margin) or District.contains(x,z,margin)
+        or (extension~=nil and extension.contains(x,z,margin))
 end
 function W.startRecovery(spawn,blocked)
     Recovery.start(spawn,blocked,C,contains)
