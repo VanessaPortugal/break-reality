@@ -135,7 +135,7 @@
   "source_blobs": {
     "src/server/WorldBuilder.luau": "dec0c94dffe5684cf4720f1293f655db65c4eff9",
     "src/server/Stage04B2Plan.luau": "e977a0143775285aaecee282570e13d5d29b4ef8",
-    "src/server/Stage04B2Candidate.luau": "f9f360c0e6ba4c426aef15f179cbde2744fdb6d0",
+    "src/server/Stage04B2Candidate.luau": "698dc8e2d6dfef2f8edd28f99c4169c374f8fef9",
     "src/server/ArtLoaderR03.luau": "1c851d9fc12a5372c03905496bbd4100bb6ce60f",
     "src/shared/WorldConfig.luau": "2fb0a37963877f85413adf4937407a225ea1856e"
   }
