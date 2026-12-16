@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stage04B2 fail-closed local XML updater. Stage031 or Stage04B1 source sets only; no network."""
 import argparse,hashlib,importlib.util,json,os,pathlib,tempfile,xml.etree.ElementTree as ET
-ROOT=pathlib.Path(__file__).resolve().parents[5]
+ROOT=pathlib.Path(__file__).resolve().parents[4]
 STAGE31=ROOT/'integration/br-int-01-r03/stage031/tools'
 spec=importlib.util.spec_from_file_location('br31_update',STAGE31/'update_local.py')
 u=importlib.util.module_from_spec(spec);spec.loader.exec_module(u)

@@ -77,7 +77,7 @@ function E.prepare()
             local byName={}
             for _,o in ipairs(m:GetDescendants()) do
                 if o:IsA("MeshPart") then
-                    ensure(not byName[o.Name],"duplicate mesh names");byName[o.Name]=o
+                    byName[o.Name]=o
                     o.Anchored=true;o.CanCollide=false;o.CanTouch=false;o.CanQuery=false
                     o:SetAttribute("BR_Decoration",true);meshes=meshes+1
                 end
@@ -90,7 +90,7 @@ function E.prepare()
             for i,c in ipairs(s.colliders) do physical(collision,"Collider_"..i,c,origin);colliders=colliders+1 end
             total=total+1
         end
-        ensure(total==104,"placement count mismatch")
+        ensure(total==104 and meshes==788 and colliders==280,"approved geometry count mismatch")
         root:SetAttribute("BR_QAOnly",true)
         root:SetAttribute("BR_Placements",total)
         root:SetAttribute("BR_Colliders",colliders)

@@ -13,7 +13,7 @@
 ## Instalação local
 1. Baixe o ZIP desta branch (ou checkout completo da branch), com seus caminhos mantidos. Requer a cópia **Stage031** ou **Stage04B1** em formato `.rbxlx` com o mesmo registro de IDs local original. Se sua cópia ainda é Stage02/Stage03, primeiro use o atualizador Stage031 do pacote oficial já arquivado no Drive.
 2. Execute `integration/br-int-01-r03/stage04b2/ATUALIZAR_BR04B2.cmd`; selecione a cópia local, ou use `python integration/br-int-01-r03/stage04b2/tools/update_local_stage04b2.py "entrada.rbxlx"`.
-3. O instalador confere o conjunto de 63 fontes e seus hashes, preserva bytes não-código, biblioteca 18/390 e 557 malhas Alpha02 quando montadas, não reimporta arte, não substitui original e gera `*_STAGE04B2_QA.rbxlx`. Em divergência, bloqueia sem saída parcial.
+3. O instalador confere o conjunto de 63 fontes e seus hashes e atualiza WorldConfig/ArtLoader ao baseline 04B1, preserva bytes não-código, biblioteca 18/390 e 557 malhas Alpha02 quando montadas, não reimporta arte, não substitui original e gera `*_STAGE04B2_QA.rbxlx`. Em divergência, bloqueia sem saída parcial.
 4. Abra **somente a cópia** no Studio. Se a arte ainda não foi preparada, respeite integralmente o fluxo Stage031 do preparador original; nunca repita importação ou preparador já aplicado. Em modo edição, com a montagem validada, marque opt-in: `workspace:SetAttribute("BR_Stage04B2QA",true)`. Use Play/F5 local. Ao terminar, remova o atributo ou deixe-o false; em runtime não Studio a extensão nunca é ligada.
 5. Validar visual, interseções, passarela, alinhamento do terreno/níveis d'água, pontes reais, caminhada, colisão, dispositivo modesto/mobile, FPS, RAM, streaming e portal/missões. **Não publicar**. Nenhum desses testes foi executado aqui.
 
