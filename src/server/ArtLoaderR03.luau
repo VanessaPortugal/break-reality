@@ -154,4 +154,39 @@ function A.contains(x,z,margin)
     end
     return false
 end
+-- Stage 04B: optional Studio-only detached candidate, never activated by bootstrap.
+-- Reuse the exact approved avenue template and its eleven collider descriptors.
+function A.prepareSouthExtension()
+    ensure(game:GetService("RunService"):IsStudio(),"Studio only")
+    local source=A.validate()
+    local spec=data.models.avenue_0
+    ensure(spec.asset_id=="BR_ROAD_001_BR008_R02" and #spec.colliders==11,"Unexpected avenue source")
+    local root=Instance.new("Folder");root.Name="BR04B_SouthCandidate"
+    local ok,err=pcall(function()
+        for i=1,2 do
+            local z=-488-(i-1)*48
+            local chunk=Instance.new("Model");chunk.Name="SouthAvenue_"..i
+            chunk.ModelStreamingMode=Enum.ModelStreamingMode.Atomic;chunk.Parent=root
+            local m=source[spec.asset_id]:Clone();ensure(m,"Clone failed");m.Name="Visual";m.Parent=chunk
+            local origin=CFrame.new(0,12,z)
+            local b=m:GetBoundingBox();local pivotOffset=m:GetPivot():ToObjectSpace(b)
+            m:PivotTo(origin*CFrame.new((V(spec.bounds[1])+V(spec.bounds[2]))*.5)*pivotOffset:Inverse())
+            local byName=names(m)
+            for _,o in ipairs(m:GetDescendants()) do
+                if o:IsA("BasePart") then
+                    o.Anchored=true;o.CanCollide=false;o.CanTouch=false;o.CanQuery=false
+                    o:SetAttribute("BR_Decoration",true);o:SetAttribute("BR_GraphicDetail",false)
+                end
+            end
+            for n,color in pairs(spec.glow or {}) do
+                ensure(byName[n],"Missing glow");byName[n].Material=Enum.Material.Neon;byName[n].Color=hex(color)
+            end
+            local croot=Instance.new("Folder");croot.Name="Colliders";croot.Parent=chunk
+            for j,c in ipairs(spec.colliders) do physical(croot,"Collider_"..j,c,origin) end
+        end
+        root:SetAttribute("BR_QAOnly",true)
+    end)
+    if not ok then root:Destroy();fail(tostring(err)) end
+    return root -- deliberately unparented: terrain clearance and recovery not yet verified
+end
 return table.freeze(A)
