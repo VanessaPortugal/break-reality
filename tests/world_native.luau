@@ -16,7 +16,7 @@ end
 local function inZone(x: number,z: number,zone: any): boolean
     return math.abs(x-zone.x)<=zone.width/2 and math.abs(z-zone.z)<=zone.depth/2
 end
-check(C.MIN==-512 and C.MAX==512 and C.STATIC_BUDGET==800,"R03 bounds; original static budget")
+check(C.MIN==-768 and C.MAX==768 and C.STATIC_BUDGET==800,"Stage 04A bounds; original static budget")
 check(C.ZONES.LAB.width==96 and C.ZONES.LAB.depth==96 and C.ZONES.LAB.floor==16,"lab dimensions")
 check(C.ZONES.SPAWN.width==320 and C.ZONES.SPAWN.depth==192 and C.ZONES.SPAWN.floor==12,"spawn dimensions")
 check(C.ZONES.TRAIN.width==96 and C.ZONES.TRAIN.depth==96 and C.ZONES.TRAIN.floor==16,"training dimensions")
@@ -44,9 +44,12 @@ for i=1,8 do
     check(s.direction==(i<=4 and 1 or -1),"mirrored direction")
     check(math.abs(s.z+s.direction*C.CUBE_FORWARD)<=C.MAX and math.abs(s.z+s.direction*C.CUBE_FORWARD)>C.ZONES.LAB.depth/2,"outbound travel retains flight beyond deck before recovery")
 end
+check(not C.outsideWorld(-768,16,768) and not C.outsideWorld(768,16,-768),"inclusive outer corners")
+check(C.outsideWorld(-769,16,0) and C.outsideWorld(0,16,769),"remaining outer edges")
+check(not C.outsideWorld(513,16,-513),"expanded envelope is not physical floor coverage")
 check(not C.outsideWorld(0,16,0),"lab safe")
 check(C.outsideWorld(0,C.FALL_Y-1,0),"fall recovery")
-check(C.outsideWorld(513,16,0) and C.outsideWorld(0,16,-513),"out of bounds")
+check(C.outsideWorld(769,16,0) and C.outsideWorld(0,16,-769),"out of bounds")
 check(C.outsideWorld(0/0,16,0) and C.outsideWorld(0,math.huge,0),"nonfinite recovery")
 local tr=C.ZONES.TRAIN
 for i=1,4 do
