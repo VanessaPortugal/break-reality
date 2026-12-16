@@ -23,6 +23,7 @@ local function sync(player,s)
     end
     player:SetAttribute("BR_Inventory",HttpService:JSONEncode(view))
     player:SetAttribute("BR_ResearchR03",HttpService:JSONEncode(extension))
+    player:SetAttribute("BR_CrystalAvailabilityR03",HttpService:JSONEncode(Research.collectionView(player)))
     return true
 end
 local function status(player,message)
@@ -74,9 +75,9 @@ function Inventory.activated(player,key)
     if recorded then sync(player,s);status(player,"Experiment recorded.")
     elseif legacyChanged then status(player,"Challenge completed! Rewards received.") end
 end
-function Inventory.mission(player,id)
-    local s=active(player)
-    if s and Rules.mission(s,id) then sync(player,s);status(player,"Challenge completed! Quest reward recorded.");return true end
+-- Retain the historical API for compatibility, but never issue a03_* again.
+-- ProgressionRules/PersistenceRules still decode the original earned awards.
+function Inventory.mission(_player,_id)
     return false
 end
 -- Server-only bridge for validated collectible callbacks. No grant RemoteEvent.

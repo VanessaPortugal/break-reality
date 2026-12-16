@@ -1,40 +1,48 @@
--- R03 journal: read-only view of existing server-confirmed ledger. No reward remote.
+-- R03 journal: read-only server snapshot. No reward or purchase remote; HUD BR009 is unchanged.
 local Players=game:GetService("Players")
 local Http=game:GetService("HttpService")
 local shared=game:GetService("ReplicatedStorage"):WaitForChild("BreakReality")
 local catalog=require(shared:WaitForChild("QuestCatalogR03"))
 local p=Players.LocalPlayer
 local gui=Instance.new("ScreenGui");gui.Name="BR_Missions";gui.ResetOnSpawn=false;gui.DisplayOrder=9;gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets;gui.Parent=p:WaitForChild("PlayerGui")
-local items={}
-local english={first_discovery="Discover a property at a core.",first_activation="Apply a property and activate your cube.",explore_beacon="Investigate the laboratory terminal.",first_recipe="Register a combination of two properties.",combined_activation="Activate a valid combination.",story_research="Activate three distinct verified experiments.",science_recipes="Register all three canonical recipes."}
-for _,q in ipairs(catalog) do if english[q.id] then table.insert(items,q) end end
+local items={};for _,q in ipairs(catalog) do if q.phase=="A" then table.insert(items,q) end end
 local function label(parent,content,size)
-    local l=Instance.new("TextLabel");l.BackgroundTransparency=1;l.TextColor3=Color3.fromRGB(235,242,255);l.Font=Enum.Font.Gotham;l.TextSize=size;l.TextWrapped=true;l.TextXAlignment=Enum.TextXAlignment.Left;l.Text=content;l.Parent=parent;return l
+    local l=Instance.new("TextLabel");l.BackgroundTransparency=1;l.TextColor3=Color3.fromRGB(235,242,255);l.Font=Enum.Font.Gotham;l.TextSize=size;l.TextWrapped=true;l.TextXAlignment=Enum.TextXAlignment.Left;l.TextYAlignment=Enum.TextYAlignment.Top;l.Text=content;l.Parent=parent;return l
 end
-local panel=Instance.new("Frame");panel.Name="Journal";panel.AnchorPoint=Vector2.new(.5,.5);panel.Position=UDim2.fromScale(.5,.5);panel.Size=UDim2.fromScale(.92,.82);panel.BackgroundColor3=Color3.fromRGB(12,24,45);panel.Visible=false;panel.Parent=gui
-local cap=Instance.new("UISizeConstraint");cap.MaxSize=Vector2.new(520,530);cap.Parent=panel
+local panel=Instance.new("Frame");panel.Name="Journal";panel.AnchorPoint=Vector2.new(.5,.5);panel.Position=UDim2.fromScale(.5,.5);panel.Size=UDim2.fromScale(.94,.87);panel.BackgroundColor3=Color3.fromRGB(12,24,45);panel.Visible=false;panel.Parent=gui
+local cap=Instance.new("UISizeConstraint");cap.MaxSize=Vector2.new(570,620);cap.Parent=panel
 local corner=Instance.new("UICorner");corner.Parent=panel
-local title=label(panel,"QUEST JOURNAL / VOLT CITY",18);title.Position=UDim2.fromOffset(12,4);title.Size=UDim2.new(1,-96,0,40)
+local title=label(panel,"QUEST JOURNAL / VOLT CITY",17);title.Position=UDim2.fromOffset(12,8);title.Size=UDim2.new(1,-96,0,34)
 local close=Instance.new("TextButton");close.Text="Close";close.TextColor3=Color3.new(1,1,1);close.BackgroundColor3=Color3.fromRGB(27,57,85);close.Size=UDim2.fromOffset(70,36);close.Position=UDim2.new(1,-80,0,6);close.Parent=panel
-local scroll=Instance.new("ScrollingFrame");scroll.BackgroundTransparency=1;scroll.Position=UDim2.fromOffset(10,48);scroll.Size=UDim2.new(1,-20,1,-60);scroll.CanvasSize=UDim2.new();scroll.AutomaticCanvasSize=Enum.AutomaticSize.Y;scroll.ScrollBarThickness=4;scroll.Parent=panel
-local list=Instance.new("UIListLayout");list.Padding=UDim.new(0,6);list.Parent=scroll
+local balance=label(panel,"Loading research profile…",13);balance.Position=UDim2.fromOffset(12,43);balance.Size=UDim2.new(1,-24,0,88)
+local scroll=Instance.new("ScrollingFrame");scroll.BackgroundTransparency=1;scroll.Position=UDim2.fromOffset(10,134);scroll.Size=UDim2.new(1,-20,1,-146);scroll.CanvasSize=UDim2.new();scroll.AutomaticCanvasSize=Enum.AutomaticSize.Y;scroll.ScrollBarThickness=5;scroll.Parent=panel
+local list=Instance.new("UIListLayout");list.SortOrder=Enum.SortOrder.LayoutOrder;list.Padding=UDim.new(0,8);list.Parent=scroll
 local rows={}
-for _,q in ipairs(items) do local row=label(scroll,"",14);row.Size=UDim2.new(1,-6,0,76);rows[q.id]=row end
+for i,q in ipairs(items) do local row=label(scroll,"",13);row.Size=UDim2.new(1,-8,0,104);row.LayoutOrder=i;rows[q.id]=row end
 local function blocked() return p:GetAttribute("BR_LocalMenuOpen")==true or p:GetAttribute("BR_LocalInventoryOpen")==true or p:GetAttribute("BR_DuelMode")=="match" or p:GetAttribute("BR_DuelMode")=="queue" or p:GetAttribute("BR_Ragdoll")==true end
+local function num(n) return type(n)=="number" and n==n and n>=0 and math.floor(n) or 0 end
 local function refresh()
-    local raw=p:GetAttribute("BR_Inventory");local ok,inv=pcall(function() return Http:JSONDecode(raw or "{}") end)
-    local done=ok and type(inv)=="table" and type(inv.completed)=="table" and inv.completed or {}
-    local extendedRaw=p:GetAttribute("BR_ResearchR03")
-    local extOK,ext=pcall(function() return Http:JSONDecode(extendedRaw or "{}") end)
-    local recipes=0;if ok and type(inv)=="table" and type(inv.recipes)=="table" then for _ in pairs(inv.recipes) do recipes=recipes+1 end end
+    local ok,ext=pcall(function() return Http:JSONDecode(p:GetAttribute("BR_ResearchR03") or "{}") end)
+    ext=ok and type(ext)=="table" and ext or {}
+    local j=type(ext.journal)=="table" and ext.journal or {}
+    if type(ext.balance)=="number" then
+        local h=type(ext.history)=="table" and ext.history or {}
+        local owned=0;for _,v in pairs(type(ext.purchases)=="table" and ext.purchases or {}) do if v==true then owned=owned+1 end end
+        balance.Text=("RC %d  |  Earned %d  |  Spent %d\nLegacy %d • Quests %d • Crystals %d • Exchange %d\nOwned cosmetics: %d\n%s"):format(num(ext.balance),num(ext.lifetimeEarnedRC),num(ext.lifetimeSpentRC),num(h.legacyRC),num(h.missionRC),num(h.collectionRC),num(h.exchangeRC),owned,ext.sessionOnly and "Test session — progress is not saved. Shop locked." or "Shop locked — persistence approval pending.")
+    else balance.Text="Research profile loading. Shop locked." end
     for _,q in ipairs(items) do
-        local progress=q.id=="science_recipes" and recipes or (q.id=="story_research" and extOK and type(ext)=="table" and ext.experiments or nil)
-        rows[q.id].Text=(done[q.id] and "CLAIMED" or "AVAILABLE").."  /  "..q.name.."\n"..english[q.id]..(type(progress)=="number" and ("  "..math.min(progress,3).."/3") or "").."\n"..q.xp.." XP  ·  "..q.credits.." RC"
+        local r=type(j[q.id])=="table" and j[q.id] or {}
+        local st=r.state=="AVAILABLE" and "AVAILABLE" or (r.state=="COMPLETED" and "COMPLETED" or "LOCKED")
+        local objective=type(r.objective)=="string" and r.objective or "Awaiting server profile."
+        local reason=st=="LOCKED" and ("\n"..(type(r.reason)=="string" and r.reason or "Profile unavailable")) or ""
+        local reward=r.historicalPaid==true and "Historical award retained — no repeat grant" or ("%d XP  ·  %d RC"):format(q.xp,q.credits)
+        rows[q.id].Text=st.."  /  "..q.name.."\n"..objective.."  ("..num(r.progress).."/"..num(r.target)..")"..reason.."\n"..reward
     end
     if blocked() then panel.Visible=false end
     p:SetAttribute("BR_LocalMissionsOpen",panel.Visible)
 end
 close.Activated:Connect(function() panel.Visible=false;refresh() end)
 p:GetAttributeChangedSignal("BR_LocalMissionToggle"):Connect(function() if not blocked() then panel.Visible=not panel.Visible;refresh() end end)
-for _,k in ipairs({"BR_Inventory","BR_ResearchR03","BR_LocalMenuOpen","BR_LocalInventoryOpen","BR_DuelMode","BR_Ragdoll"}) do p:GetAttributeChangedSignal(k):Connect(refresh) end
+for _,k in ipairs({"BR_ResearchR03","BR_LocalMenuOpen","BR_LocalInventoryOpen","BR_DuelMode","BR_Ragdoll"}) do p:GetAttributeChangedSignal(k):Connect(refresh) end
+script.Destroying:Connect(function() gui:Destroy();p:SetAttribute("BR_LocalMissionsOpen",false) end)
 refresh()

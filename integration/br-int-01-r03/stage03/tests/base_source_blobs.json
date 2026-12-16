@@ -1,0 +1,222 @@
+[
+  {
+    "path": "src/client/Arena.client.luau",
+    "sha": "df4ac23fb5d00dbfaaf1f3e678b03b6c6a9c2fad"
+  },
+  {
+    "path": "src/client/Effects.client.luau",
+    "sha": "9c5462694c96cf97ecc1f55d8088f831f5c0c00d"
+  },
+  {
+    "path": "src/client/Graphics.client.luau",
+    "sha": "55861cecf7eb2cc0cb83c73a9d94f9a7affdbbf1"
+  },
+  {
+    "path": "src/client/HUD.client.luau",
+    "sha": "3a118657e5d7342b4e429fc6bcd80b2936b1cf6f"
+  },
+  {
+    "path": "src/client/InputAudit.client.luau",
+    "sha": "4a02fa69ba7e105a445d71e1171e64092eba3a24"
+  },
+  {
+    "path": "src/client/Interaction.client.luau",
+    "sha": "9e6b3a7e2c6904a641fb5c8edcc3d00d15677fb4"
+  },
+  {
+    "path": "src/client/Inventory.client.luau",
+    "sha": "398ae88226fb4427d937d71d0c6aca76f237921f"
+  },
+  {
+    "path": "src/client/Missions.client.luau",
+    "sha": "4e449faa9515d9a4977bf11a86c82e1864654386"
+  },
+  {
+    "path": "src/client/R5WorldFX.client.luau",
+    "sha": "514d79cf49253ec2bb54607bef2d4925533f2e99"
+  },
+  {
+    "path": "src/server/ActionGuard.luau",
+    "sha": "3ed0408c61cae627d9d2504118cc71f2459e348f"
+  },
+  {
+    "path": "src/server/Alpha02Layout.luau",
+    "sha": "ee9ee29a93d4e8bf87c833668ebbff696ffbff56"
+  },
+  {
+    "path": "src/server/AlphaAccess.luau",
+    "sha": "7305b6f92389395ef998a938d127a54d4f93a97a"
+  },
+  {
+    "path": "src/server/AlphaSession.luau",
+    "sha": "c7a667a3e21454d91449f495774036f624786445"
+  },
+  {
+    "path": "src/server/AlphaWorld.luau",
+    "sha": "28cec07aec62c4f1d1f1c07b4ecb821a1339c569"
+  },
+  {
+    "path": "src/server/ArchitectureKit.luau",
+    "sha": "6d3c3eaf521764421a1191e6d70ae798e3ff8dc3"
+  },
+  {
+    "path": "src/server/ArenaRules.luau",
+    "sha": "90189136851b5d89d93c2501f04255f0b478d75f"
+  },
+  {
+    "path": "src/server/ArenaService.luau",
+    "sha": "02b7715ebef825a21f40d67bd3e5fa2d99bed85e"
+  },
+  {
+    "path": "src/server/ArtDataR03.luau",
+    "sha": "9fbbe6cd15e2cdd81df0a49c8420bd7b1fcff452"
+  },
+  {
+    "path": "src/server/ArtLoaderR03.luau",
+    "sha": "0086790a851974e3a2396698fef3282a1ba732c8"
+  },
+  {
+    "path": "src/server/City03.luau",
+    "sha": "d283301aa8d2ff494fbdbca1796973375b8a7927"
+  },
+  {
+    "path": "src/server/CollectibleR03.luau",
+    "sha": "817368db777af232b40dcb2a87cf9f46afa6301b"
+  },
+  {
+    "path": "src/server/DuelProtocol.luau",
+    "sha": "0d7a351155bb12e39376a9d57dd279eb77eec449"
+  },
+  {
+    "path": "src/server/ImpactRules.luau",
+    "sha": "80dc45a0e2f9d8cae60060bb3d17b06a03b85ce0"
+  },
+  {
+    "path": "src/server/ImpactService.luau",
+    "sha": "13182c751a764f5f9970fd8670a126803819a828"
+  },
+  {
+    "path": "src/server/InteractionRegistry.luau",
+    "sha": "433859932fb7b5236c85d39d0011d8aee60eb6d9"
+  },
+  {
+    "path": "src/server/InventoryService.luau",
+    "sha": "bac956fda1bc2f3eba2c95050a8638c9f613fc79"
+  },
+  {
+    "path": "src/server/KnockbackService.luau",
+    "sha": "4b574716442198878aef7844c0a04ed8bb0a7a7a"
+  },
+  {
+    "path": "src/server/MemoryProfileStore.luau",
+    "sha": "14ee4d69ad2ec9b163c91b14b1d36c8024d2de9d"
+  },
+  {
+    "path": "src/server/Mission03.luau",
+    "sha": "21370c184f7857a70e3e320559029d9025052289"
+  },
+  {
+    "path": "src/server/PersistenceRules.luau",
+    "sha": "6c76536c757225dfe52a4f84d3c47291750d1930"
+  },
+  {
+    "path": "src/server/PersistenceService.luau",
+    "sha": "bd526840ed7f409efacb6f01e294abe1fa27fb8e"
+  },
+  {
+    "path": "src/server/PhysicsEffects.luau",
+    "sha": "25f57449e483707230830de60884787670e5d3a2"
+  },
+  {
+    "path": "src/server/PortalR03.luau",
+    "sha": "fc4988991ef8f0f66583d0d7f4faae99a48b8ac7"
+  },
+  {
+    "path": "src/server/ProfileSession.luau",
+    "sha": "30e8b2622a79d76d6d99fa08ed48bb3aada4d22f"
+  },
+  {
+    "path": "src/server/ProgressionRules.luau",
+    "sha": "7f8f4f2a33e1a76889afaf646374b2ca32adc977"
+  },
+  {
+    "path": "src/server/Prototype.server.luau",
+    "sha": "4976dc45a572f47793b715d902cfe89b695ffe2d"
+  },
+  {
+    "path": "src/server/RagdollService.luau",
+    "sha": "2bd14ed272143ce1fe68a3181357c4e446bd8da6"
+  },
+  {
+    "path": "src/server/RegionService.luau",
+    "sha": "2a35edb1feeb1161ccf6a7d428e7b40aee5b1db4"
+  },
+  {
+    "path": "src/server/ResearchDomainR03.luau",
+    "sha": "a0e8f0e82ebee0a3a5970ca8a6c0812a60e9365c"
+  },
+  {
+    "path": "src/server/ResearchSessionR03.luau",
+    "sha": "4894d248fcedb1482a7ed1d6e8e98104ef4541fd"
+  },
+  {
+    "path": "src/server/SecurityRules.luau",
+    "sha": "89d7729b0b6eebc59995ea4532dc1e0e2f53773d"
+  },
+  {
+    "path": "src/server/StationAllocation.luau",
+    "sha": "82aa240c2333ede195a05a6547315643b7ffeee1"
+  },
+  {
+    "path": "src/server/WorldBuilder.luau",
+    "sha": "862b0673ed3fd3f480d04997d7d0b68f9b2706d8"
+  },
+  {
+    "path": "src/server/WorldPlan.luau",
+    "sha": "7b83e7b104849413b340dbf1dd4bdba8edf6b4b9"
+  },
+  {
+    "path": "src/server/WorldRecoveryR03.luau",
+    "sha": "c17a2bd85269f15bba1ae9505469377ea9d5e9c5"
+  },
+  {
+    "path": "src/shared/AudioPresentation.luau",
+    "sha": "8cb4756556410d9f7075dca3ba18ec3de5b73b41"
+  },
+  {
+    "path": "src/shared/Combinations.luau",
+    "sha": "80ab0198813a83796813b70af122502d351c009c"
+  },
+  {
+    "path": "src/shared/ControlConfig.luau",
+    "sha": "a0fce558d07b6b84d2228ff6f2b373dd92d98551"
+  },
+  {
+    "path": "src/shared/InventoryPresentation.luau",
+    "sha": "e6305b6fc067c49859995f448d84255403740d44"
+  },
+  {
+    "path": "src/shared/PresentationRules.luau",
+    "sha": "447cd0a72e535ac827e55f29e847b698f99b9143"
+  },
+  {
+    "path": "src/shared/PresentationUI.luau",
+    "sha": "69f46876aab532f4e6d35cb0f8d0719bad674c8c"
+  },
+  {
+    "path": "src/shared/Properties.luau",
+    "sha": "9f8be8193b3efdc7e2577e551e2bf4b560121b27"
+  },
+  {
+    "path": "src/shared/QuestCatalogR03.luau",
+    "sha": "8a4dc4c7b508e9aba68b32e8ccea66aa6ca50c8f"
+  },
+  {
+    "path": "src/shared/RegionConfig.luau",
+    "sha": "f9b30d6b9ed803a8a2e3a5fda9b7fa8605ff5ebe"
+  },
+  {
+    "path": "src/shared/WorldConfig.luau",
+    "sha": "f45339681b59e1b9b8164d9c1637ead5c5c630aa"
+  }
+]
