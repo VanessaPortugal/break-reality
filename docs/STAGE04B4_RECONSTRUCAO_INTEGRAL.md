@@ -1,0 +1,23 @@
+# BREAK REALITY — Stage 04B.4 | reconstrução integral candidata
+17/12/2026 — PLAY VOLTAGE! — sem publicação, merge, despesas ou substituição dos originais.
+
+## Proveniência e recuperação
+- Base oficial: `dev/br-int-01-r03-stage04a`, HEAD `d89d3a2fe801e69aaba8f6338626e2432d9b3a80`.
+- QA4, base técnica reprovada artisticamente: SHA256 `f1798d1444a32ac1755d2365fa4a22734c8fb5ed3f34db26fe2abcef47738c28`.
+- BR010 recuperado integralmente nos dois volumes (184.326.754 bytes), SHA256 `44db52876def400771f6ab16ab55dc5be924bf808db40b0df0c88deee506cd76`; integridade ZIP verificada; lotes 001–009 inventariados. ART008 pessoal recuperado (49.563.068 bytes), SHA256 `61d1cad52d12b1eb5488929725aed9976a5dce708a16252562729bcddb2abad5`.
+- Pasta pessoal: https://drive.google.com/drive/folders/1h2kTm9p-zorSOOemKzHr139qIFMtE-eB ; corporativa: https://drive.google.com/drive/folders/1jhuHXMxQvtdMzwcyQFEhpp9M95xn9tZa ; QA4: https://drive.google.com/file/d/1LZDcvbqLFizbp74AvSYpPYaF2lyEXbV0/view .
+- Nenhum recurso Gemini. 557 MeshParts Alpha02 e 390 MeshParts das 18 importações BR008, registro de imagens e todos os outros scripts preservados no XML. A biblioteca original permanece no lugar.
+- O BR010 contém 59 GLBs de entrega de integração (inclui composição), mas ausência de edifícios residenciais/APEX monumentais definitivos entre os modelos prontos. Nova arquitetura foi produzida separadamente, não alegada como recurso aprovado. Sete módulos nativos LOD derivados geometricamente de GLBs exatos (aproximação AABB dos componentes, não meshes idênticos); arquivos-fonte preservados. Módulos fora da tolerância não foram convertidos. Não houve upload de novos assets Roblox.
+## Execução
+O arquivo RBXLX é uma cópia independente da QA4, com 72 scripts e recursos preparados. A montagem é automática no Play local, após a inicialização de gameplay, condicionada a Studio e atributo BR_Stage04B4Rebuild. O arquivo não se destina a publicação. Não sobrescrever a QA4.
+- Envelope 1536x1536; 19 corredores de circulação (80/44 studs), 100 retângulos de piso conectados; 72 regiões de terra, 96 de água nativa Terrain; costa segmentada, dois canais e oito travessias.
+- 46 construções autorais de várias tipologias, 20 residenciais e 8 APEX; cidadela de 112 studs. 73 novas instâncias de modelos aprovados existentes, 967 MeshParts clonadas e 711 colisores definidos em manifesto, incluindo comerciais com interiores. Sete novos interiores comerciais aprovados, preservados os anteriores. As demais edificações têm lobbies/áreas acessíveis selecionadas, não interiores completos em todos os pavimentos.
+- Cais, margens, vias, calçadas, iluminação, vegetação e fachadas; máscara reversível de tiles visuais Alpha02 e proteção da área funcional. Água, máscaras e montagem com rollback. Materiais neon restritos a acentos, não a volumes inteiros.
+- Direção 80/20 como meta de composição, ainda não certificada visualmente. 8/46 edifícios autorais APEX; geometria costeira segmentada, precisa de validação artística.
+- HUD Primeiro Experimento com um responsável pelo layout, uma escala, mudanças orientadas por viewport; pré-carregamento R4 não bloqueante e estado de carregamento real; readiness gameplay independente da arte. Streaming já habilitado na base; LOD e agrupamentos por modelo, colisores simples, redução de efeitos, 15 luzes novas no mock, total 4.943 peças na montagem simulada (não contagem de toda a cena).
+- Não alterados serviços de inventário, catálogo R4, missões, cristais, progressão, arena, segurança, persistência, poderes e NPCs. Mudanças nos pontos de inicialização, HUD/interação e FX. Falha artística local não impede automaticamente o início do gameplay.
+## Evidências e limites
+- 19 regressões Lua mock anteriores passaram, incluindo água B4; B1, B2, B4 e novo contrato Python passaram; novo adaptador executou montagem mock e transação de água, inclusive proteção ocupada e rollback. Não são testes Roblox Studio.
+- Duas suites legadas B3 falham: pin de blob WorldBuilder anterior e P.blocks inexistente no plano atual. Não foram alteradas para maquiar resultados. Consulte logs. Não há compilador Luau ou engine Studio; LuaTeX Lua 5.3 mock não equivale a Luau. CI desativada no repositório; não reativada por restrição de despesas.
+- Não comprovados: física Roblox e qualidade visual, malhas/ícones acessíveis pela conta em runtime, desempenho FPS/memória no i3/4 GB/HD620 ou celular, persistência real/multiplayer/teleporte, navegação física completa. Não homologado. Abertura direta e F5 é o fluxo pretendido, sem importações individuais; execução real ainda não verificada.
+- SHA256 do lugar: `3dc96c16ccdc9296e12b8f2ebd2d3e1a0fce8ff291d013671e5ff266e9f225e6`.

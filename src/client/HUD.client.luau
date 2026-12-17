@@ -2972,7 +2972,7 @@ gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets;gui.ClipToDeviceSafeArea=tru
 local canvas=Instance.new("Frame");canvas.Name="BR009Canvas";canvas.BackgroundTransparency=1;canvas.AnchorPoint=Vector2.new(.5,.5);canvas.Position=UDim2.fromScale(.5,.5);canvas.Parent=gui
 local scale=Instance.new("UIScale");scale.Parent=canvas
 local v={};local definitions={};local connections={};local page="loading";local loaded=false;local inv=nil;local activeLayout=nil;local scaleValue=1
-local readinessTimedOut=false;local thumb="";local toastUntil=0;local toast="";local previousGuide=nil;local lastEquip=0
+local readinessTimedOut=false;local thumb="";local toastUntil=0;local toast="";local guideCard=nil;local guideLayout;local lastEquip=0
 local function connect(signal,fn) local c=signal:Connect(fn);table.insert(connections,c);return c end
 local function rgb(h) return Color3.fromRGB(tonumber(h:sub(2,3),16),tonumber(h:sub(4,5),16),tonumber(h:sub(6,7),16)) end
 local function getAsset(key)
@@ -3036,6 +3036,7 @@ local function resize()
         for _,o in pairs(v) do o:Destroy() end;v={};definitions={};activeLayout=key
         for index,d in ipairs(L.widgets) do make(d,index) end
     end
+    if guideLayout then guideLayout() end
 end
 local function txt(id,t) local o=v[id];if o then o.Text=t end end
 local function vis(id,b) local o=v[id];if o then o.Visible=b end end
@@ -3047,21 +3048,21 @@ local function zone()
     if root and root.Position.Z < -272 and root.Position.Z >= -464 then return "VOLT CITY / PLAZA" end
     return "VOLT CITY / TRANSIT"
 end
-local function guideLayout()
-    local tutorial=pg:FindFirstChild("BR_Tutorial");local card=tutorial and tutorial:FindFirstChild("Guide");if not card or not card:IsA("GuiObject") then return end
-    local L=spec.layouts[activeLayout];local t=L.tutorial;local sz=gui.AbsoluteSize
-    local scaler=card:FindFirstChild("BR_GuideScale")
-    if not scaler or not scaler:IsA("UIScale") or sz.X<1 or sz.Y<1 then return end
-    if previousGuide and previousGuide.object==card and previousGuide.layout==activeLayout and previousGuide.screen==sz and previousGuide.scale==scaleValue then return end
-    -- The guide uses the same design canvas and safe insets as BR009.
-    -- Interaction never writes these properties, including during tutorial updates.
-    local xoff=(sz.X-L.width*scaleValue)*.5
-    local yoff=(sz.Y-L.height*scaleValue)*.5
+guideLayout=function()
+    if not activeLayout then return end
+    if not guideCard or not guideCard.Parent then
+        local tutorial=pg:FindFirstChild("BR_Tutorial")
+        local card=tutorial and tutorial:FindFirstChild("Guide")
+        if not card or not card:IsA("GuiObject") then return end
+        guideCard=card
+    end
+    local card=guideCard;local L=spec.layouts[activeLayout];local t=L.tutorial
+    -- One canvas, one UIScale, one geometry writer. Interaction owns text and visibility.
+    if card.Parent~=canvas then card.Parent=canvas end
+    card.ZIndex=100
     card.AnchorPoint=Vector2.new(.5,0)
-    card.Position=UDim2.fromOffset(xoff+t[1]*scaleValue,yoff+t[2]*scaleValue)
+    card.Position=UDim2.fromOffset(t[1],t[2])
     card.Size=UDim2.fromOffset(t[3],t[4])
-    scaler.Scale=scaleValue
-    previousGuide={object=card,layout=activeLayout,screen=sz,scale=scaleValue}
     card:SetAttribute("BR_GuideLayoutReady",true)
 end
 local function refresh()
@@ -3079,7 +3080,6 @@ local function refresh()
         txt("menuSubtitle",page=="loading" and "Waiting for world and research profile..." or (page=="settings" and "Presentation preferences" or (readinessTimedOut and "Research profile still pending." or "Discover. Extract. Combine.")))
         txt("quality","GRAPHICS: "..string.upper(player:GetAttribute("BR_LocalQuality") or "low"));txt("motion","REDUCED MOTION: "..(player:GetAttribute("BR_LocalReducedMotion")==true and "ON" or "OFF"))
     end
-    guideLayout()
     if not hud then return end
     txt("player",player.DisplayName);txt("level",inv and string.format("LEVEL %02d",inv.level) or "LEVEL —")
     txt("xp",inv and string.format("%d / %d XP",inv.xp,inv.nextLevelXP) or "PROFILE PENDING")
@@ -3109,14 +3109,34 @@ local function refresh()
     end
 end
 connect(gui:GetPropertyChangedSignal("AbsoluteSize"),resize);connect(Input:GetPropertyChangedSignal("PreferredInput"),resize)
+connect(pg.DescendantAdded,function(item)
+    if item.Name=="Guide" and item.Parent and item.Parent.Name=="BR_Tutorial" then task.defer(guideLayout) end
+end)
+-- Presence of a syntactically valid ID is not proof of CDN access. Preload asynchronously;
+-- never put icon loading on gameplay or HUD readiness path.
+task.spawn(function()
+    local provider=game:GetService("ContentProvider");local ids={}
+    for _,key in ipairs({"Logo","Elasticity","Antigravity","Propulsion","Antigravity+Elasticity","Antigravity+Propulsion","Elasticity+Propulsion"}) do
+        local asset=getAsset(key);if asset~="" then table.insert(ids,asset) end
+    end
+    local received,failed=0,0
+    local ok=pcall(function() provider:PreloadAsync(ids,function(_,status) received=received+1;if status~=Enum.AssetFetchStatus.Success then failed=failed+1 end end) end)
+    if #ids==7 and ok and received==7 and failed==0 then player:SetAttribute("BR_LocalR4Images","LOADED")
+    else player:SetAttribute("BR_LocalR4Images","INCOMPLETE");warn("[BR HUD] official icons incomplete",#ids,received,failed) end
+end)
 connect(Input.InputBegan,function(input,processed) if not processed and not Input:GetFocusedTextBox() and input.KeyCode==Enum.KeyCode[Controls.KEYS.menu] then toggleMenu() end end)
 connect(player:GetAttributeChangedSignal("BR_Inventory"),decode)
 connect(player:GetAttributeChangedSignal("BR_InventoryStatus"),function() local msg=player:GetAttribute("BR_InventoryStatus");local k=P.feedback(msg);if k=="unlock" or k=="error" then toast=tostring(msg);toastUntil=os.clock()+3 end end)
-connect(script.Destroying,function() for _,c in ipairs(connections) do c:Disconnect() end;if previousGuide and previousGuide.object.Parent then previousGuide.object:SetAttribute("BR_GuideLayoutReady",false) end;gui:Destroy();player:SetAttribute("BR_LocalMenuOpen",false) end)
+connect(script.Destroying,function() for _,c in ipairs(connections) do c:Disconnect() end;if guideCard and guideCard.Parent then guideCard:SetAttribute("BR_GuideLayoutReady",false) end;gui:Destroy();player:SetAttribute("BR_LocalMenuOpen",false) end)
 resize();decode();show("loading")
 task.spawn(function() local ok,image=pcall(function() return Players:GetUserThumbnailAsync(player.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size100x100) end);if ok then thumb=image end end)
 task.spawn(function()
-    local deadline=os.clock()+30;local ready=false;repeat local world=workspace:FindFirstChild("BR_Prototype");if world and world:FindFirstChild("BR008_Integrated") and inv then ready=true;break end;task.wait(.2) until os.clock()>=deadline or not gui.Parent
+    local deadline=os.clock()+30;local ready=false;repeat local world=workspace:FindFirstChild("BR_Prototype");if world and world:GetAttribute("BR_GameplayReady")==true and inv then ready=true;break end;task.wait(.2) until os.clock()>=deadline or not gui.Parent
     if gui.Parent then readinessTimedOut=not ready;loaded=ready;if ready then show("home") else show("loading") end end
+    while gui.Parent and not loaded do
+        local world=workspace:FindFirstChild("BR_Prototype")
+        if world and world:GetAttribute("BR_GameplayReady")==true and inv then loaded=true;readinessTimedOut=false;show("home");break end
+        task.wait(.5)
+    end
 end)
 task.spawn(function() while gui.Parent do refresh();task.wait(.15) end end)

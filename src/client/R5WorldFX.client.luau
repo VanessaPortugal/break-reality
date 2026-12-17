@@ -3,7 +3,7 @@ local Players=game:GetService("Players");local Lighting=game:GetService("Lightin
 local player=Players.LocalPlayer;local world=workspace:WaitForChild("BR_Prototype")
 local root=Instance.new("Folder");root.Name="ART008_R5_LocalFX";root.Parent=workspace
 local function effect(class,name) local x=Instance.new(class);x.Name=name;x.Parent=Lighting;return x end
-local bloom=effect("BloomEffect","R5LocalBloom");local correction=effect("ColorCorrectionEffect","R5LocalColor");correction.Saturation=.16;correction.Contrast=.10
+local bloom=effect("BloomEffect","R5LocalBloom");local correction=effect("ColorCorrectionEffect","R5LocalColor");correction.Saturation=.09;correction.Contrast=.07
 local function part(name,size,cf,color,material)
  local p=Instance.new("Part");p.Name=name;p.Size=size;p.CFrame=cf;p.Color=color;p.Material=material;p.Anchored=true;p.CanCollide=false;p.CanTouch=false;p.CanQuery=false;p.CastShadow=false;p.Parent=root;return p
 end
@@ -21,7 +21,7 @@ for _,p in ipairs(world:GetDescendants()) do attach(p) end
 local added=world.DescendantAdded:Connect(function(o) if o:IsA("BasePart") then task.defer(attach,o) end end)
 local function quality()
  local q=player:GetAttribute("BR_LocalQuality") or "low";local reduced=player:GetAttribute("BR_LocalReducedMotion")==true
- bloom.Intensity=q=="high" and .40 or (q=="medium" and .24 or .10);bloom.Size=q=="high" and 24 or 16;bloom.Threshold=1.35
+ bloom.Intensity=q=="high" and .28 or (q=="medium" and .16 or .06);bloom.Size=q=="high" and 22 or 14;bloom.Threshold=1.5
  for _,s in pairs(sources) do s.light.Enabled=q~="low";s.light.Brightness=q=="high" and 1.2 or .6 end
  return reduced,q
 end
@@ -33,7 +33,7 @@ local elapsed=0;local heartbeat=Run.RenderStepped:Connect(function(dt)
   else
    local center=p.Position+Vector3.new(0,1.2,0);s.parts[1].Position=center
    if not reduced then s.phase+=step*.22 end
-   for j=2,#s.parts do local cam=workspace.CurrentCamera;local close=cam and (cam.CFrame.Position-center).Magnitude<180;s.parts[j].Transparency=(not close or (q=="low" and j%3~=2)) and 1 or 0; local a=(j-2)*math.pi/6+s.phase;local v=Vector3.new(math.cos(a)*4,0,math.sin(a)*4);local d=Vector3.new(-math.sin(a),0,math.cos(a));s.parts[j].CFrame=CFrame.lookAt(center+v,center+v+d) end
+   for j=2,#s.parts do local cam=workspace.CurrentCamera;local close=cam and (cam.CFrame.Position-center).Magnitude<180;local visible=close and (q~="low" or j%3==2);s.parts[j].Transparency=visible and 0 or 1;if visible then local a=(j-2)*math.pi/6+s.phase;local v=Vector3.new(math.cos(a)*4,0,math.sin(a)*4);local d=Vector3.new(-math.sin(a),0,math.cos(a));s.parts[j].CFrame=CFrame.lookAt(center+v,center+v+d) end end
   end
  end
 end)

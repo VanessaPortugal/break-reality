@@ -12,6 +12,7 @@ local GUARD="BR_WalkBarrier"
 local Layout=require(script.Parent:WaitForChild("Alpha02Layout"))
 local District=require(script.Parent:WaitForChild("ArtLoaderR03"))
 local urban=nil
+local districtLoaded=false
 local extension=nil -- QA-only BR04B2, never enabled in live bootstrap
 local Recovery=require(script.Parent:WaitForChild("WorldRecoveryR03"))
 local function collider(parent,name,size,cf,guard)
@@ -47,10 +48,17 @@ function W.build(world)
     local defaultSpawn=workspace:FindFirstChild("SpawnLocation")
     if defaultSpawn and defaultSpawn:IsA("SpawnLocation") then defaultSpawn.Enabled=false end
     assert(floors.SPAWN and floors.LAB and floors.TRAIN,"missing gameplay floors")
-    District.mount(world)
+    if RunService:IsStudio() and workspace:GetAttribute("BR_Stage04B4Rebuild")==true then
+        local districtOK,why=pcall(District.mount,world)
+        districtLoaded=districtOK
+        world:SetAttribute("BR_DistrictArtStatus",districtOK and "READY" or "BLOCKED")
+        if not districtOK then warn("[BR REBUILD] BR008 art unavailable; gameplay continues:",why) end
+    else
+        District.mount(world);districtLoaded=true
+    end
     -- Explicit editor-side QA opt-in. Optional preview is atomic: a failed
     -- candidate must not prevent the original approved world from playing.
-    if RunService:IsStudio() and (workspace:GetAttribute("BR_Stage04B2QA")==true or workspace:GetAttribute("BR_Stage04B3QA")==true or workspace:GetAttribute("BR_Stage04B4QA")==true) then
+    if RunService:IsStudio() and workspace:GetAttribute("BR_Stage04B4Rebuild")~=true and (workspace:GetAttribute("BR_Stage04B2QA")==true or workspace:GetAttribute("BR_Stage04B3QA")==true or workspace:GetAttribute("BR_Stage04B4QA")==true) then
         local candidate,city,rollbackWater
         local revision="B2_READY"
         local hidden={}
@@ -106,6 +114,42 @@ function W.build(world)
     end
     return floors
 end
+-- Invoked only after inventory, PvP, guard, recovery and mission startup.
+-- Deferred work and fail-closed art transaction never hold gameplay readiness.
+function W.startUrbanRebuild(world)
+    if not RunService:IsStudio() or workspace:GetAttribute("BR_Stage04B4Rebuild")~=true then return end
+    world:SetAttribute("BR_QAStatus","REBUILD_PREPARING_GAMEPLAY_READY")
+    task.defer(function()
+        local city,rollbackWater
+        local hidden={}
+        local previous={Lighting.Brightness,Lighting.ExposureCompensation,Lighting.ClockTime}
+        local ok,why=pcall(function()
+            assert(districtLoaded,"BR008 approved base art unavailable")
+            local B=require(script.Parent:WaitForChild("Stage04B4RebuildCandidate"))
+            local alpha=assert(world:FindFirstChild("BR_Alpha02Prepared"),"Missing prepared Alpha02")
+            local terrain=assert(alpha:FindFirstChild("TERRAIN"),"Missing Alpha02 terrain")
+            city=B.prepare()
+            local applyWater;applyWater,rollbackWater=B.prepareWater(workspace.Terrain)
+            B.hideAlpha(terrain,hidden)
+            applyWater()
+            Lighting.Brightness=1.45;Lighting.ExposureCompensation=-.25;Lighting.ClockTime=15.2
+            city.Parent=world;urban=B
+            world:SetAttribute("BR_QAStatus","REBUILD_MOUNTED_ART_PENDING")
+            print("[BR REBUILD] mounted",city:GetAttribute("BR_AuthoredBuildings"),city:GetAttribute("BR_ApprovedPlacements"),city:GetAttribute("BR_Parts"))
+        end)
+        if not ok then
+            if rollbackWater then
+                local restored,reason=pcall(rollbackWater)
+                if not restored then warn("[BR REBUILD] terrain rollback failed:",reason) end
+            end
+            if city then city:Destroy() end;urban=nil
+            for _,v in ipairs(hidden) do v[1].Transparency=v[2];v[1].CastShadow=v[3] end
+            Lighting.Brightness=previous[1];Lighting.ExposureCompensation=previous[2];Lighting.ClockTime=previous[3]
+            world:SetAttribute("BR_QAStatus","REBUILD_BLOCKED_GAMEPLAY_RUNNING")
+            warn("[BR REBUILD] art transaction blocked:",why)
+        end
+    end)
+end
 -- Called after Ragdoll/Arena register their collision groups.
 function W.finalizeCollisionGroups()
     for _,group in ipairs({"BR_Cubes","BR_Ragdoll","BR_Duel"}) do
@@ -113,7 +157,7 @@ function W.finalizeCollisionGroups()
     end
 end
 local function contains(x,z,margin)
-    return Layout.contains(x,z,margin) or District.contains(x,z,margin)
+    return Layout.contains(x,z,margin) or (districtLoaded and District.contains(x,z,margin))
         or (extension~=nil and extension.contains(x,z,margin))
         or (urban~=nil and urban.contains(x,z,margin))
 end

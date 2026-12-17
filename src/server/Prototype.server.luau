@@ -121,7 +121,13 @@ local function reset(state, player)
     msg(player, "Extraia uma propriedade de um núcleo colorido.")
 end
 
-Art.build(world) -- fail closed if original art is missing
+if RunService:IsStudio() and workspace:GetAttribute("BR_Stage04B4Rebuild")==true then
+    local artOK,why=pcall(Art.build,world)
+    world:SetAttribute("BR_AlphaArtStatus",artOK and "READY" or "BLOCKED")
+    if not artOK then warn("[BR REBUILD] Alpha02 visual unavailable; gameplay continues:",why) end
+else
+    Art.build(world) -- preserve hosted/live fail-closed art contract
+end
 local floors = World.build(world)
 local spawn = Instance.new("SpawnLocation")
 spawn.Name = "BR_Spawn"
@@ -338,3 +344,6 @@ World.startRecovery(spawn,function(player) return Impact.isActive(player) or Are
 -- Optional mission binding must not interrupt the established world/PvP/recovery startup.
 local missionOK,missionWhy=pcall(function() return MissionRuntime.start(world,floors,Impact.trainingAnchors(),Inventory,Impact.isActive,Arena.isEngaged,C) end)
 if not missionOK then warn("[BR031] Mission binding blocked",missionWhy) end
+
+world:SetAttribute("BR_GameplayReady",true)
+World.startUrbanRebuild(world)

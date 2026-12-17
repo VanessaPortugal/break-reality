@@ -52,7 +52,6 @@ local gui=Instance.new("ScreenGui"); gui.Name="BR_Tutorial"; gui.ResetOnSpawn=fa
 gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets; gui.ClipToDeviceSafeArea=true; gui.Parent=player:WaitForChild("PlayerGui")
 local card=U.panelFrame(gui,"Guide");card.Visible=false
 card:SetAttribute("BR_GuideLayoutReady",false)
-local guideScale=Instance.new("UIScale");guideScale.Name="BR_GuideScale";guideScale.Parent=card
 local title=U.label(card,"Title","PRIMEIRO EXPERIMENTO",12); title.TextColor3=U.cyan; title.Position=UDim2.fromOffset(10,4); title.Size=UDim2.new(1,-20,0,22);title.TextScaled=true
 local titleLimit=Instance.new("UITextSizeConstraint");titleLimit.MinTextSize=9;titleLimit.MaxTextSize=13;titleLimit.Parent=title
 local instruction=U.label(card,"Instruction","",14); instruction.Position=UDim2.fromOffset(10,27); instruction.Size=UDim2.new(1,-20,1,-34);instruction.TextScaled=true
@@ -126,6 +125,7 @@ script.Destroying:Connect(function()
     for _,c in ipairs(connections) do c:Disconnect() end
     for prompt in pairs(prompts) do if prompt.Parent then prompt.Enabled=true end end
     for sign in pairs(signs) do if sign.Parent then sign.Enabled=true end end
+    if card.Parent then card:Destroy() end
     gui:Destroy()
 end)
 refresh()
