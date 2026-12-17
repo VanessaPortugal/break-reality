@@ -1,0 +1,793 @@
+From 074fe54f87a3093420106e7f0683a6a8e41871f0 Mon Sep 17 00:00:00 2001
+From: Codex <codex@localhost>
+Date: Thu, 17 Dec 2026 20:29:30 -0300
+Subject: [PATCH] Stage 04B.6 | Restore ambient motion and verify saved Studio
+ place
+
+---
+ docs/STAGE04B6_MOVIMENTO_AMBIENTAL.md |  28 ++
+ docs/play-b6.json                     |  57 +++
+ src/client/R5WorldFX.client.luau      |  21 +
+ src/client/Stage04B6Ambient.luau      | 560 ++++++++++++++++++++++++++
+ tests/AmbientMotion.client.luau       |  42 ++
+ tests/verify_archive.py               |   2 +-
+ tools/build_b5.py                     |   2 +-
+ 7 files changed, 710 insertions(+), 2 deletions(-)
+ create mode 100644 docs/STAGE04B6_MOVIMENTO_AMBIENTAL.md
+ create mode 100644 docs/play-b6.json
+ create mode 100644 src/client/Stage04B6Ambient.luau
+ create mode 100644 tests/AmbientMotion.client.luau
+
+diff --git a/docs/STAGE04B6_MOVIMENTO_AMBIENTAL.md b/docs/STAGE04B6_MOVIMENTO_AMBIENTAL.md
+new file mode 100644
+index 0000000..b62d460
+--- /dev/null
++++ b/docs/STAGE04B6_MOVIMENTO_AMBIENTAL.md
+@@ -0,0 +1,28 @@
++# BREAK REALITY · Stage 04B.6 · Movimento ambiental
++
++A entrega candidata executa o item 22 da ordem de direção. Abra `BREAK_REALITY_STAGE04B6_REFINAMENTO_URBANO.rbxlx` e pressione **F5** no Roblox Studio. A B5 R04 foi preservada como versão anterior. Os efeitos ficam no cliente e são montados ao entrar no Play.
++
++## Movimento em cena
++
++- **Fontes.** A fonte de entrada e a cívica receberam oito jatos que mudam de altura, reflexos que percorrem o arco, partículas no ponto de queda e ondulações que expandem na bacia. A fonte principal do Setor Zero usa seis jatos em torno da bacia existente. Iluminação e reflexo respondem ao dia e à noite.
++- **Orbes e tecnologia.** As facetas aprovadas do BR008 flutuam juntas. Os anéis giram em sentidos diferentes acompanhando a mesma fase de flutuação. A torre da entrada e a da APEX, as fontes, o campo de antigravidade e os sinalizadores usam os componentes existentes. O cristal central da praça também flutua e gira.
++- **Holograma e laboratório.** O Sector Gate ganhou uma leitura de energia com barras e varredura. Elasticidade, Antigravidade e Propulsão têm scanners e partículas com cor, dispersão e aceleração próprias. As copas de algumas árvores BR008 da entrada são movimentadas de forma leve. Os troncos, bases e colisores ficam fixos.
++
++A auditoria local do BR008 encontrou 18 GLBs sem trilhas de animação. O efeito antigo de órbita de propriedades já existia no código. Foi refeito para funcionar junto das novas rotinas na B6, mantendo o caminho antigo na B5. O movimento usa as malhas originais já separadas por função. A geometria do mapa, as interações e os modelos Blender da R04 foram mantidos.
++
++## Validação
++
++O teste da fonte principal observa a diferença de posição do cristal e do reflexo na água, a rotação dos anéis e a expansão das ondulações em intervalos reais. Também verifica emissão de respingos, imobilidade da bacia e dos 12 colisores e ausência de física nas peças locais do efeito. A análise foi repetida após salvar, fechar e reabrir o lugar. O Play também registrou movimento no cristal cívico e no scanner do laboratório.
++
++Os efeitos são montados conforme o streaming e a distância da câmera. A configuração baixa limita a sete conjuntos ativos e atualiza o movimento até 30 vezes por segundo. Afastar a câmera do laboratório removeu os efeitos da região. Movimento reduzido congela os componentes, desliga partículas e mantém uma representação estática das fontes. Os vídeos em `evidencias/` foram gravados em Play e mostram os efeitos ao longo do tempo.
++
++O teste do mapa confirmou 90 edifícios, 19 vias e oito pontes. A checagem amostral encontrou piso contínuo nos corredores avaliados e confirmou água nos dez pontos do canal. Em Play, a extração de Elasticidade funcionou, o Primeiro Experimento avançou e os ícones R4 retornaram o estado de carregamento correto.
++
++Esta entrega cobre o movimento ambiental. A redistribuição ampla do centro e a homologação urbanística permanecem em avaliação. Testes de desempenho em celular físico e no equipamento de referência continuam pendentes. Torres distantes e mecanismos integrados em malhas únicas permanecem estáticos.
++
++## Proveniência
++
++- Base B5 R04 com SHA-256 `43ea45472b4ebfc1d8423059bf7d50cfc2852d79d6eab893a50f358d7e06650b`.
++- As 947 MeshParts salvas na base foram conferidas. Nenhum recurso pago foi adicionado.
++- O destino é uma cópia local candidata da Stage 04B.6. A aprovação visual cabe à Direção Geral.
++
+diff --git a/docs/play-b6.json b/docs/play-b6.json
+new file mode 100644
+index 0000000..ad332b5
+--- /dev/null
++++ b/docs/play-b6.json
+@@ -0,0 +1,57 @@
++{
++  "savedB6": {
++    "hasCentral": true,
++    "name": "BREAK_REALITY_STAGE04B6_REFINAMENTO_URBANO.rbxlx",
++    "length": 22216
++  },
++  "b6reopen": {
++    "active": 7,
++    "ready": true
++  },
++  "b6verified": {
++    "ripple": 0.6977903842926025,
++    "splash": true,
++    "glint": 1.4017882347106934,
++    "arc": 0.38098740577697754,
++    "orb": 0.12826919555664062,
++    "colliders": 12,
++    "basinFixed": true,
++    "ringAngle": 9.62316365843133
++  },
++  "b6central": {
++    "reducedFixed": true,
++    "centralFloat": 0.30666542053222656
++  },
++  "fxRange": {
++    "scannerOffset": 0.8310604095458984,
++    "fromFar": 0,
++    "nearObjectDestroyed": true
++  },
++  "b6world": {
++    "floorMax": 12.260000228881836,
++    "floorMin": 12,
++    "water": 10,
++    "buildings": 90,
++    "roads": 19,
++    "parts": 6021,
++    "lights": 15,
++    "bridgeSamples": 1272,
++    "centerSamples": 10961,
++    "roadGaps": 0,
++    "issues": [],
++    "bridges": 8,
++    "state": "REBUILD_MOUNTED_ART_PENDING",
++    "colors": 1717,
++    "ready": true,
++    "gaps": 0,
++    "roadSamples": 3551,
++    "steps": 0,
++    "overlap": 0
++  },
++  "b6game": {
++    "status": "Propriedade extraída. Vá à sua bancada.",
++    "selected": "Elasticity",
++    "tutorial": 1,
++    "r4": "LOADED"
++  }
++}
+diff --git a/src/client/R5WorldFX.client.luau b/src/client/R5WorldFX.client.luau
+index daab335..9a918c9 100644
+--- a/src/client/R5WorldFX.client.luau
++++ b/src/client/R5WorldFX.client.luau
+@@ -4,6 +4,27 @@ local player=Players.LocalPlayer;local world=workspace:WaitForChild("BR_Prototyp
+ local root=Instance.new("Folder");root.Name="ART008_R5_LocalFX";root.Parent=workspace
+ local function effect(class,name) local x=Instance.new(class);x.Name=name;x.Parent=Lighting;return x end
+ local bloom=effect("BloomEffect","R5LocalBloom");local correction=effect("ColorCorrectionEffect","R5LocalColor");correction.Saturation=.09;correction.Contrast=.07
++local rebuild=Run:IsStudio() and workspace:GetAttribute("BR_Stage04B4Rebuild")==true
++local ambient=script.Parent:FindFirstChild("Stage04B6Ambient")
++if rebuild and ambient then
++    local function refreshBloom()
++        local quality=player:GetAttribute("BR_LocalQuality")
++        bloom.Intensity=quality=="high" and .18 or quality=="medium" and .10 or .035
++        bloom.Size=quality=="high" and 18 or 12
++        bloom.Threshold=1.75
++    end
++    local preference=player:GetAttributeChangedSignal("BR_LocalQuality"):Connect(refreshBloom)
++    refreshBloom()
++    task.spawn(require(script.Parent.Stage04B5View), world,root,correction)
++    task.spawn(require(ambient),world,root)
++    script.Destroying:Connect(function()
++        preference:Disconnect()
++        root:Destroy()
++        bloom:Destroy()
++        correction:Destroy()
++    end)
++    return
++end
+ local function part(name,size,cf,color,material)
+  local p=Instance.new("Part");p.Name=name;p.Size=size;p.CFrame=cf;p.Color=color;p.Material=material;p.Anchored=true;p.CanCollide=false;p.CanTouch=false;p.CanQuery=false;p.CastShadow=false;p.Parent=root;return p
+ end
+diff --git a/src/client/Stage04B6Ambient.luau b/src/client/Stage04B6Ambient.luau
+new file mode 100644
+index 0000000..7d77e71
+--- /dev/null
++++ b/src/client/Stage04B6Ambient.luau
+@@ -0,0 +1,560 @@
++-- Ambient motion lives entirely on the client. Only anchored, non-colliding
++-- visual art is moved. All gameplay assemblies stay under server control.
++local Players = game:GetService("Players")
++local Lighting = game:GetService("Lighting")
++local RunService = game:GetService("RunService")
++
++local TAU = math.pi * 2
++local CYAN = Color3.fromRGB(96, 225, 245)
++local GOLD = Color3.fromRGB(255, 213, 126)
++local WHITE = Color3.fromRGB(210, 246, 250)
++local WAVE = NumberSequence.new({
++    NumberSequenceKeypoint.new(0, .48),
++    NumberSequenceKeypoint.new(.34, .15),
++    NumberSequenceKeypoint.new(1, .74),
++})
++local PARTICLE_FADE = NumberSequence.new({
++    NumberSequenceKeypoint.new(0, .38),
++    NumberSequenceKeypoint.new(.28, .16),
++    NumberSequenceKeypoint.new(1, 1),
++})
++
++local function holder(parent, name, pose)
++    local p = Instance.new("Part")
++    p.Name = name
++    p.Size = Vector3.one * .1
++    p.CFrame = pose
++    p.Anchored = true
++    p.CanCollide = false
++    p.CanQuery = false
++    p.CanTouch = false
++    p.CastShadow = false
++    p.Transparency = 1
++    p.Parent = parent
++    return p
++end
++
++local function attach(parent, name)
++    local a = Instance.new("Attachment")
++    a.Name = name
++    a.Parent = parent
++    return a
++end
++
++local function strand(a, b, width)
++    local beam = Instance.new("Beam")
++    beam.Name = "WaterArc"
++    beam.Attachment0 = a
++    beam.Attachment1 = b
++    beam.Width0 = width
++    beam.Width1 = width * 1.28
++    beam.Segments = 10
++    beam.FaceCamera = true
++    beam.Color = ColorSequence.new(WHITE, CYAN)
++    beam.Transparency = WAVE
++    beam.LightEmission = .3
++    beam.LightInfluence = .38
++    beam.Parent = a
++    return beam
++end
++
++local function particles(parent, name, color, energy)
++    local emitter = Instance.new("ParticleEmitter")
++    emitter.Name = name
++    emitter.Texture = energy and "rbxasset://textures/particles/sparkles_main.dds" or "rbxasset://textures/particles/smoke_main.dds"
++    emitter.Color = ColorSequence.new(color, WHITE)
++    emitter.Lifetime = energy and NumberRange.new(.7, 1.25) or NumberRange.new(.24, .55)
++    emitter.Speed = energy and NumberRange.new(.65, 1.9) or NumberRange.new(2, 4.5)
++    emitter.Acceleration = Vector3.new(0, energy and .8 or -15, 0)
++    emitter.EmissionDirection = Enum.NormalId.Top
++    emitter.SpreadAngle = Vector2.new(33, 32)
++    emitter.Orientation = energy and Enum.ParticleOrientation.FacingCamera or Enum.ParticleOrientation.VelocityParallel
++    emitter.Size = NumberSequence.new({
++        NumberSequenceKeypoint.new(0, energy and .24 or .13),
++        NumberSequenceKeypoint.new(.3, energy and .16 or .22),
++        NumberSequenceKeypoint.new(1, .02),
++    })
++    emitter.Transparency = PARTICLE_FADE
++    emitter.LightEmission = energy and .85 or .32
++    emitter.LightInfluence = .24
++    emitter.Rate = 0
++    emitter.Enabled = true
++    emitter.Parent = parent
++    return emitter
++end
++
++local function light(parent, color, range)
++    local lamp = Instance.new("PointLight")
++    lamp.Name = "AmbientPulse"
++    lamp.Color = color
++    lamp.Range = range
++    lamp.Brightness = .4
++    lamp.Shadows = false
++    lamp.Parent = parent
++    return lamp
++end
++
++local function scanArt(model)
++    local out = {}
++    for _, p in model:GetDescendants() do
++        if p:IsA("MeshPart") and p.Anchored and not p.CanCollide and not p.CanTouch and not p.CanQuery then
++            out[p.Name] = p
++        end
++    end
++    return out
++end
++
++local function matched(art, pattern)
++    local out = {}
++    for name, p in art do
++        if name:match(pattern) then
++            table.insert(out, p)
++        end
++    end
++    return out
++end
++
++local function animateParts(parts, pivot)
++    local rest = {}
++    for _, p in parts do
++        rest[p] = pivot:ToObjectSpace(p.CFrame)
++    end
++    return function(offset)
++        local pose = pivot * offset
++        for p, cf in rest do
++            if p.Parent then
++                p.CFrame = pose * cf
++            end
++        end
++    end
++end
++
++local function ripples(parent, maximum)
++    local loops = {}
++    for j = 1, 2 do
++        local nodes = {}
++        local beams = {}
++        for i = 1, 4 do nodes[i] = attach(parent, "RippleCorner") end
++        for i = 1, 4 do
++            local beam = strand(nodes[i], nodes[i % 4 + 1], .09)
++            beam.Name = "ExpandingRipple"
++            beam.Segments = 7
++            beam.Color = ColorSequence.new(CYAN)
++            beam.LightEmission = .22
++            beams[i] = beam
++        end
++        loops[j] = {nodes = nodes, beams = beams}
++    end
++    return function(t, moving)
++        for j, loop in loops do
++            local phase = moving and (t * .49 + (j - 1) * .5) % 1 or .28 + j * .19
++            local radius = maximum * (.15 + .77 * phase)
++            local curve = radius * .55228
++            for i, node in loop.nodes do
++                local a = (i - 1) * math.pi / 2
++                local radial = Vector3.new(math.cos(a), 0, math.sin(a))
++                local tangent = Vector3.new(-math.sin(a), 0, math.cos(a))
++                node.CFrame = CFrame.fromMatrix(radial * radius, tangent, Vector3.yAxis)
++                loop.beams[i].CurveSize0 = curve
++                loop.beams[i].CurveSize1 = curve
++                loop.beams[i].Width0 = .11 - .06 * phase
++                loop.beams[i].Width1 = .11 - .06 * phase
++                loop.beams[i].Transparency = NumberSequence.new(.4 + .57 * phase)
++            end
++        end
++    end
++end
++
++local function fountain(art, effects, groundPool)
++    local surface = art[groundPool and "PLAZA_0233_water" or "water_surface__water_0"]
++    if not surface then return nil end
++    local poolCenter = Vector3.new(surface.Position.X, surface.Position.Y + surface.Size.Y * .5 + .055, surface.Position.Z)
++    local radius = math.min(surface.Size.X, surface.Size.Z) * .5
++    local base = holder(effects, "PoolSurface", CFrame.new(poolCenter))
++    local ripple = ripples(base, radius)
++    local originalJets = matched(art, "^jet_%d+__water_jet_")
++    local oldReflectance, oldColor = surface.Reflectance, surface.Color
++    local lamp = light(holder(effects, "PoolLight", base.CFrame + Vector3.yAxis * .25), CYAN, 14)
++    local jets = {}
++    local count = groundPool and 6 or 8
++    for i = 1, count do
++        local angle = (i - 1) / count * TAU
++        local radial = Vector3.new(math.cos(angle), 0, math.sin(angle))
++        local start = attach(base, "JetNozzle")
++        local finish = attach(base, "JetImpact")
++        local flow = strand(start, finish, groundPool and .21 or .16)
++        local drops = particles(finish, "WaterSplash", WHITE, false)
++        local glint = holder(base, "WaterGlint", base.CFrame)
++        glint.Material = Enum.Material.Glass
++        glint.Color = WHITE
++        glint.Size = Vector3.new(.15,.15,.55)
++        jets[i] = {radial = radial, start = start, finish = finish, flow = flow, drops = drops, glint = glint}
++    end
++    local function reset()
++        if surface.Parent then
++            surface.Reflectance = oldReflectance
++            surface.Color = oldColor
++        end
++        for _, jet in originalJets do
++            if jet.Parent then jet.LocalTransparencyModifier = 0 end
++        end
++    end
++    local function frame(t, quality, reduced)
++        local sun = math.clamp(math.cos((Lighting.ClockTime - 12) * math.pi / 12) * 1.65, 0, 1)
++        local wave = reduced and 0 or math.sin(t * 1.65)
++        surface.Color = oldColor:Lerp(CYAN, .08 + .035 * wave)
++        surface.Reflectance = .10 + .13 * sun + .025 * wave
++        lamp.Brightness = (.74 - sun * .49) * (1 + .11 * wave)
++        lamp.Enabled = not reduced
++        ripple(t, not reduced)
++        for i, jet in jets do
++            local r = jet.radial
++            local tangent0 = (r * -.55 + Vector3.yAxis * .84).Unit
++            local tangent1 = (r * -.7 - Vector3.yAxis * .7).Unit
++            local phase = reduced and 0 or math.sin(t * 2.2 + i * .72)
++            jet.start.CFrame = CFrame.fromMatrix(r * radius * .83, tangent0, (Vector3.yAxis-tangent0*tangent0.Y).Unit)
++            jet.finish.CFrame = CFrame.fromMatrix(r * radius * .54, tangent1, (Vector3.yAxis-tangent1*tangent1.Y).Unit)
++            local climb = (groundPool and 4.5 or 3.2) + .53 * phase
++            jet.flow.CurveSize0 = climb
++            jet.flow.CurveSize1 = climb * .94
++            jet.flow.Width0 = .18 + .045 * phase
++            jet.flow.Width1 = .27 + .046 * phase
++            jet.flow.Enabled = true
++            jet.drops.Rate = reduced and 0 or (quality == "high" and 10 or i % 2 == 1 and 6 or 0)
++            local u = (t * 1.97 + i * .32) % 1
++            local a,b = jet.start.WorldPosition,jet.finish.WorldPosition
++            local c,d = a+tangent0*climb,b-tangent1*climb*.94
++            local v = 1-u
++            local pos = v^3*a+3*v^2*u*c+3*v*u^2*d+u^3*b
++            local axis = v^2*(c-a)+2*v*u*(d-c)+u^2*(b-d)
++            jet.glint.CFrame = CFrame.lookAt(pos,pos+axis)
++            jet.glint.Transparency = reduced and 1 or .3+.7*math.abs(2*u-1)^2
++        end
++        for _, jet in originalJets do
++            jet.LocalTransparencyModifier = 1
++        end
++    end
++    return frame, reset, poolCenter
++end
++
++local function orbit(art, effects, kind)
++    local facet = matched(art, "^" .. kind .. "_core_facet")
++    if #facet == 0 then return nil end
++    local prefixes = {fountain = "orbit_", tower = "tower_orbit_", gravity = "field_orbit_", beacon = "beacon_orbit_"}
++    local prefix = prefixes[kind]
++    local pivot = CFrame.new(facet[1].Position)
++    local core = animateParts(facet, pivot)
++    local ringA = animateParts(matched(art, "^" .. prefix .. "a_"), pivot)
++    local ringB = animateParts(matched(art, "^" .. prefix .. "b_"), pivot)
++    local c = facet[1].Color
++    local signal = holder(effects, "OrbSignal", pivot)
++    local lamp = light(signal, c, kind == "beacon" and 6 or 11)
++    local sparks = particles(signal, "EnergyDrift", c, true)
++
++    local fragments = {}
++    if kind == "gravity" then
++        for i = 0, 4 do
++            local pieces = matched(art, "^floating_fragment_" .. i .. "__")
++            if #pieces > 0 then
++                local origin = CFrame.new(pieces[1].Position)
++                for _, p in matched(art, "^fragment_mineral_" .. i .. "_facet") do
++                    table.insert(pieces, p)
++                end
++                fragments[i] = animateParts(pieces, origin)
++            end
++        end
++    end
++
++    return function(t, quality, reduced)
++        local floating = reduced and 0 or .34 * math.sin(t * 1.13)
++        local shift = CFrame.new(0, floating, 0)
++        local spin = reduced and 0 or t * .38
++        core(shift * CFrame.Angles(0, spin, 0))
++        ringA(shift * CFrame.Angles(.1 * math.sin(spin), spin * 1.25, 0))
++        ringB(shift * CFrame.Angles(0, -spin * .83, .13 * math.sin(spin)))
++        for i, move in fragments do
++            move(CFrame.new(0, reduced and 0 or .27 * math.sin(t * .96 + i * 1.35), 0) * CFrame.Angles(0, .27 * spin, 0))
++        end
++        signal.CFrame = pivot * shift
++        lamp.Enabled = quality ~= "low"
++        lamp.Brightness = reduced and .58 or .64 + .32 * math.sin(t * 2.05)
++        sparks.Rate = reduced and 0 or quality == "high" and 10 or 5
++    end, function()
++        core(CFrame.identity)
++        ringA(CFrame.identity)
++        ringB(CFrame.identity)
++        for _, move in fragments do move(CFrame.identity) end
++    end, pivot.Position
++end
++
++local function foliage(art)
++    local trunk = art.bark
++    if not trunk then return nil end
++    local leaves = matched(art, "^green")
++    for _, p in matched(art, "^pink") do table.insert(leaves, p) end
++    if #leaves == 0 then return nil end
++    local origin = CFrame.new(trunk.Position + Vector3.yAxis * (trunk.Size.Y * .24))
++    local move = animateParts(leaves, origin)
++    return function(t, quality, reduced)
++        local ease = reduced and 0 or .014
++        move(CFrame.Angles(math.sin(t * 1.18 + origin.X * .09) * ease, 0, math.sin(t * .81 + origin.Z * .06) * ease))
++    end, function() move(CFrame.identity) end, origin.Position
++end
++
++local function centralCrystal(art, effects)
++    local crystal = art.PLAZA_0061_gemglass
++    if not crystal then return nil end
++    local anchor = CFrame.new(crystal.Position)
++    local move = animateParts({crystal}, anchor)
++    local signal = holder(effects,"CivicCrystalLight",anchor)
++    local lamp = light(signal,CYAN,16)
++    local glimmers = particles(signal,"CivicEnergy",CYAN,true)
++    return function(t, quality, reduced)
++        local phase = reduced and 0 or t
++        local y = reduced and 0 or .64 + .51 * math.sin(phase * .85)
++        local rise = CFrame.new(0,y,0)
++        move(rise * CFrame.Angles(0,phase*.29,0))
++        signal.CFrame = anchor * rise
++        lamp.Brightness = .58 + .24 * math.sin(phase * 1.7)
++        lamp.Enabled = not reduced and quality ~= "low"
++        glimmers.Rate = reduced and 0 or quality == "high" and 6 or 3
++    end, function() move(CFrame.identity) end
++end
++
++local function display(art, effects)
++    local face = art.body__deep_0
++    if not face then return nil end
++    local pos = face.Position - Vector3.xAxis * .19
++    local stand = holder(effects, "HolographicReadout", CFrame.lookAt(pos, pos - Vector3.xAxis))
++    stand.Size = Vector3.new(10.8, 6.5, .1)
++    local gui = Instance.new("SurfaceGui")
++    gui.Face = Enum.NormalId.Front
++    gui.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
++    gui.CanvasSize = Vector2.new(240, 128)
++    gui.LightInfluence = .35
++    gui.Brightness = 1.2
++    gui.MaxDistance = 120
++    gui.Parent = stand
++    local caption = Instance.new("TextLabel")
++    caption.BackgroundTransparency = 1
++    caption.Text = "VOLT CITY  /  ENERGIA"
++    caption.Font = Enum.Font.GothamMedium
++    caption.TextColor3 = WHITE
++    caption.TextSize = 14
++    caption.TextXAlignment = Enum.TextXAlignment.Left
++    caption.Position = UDim2.fromOffset(16, 9)
++    caption.Size = UDim2.fromOffset(210, 17)
++    caption.Parent = gui
++    local bars = {}
++    for i = 1, 14 do
++        local b = Instance.new("Frame")
++        b.BorderSizePixel = 0
++        b.BackgroundColor3 = i > 11 and GOLD or CYAN
++        b.BackgroundTransparency = .29
++        b.AnchorPoint = Vector2.new(0, 1)
++        b.Position = UDim2.fromOffset(17 + (i - 1) * 15, 97)
++        b.Parent = gui
++        bars[i] = b
++    end
++    local scan = Instance.new("Frame")
++    scan.BorderSizePixel = 0
++    scan.BackgroundTransparency = .42
++    scan.BackgroundColor3 = WHITE
++    scan.Size = UDim2.fromOffset(2, 70)
++    scan.Parent = gui
++    return function(t, quality, reduced)
++        local phase = reduced and 0 or t
++        for i, b in bars do
++            b.Size = UDim2.fromOffset(7, 28 + 20 * math.sin(phase * 2.6 - i * .61) + 13 * math.cos(phase * 1.6 + i * 1.2))
++        end
++        scan.Visible = not reduced
++        scan.Position = UDim2.fromOffset(16 + 205 * ((phase * .25) % 1), 32)
++    end, nil, pos
++end
++
++local function laboratory(source, effects, key)
++    -- Centre the scan on the property crystal, below the kiosk's world-space sign.
++    local origin = source.Position - Vector3.yAxis * .48
++    local color = source.Color
++    local projector = holder(effects, "PropertyScan", CFrame.new(origin))
++    local glow = light(projector, color, 9)
++    local drift = particles(projector, "PropertyDrift", color, true)
++    if key == "Antigravity" then
++        drift.Acceleration = Vector3.new(0, 2.4, 0)
++    elseif key == "Propulsion" then
++        drift.Speed = NumberRange.new(2.4, 4.2)
++        drift.SpreadAngle = Vector2.new(13, 13)
++    else
++        drift.Acceleration = Vector3.new(0, -3.1, 0)
++        drift.SpreadAngle = Vector2.new(61, 61)
++    end
++    local sectors = {}
++    for i = 1, 6 do
++        local p = holder(effects, "ScannerArc", CFrame.new(origin))
++        p.Material = Enum.Material.Neon
++        p.Color = color
++        p.Transparency = .22
++        p.Size = Vector3.new(.095, .095, 1.24)
++        sectors[i] = p
++    end
++    return function(t, quality, reduced)
++        local epoch = reduced and 0 or t
++        local y = .38 + .32 * math.sin(epoch * (key == "Propulsion" and 3.35 or 2))
++        local r = 1.42 + .13 * math.cos(epoch * 1.5)
++        local center = origin + Vector3.yAxis * y
++        projector.Position = center
++        for i, p in sectors do
++            local a = (i - 1) * TAU / #sectors + epoch * .75
++            local at = center + Vector3.new(math.cos(a), 0, math.sin(a)) * r
++            p.CFrame = CFrame.lookAt(at, at + Vector3.new(-math.sin(a), 0, math.cos(a)))
++        end
++        glow.Enabled = quality ~= "low"
++        glow.Brightness = .62 + .27 * math.sin(epoch * 2)
++        drift.Rate = reduced and 0 or quality == "high" and 8 or 4
++    end, nil, origin
++end
++
++local function manifest(anchors, parent, map)
++    if not parent then return end
++    for name, profile in map do
++        local model = parent:FindFirstChild(name)
++        if model then anchors[model] = profile end
++    end
++end
++
++local plazaArt = {
++    BR_MON_001 = "fountain", BR_MON_002 = "tower", BR_ENR_003 = "gravity",
++    BR_ENR_005 = "beacon", BR_SCI_009 = "display",
++    tree_0 = "foliage", tree_1 = "foliage",
++    west_tree_avenue_0 = "foliage", east_tree_avenue_0 = "foliage",
++}
++local cityArt = {CivicFountain = "fountain", ApexSpire = "tower", ApexBeacon = "beacon"}
++local sources = {Source_Elasticity = "Elasticity", Source_Antigravity = "Antigravity", Source_Propulsion = "Propulsion"}
++local ranges = {fountain=200, pool=160, tower=225, gravity=150, beacon=140, foliage=105, display=115, source=110}
++
++return function(world, parent)
++    local player = Players.LocalPlayer
++    local city = world:WaitForChild("BR04B4_RebuiltCity", 30)
++    if not city or not parent.Parent then return end
++    local root = Instance.new("Folder")
++    root.Name = "BR_Stage04B6Ambient"
++    root.Parent = parent
++    local active = {}
++    local now = workspace:GetServerTimeNow()
++    local epoch = world:GetAttribute("BR_B5Epoch") or now
++    local quality, reduced
++
++    local function unmount(model)
++        local state = active[model]
++        for _, reset in state.resets do reset() end
++        state.folder:Destroy()
++        active[model] = nil
++    end
++
++    local function mount(model, kind)
++        local fx = Instance.new("Folder")
++        fx.Name = model.Name
++        local frames, resets = {}, {}
++        local function include(frame, reset)
++            if frame then table.insert(frames, frame) end
++            if reset then table.insert(resets, reset) end
++        end
++        if model:IsA("BasePart") then
++            include(laboratory(model, fx, kind))
++        else
++            local art = scanArt(model)
++            if kind == "fountain" or kind == "pool" then
++                include(fountain(art, fx, kind == "pool"))
++                if kind == "pool" then include(centralCrystal(art, fx)) end
++            end
++            if kind == "display" then
++                include(display(art, fx))
++            elseif kind == "foliage" then
++                include(foliage(art))
++            elseif kind ~= "pool" then
++                include(orbit(art, fx, kind))
++            end
++        end
++        if #frames == 0 then fx:Destroy(); return end
++        fx.Parent = root
++        active[model] = {frames = frames, resets = resets, folder = fx}
++    end
++
++    local function refresh()
++        quality = player:GetAttribute("BR_LocalQuality") or "low"
++        reduced = player:GetAttribute("BR_LocalReducedMotion") == true
++        local cam = workspace.CurrentCamera
++        if not cam then return end
++        local anchors = {}
++        manifest(anchors, world:FindFirstChild("BR008_Integrated"), plazaArt)
++        manifest(anchors, city, cityArt)
++        manifest(anchors, world, sources)
++        local alpha = world:FindFirstChild("BR_Alpha02Prepared")
++        local plaza = alpha and alpha:FindFirstChild("PLAZA")
++        if plaza then anchors[plaza] = "pool" end
++        for model in active do
++            if not anchors[model] or not model:IsDescendantOf(world) then unmount(model) end
++        end
++        local candidates = {}
++        for model, kind in anchors do
++            local range = ranges[sources[model.Name] and "source" or kind]
++            local position
++            if kind == "pool" then
++                local surface = model:FindFirstChild("PLAZA_0233_water", true)
++                position = surface and surface.Position
++            elseif model:IsA("Model") then
++                position = model:GetPivot().Position
++            elseif model:IsA("BasePart") then
++                position = model.Position
++            end
++            range *= quality == "high" and 1.25 or quality == "medium" and 1.1 or 1
++            if position then
++                local distance = (cam.CFrame.Position - position).Magnitude
++                if distance <= range + (active[model] and 12 or 0) then
++                    table.insert(candidates, {model = model, kind = kind, distance = distance})
++                end
++            end
++        end
++        table.sort(candidates, function(a,b) return a.distance < b.distance end)
++        local keep = {}
++        local limit = quality == "high" and 12 or quality == "medium" and 9 or 7
++        for i = 1, math.min(limit, #candidates) do
++            local entry = candidates[i]
++            keep[entry.model] = true
++        end
++        for model in active do
++            if not keep[model] then unmount(model) end
++        end
++        for i = 1, math.min(limit, #candidates) do
++            local entry = candidates[i]
++            if not active[entry.model] then mount(entry.model, entry.kind) end
++        end
++        root:SetAttribute("ActiveEffects", math.min(limit, #candidates))
++    end
++
++    refresh()
++    local accrued = 0
++    local connection = RunService.PreRender:Connect(function(dt)
++        accrued += dt
++        if accrued < (quality == "high" and 1/60 or 1/30) then return end
++        accrued = 0
++        local t = workspace:GetServerTimeNow() - epoch
++        debug.profilebegin("BR B6 ambient motion")
++        for _, state in active do
++            for _, frame in state.frames do
++                frame(t, quality, reduced)
++            end
++        end
++        debug.profileend()
++    end)
++    root.Destroying:Connect(function()
++        connection:Disconnect()
++        for model in active do unmount(model) end
++    end)
++    while root.Parent and city.Parent do
++        task.wait(.3)
++        if root.Parent then refresh() end
++    end
++    if root.Parent then root:Destroy() end
++end
++
+diff --git a/tests/AmbientMotion.client.luau b/tests/AmbientMotion.client.luau
+new file mode 100644
+index 0000000..9b05e3f
+--- /dev/null
++++ b/tests/AmbientMotion.client.luau
+@@ -0,0 +1,42 @@
++local world=workspace.BR_Prototype
++local integrated=world.BR008_Integrated
++local fx=workspace.ART008_R5_LocalFX.BR_Stage04B6Ambient
++local camera=workspace.CurrentCamera
++local oldType, oldPose=camera.CameraType,camera.CFrame
++camera.CameraType=Enum.CameraType.Scriptable
++camera.CFrame=CFrame.lookAt(Vector3.new(7,22,-349),Vector3.new(0,19,-331))
++task.wait(.7)
++local fountain=assert(fx:FindFirstChild("BR_MON_001"))
++local motion=assert(fountain:FindFirstChild("WaterGlint",true))
++local beam=assert(fountain:FindFirstChild("WaterArc",true))
++local ripple=assert(fountain:FindFirstChild("ExpandingRipple",true))
++local model=integrated.BR_MON_001
++local core=assert(model:FindFirstChild("fountain_core_facet0__crystal_cyan_0",true))
++local ring=assert(model:FindFirstChild("orbit_a_housing__navy_0",true))
++local base=assert(model:FindFirstChild("basin__ivory_0",true))
++local colliders={}
++for _,part in model:GetDescendants() do
++    if part:IsA("BasePart") and part.CanCollide then colliders[part]=part.CFrame end
++end
++local start={core=core.Position,ring=ring.CFrame,droplet=motion.Position,arc=beam.CurveSize0,ripple=ripple.CurveSize0,base=base.CFrame}
++task.wait(.37)
++local _, rotation=start.ring:ToObjectSpace(ring.CFrame):ToAxisAngle()
++local result={
++    orb=(start.core-core.Position).Magnitude,ringAngle=math.deg(rotation),
++    glint=(start.droplet-motion.Position).Magnitude,arc=math.abs(start.arc-beam.CurveSize0),
++    ripple=math.abs(start.ripple-ripple.CurveSize0),basinFixed=base.CFrame==start.base,
++    colliders=0,splash=false,
++}
++for part,pose in colliders do
++    assert(part.CFrame==pose and part.CanCollide)
++    result.colliders+=1
++end
++for _,part in fountain:GetDescendants() do
++    if part:IsA("ParticleEmitter") and part.Name=="WaterSplash" and part.Rate>0 then result.splash=true end
++    if part:IsA("BasePart") then assert(not part.CanCollide and not part.CanTouch and not part.CanQuery) end
++end
++camera.CameraType=oldType
++camera.CFrame=oldPose
++assert(result.orb>.01 and result.ringAngle>1 and result.glint>.1 and result.arc>.03 and result.ripple>.05)
++assert(result.basinFixed and result.colliders>0 and result.splash)
++return game.HttpService:JSONEncode(result)
+diff --git a/tests/verify_archive.py b/tests/verify_archive.py
+index 31fba7a..4e6798e 100644
+--- a/tests/verify_archive.py
++++ b/tests/verify_archive.py
+@@ -25,7 +25,7 @@ a,x=inventory(sys.argv[1])
+ b,y=inventory(sys.argv[2])
+ print("Studio scripts",len(b),"MeshParts",sum(y.values()))
+ assert x==y and sum(y.values())==947,(len(x-y),len(y-x))
+-assert set(a)==set(b) and len(a)==78
++assert set(a)==set(b) and len(a) in (78,79)
+ for n,v in sorted(a.items()):
+     if v!=b[n]:
+         print(n,len(v[1]),len(b[n][1]))
+diff --git a/tools/build_b5.py b/tools/build_b5.py
+index fbcbba2..89c1f4a 100644
+--- a/tools/build_b5.py
++++ b/tools/build_b5.py
+@@ -27,7 +27,7 @@ def code(f):
+ sources = {f.name.split('.')[0]: code(f) for f in (ROOT/'src').rglob('*.luau')}
+ extra = {'Stage04B5Districts':'Stage04B4RebuildCandidate', 'Stage04B5View':'R5WorldFX',
+          'Stage04B5Blender':'R5WorldFX', 'Stage04B5Meshes':'R5WorldFX',
+-         'Stage04B5Palette':'Stage04B4RebuildCandidate'}
++         'Stage04B5Palette':'Stage04B4RebuildCandidate', 'Stage04B6Ambient':'R5WorldFX'}
+ items = scripts(assets)
+ assert len(items) == len(set(map(name,items))) == 73
+ assert set(sources)-extra.keys() <= set(map(name,items))
+-- 
+2.56.0.windows.4
+
+
