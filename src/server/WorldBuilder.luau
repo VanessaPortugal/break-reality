@@ -50,14 +50,25 @@ function W.build(world)
     District.mount(world)
     -- Explicit editor-side QA opt-in. Optional preview is atomic: a failed
     -- candidate must not prevent the original approved world from playing.
-    if RunService:IsStudio() and (workspace:GetAttribute("BR_Stage04B2QA")==true or workspace:GetAttribute("BR_Stage04B3QA")==true) then
-        local candidate,city
+    if RunService:IsStudio() and (workspace:GetAttribute("BR_Stage04B2QA")==true or workspace:GetAttribute("BR_Stage04B3QA")==true or workspace:GetAttribute("BR_Stage04B4QA")==true) then
+        local candidate,city,rollbackWater
+        local revision="B2_READY"
         local hidden={}
         local oldBrightness,oldExposure=Lighting.Brightness,Lighting.ExposureCompensation
         local ok,why=pcall(function()
             local E=require(script.Parent:WaitForChild("Stage04B2Candidate"))
             candidate=E.prepare()
-            if workspace:GetAttribute("BR_Stage04B3QA")==true then
+            if workspace:GetAttribute("BR_Stage04B4QA")==true then
+                local B=require(script.Parent:WaitForChild("Stage04B4Candidate"))
+                local alpha=assert(world:FindFirstChild("BR_Alpha02Prepared"),"QA needs prepared Alpha02 in BR_Prototype")
+                local terrain=assert(alpha:FindFirstChild("TERRAIN"),"QA needs original terrain")
+                city=B.prepare()
+                local applyWater;applyWater,rollbackWater=B.prepareWater(workspace.Terrain)
+                B.hideAlpha(terrain,hidden)
+                applyWater()
+                Lighting.Brightness=1.4;Lighting.ExposureCompensation=-.3
+                city.Parent=world;urban=B;revision="B4_READY"
+            elseif workspace:GetAttribute("BR_Stage04B3QA")==true then
                 local B=require(script.Parent:WaitForChild("Stage04B3Candidate"))
                 -- AlphaWorld.build(world) already moved this folder into BR_Prototype.
                 local alpha=assert(world:FindFirstChild("BR_Alpha02Prepared"),"QA needs prepared Alpha02 in BR_Prototype")
@@ -71,15 +82,19 @@ function W.build(world)
                 end
                 Lighting.Brightness=1.35;Lighting.ExposureCompensation=-.35
                 city.Parent=world
-                urban=B
+                urban=B;revision="B3_READY"
             end
             candidate.Parent=world
             extension=E
         end)
         if ok then
-            world:SetAttribute("BR_QAStatus",city and "B3_READY" or "B2_READY")
+            world:SetAttribute("BR_QAStatus",revision)
             print("[BR QA] Expansion mounted",candidate:GetAttribute("BR_Placements"),city and city:GetAttribute("BR_Parts") or 0)
         else
+            if rollbackWater then
+                local restored,restoreError=pcall(rollbackWater)
+                if not restored then warn("[BR QA] Native water rollback failed: "..tostring(restoreError)) end
+            end
             if candidate then candidate:Destroy() end
             if city then city:Destroy() end
             extension=nil;urban=nil
