@@ -48,19 +48,46 @@ function W.build(world)
     if defaultSpawn and defaultSpawn:IsA("SpawnLocation") then defaultSpawn.Enabled=false end
     assert(floors.SPAWN and floors.LAB and floors.TRAIN,"missing gameplay floors")
     District.mount(world)
-    -- Explicit editor-side QA opt-in. No publication or default runtime activation.
+    -- Explicit editor-side QA opt-in. Optional preview is atomic: a failed
+    -- candidate must not prevent the original approved world from playing.
     if RunService:IsStudio() and (workspace:GetAttribute("BR_Stage04B2QA")==true or workspace:GetAttribute("BR_Stage04B3QA")==true) then
-        local E=require(script.Parent:WaitForChild("Stage04B2Candidate"))
-        local candidate=E.prepare() -- fails closed on missing approved templates
-        if workspace:GetAttribute("BR_Stage04B3QA")==true then
-            local B=require(script.Parent:WaitForChild("Stage04B3Candidate"))
-            local ok,city=pcall(B.prepare)
-            if not ok then candidate:Destroy();error(city,2) end
-            city.Parent=world
-            urban=B
+        local candidate,city
+        local hidden={}
+        local oldBrightness,oldExposure=Lighting.Brightness,Lighting.ExposureCompensation
+        local ok,why=pcall(function()
+            local E=require(script.Parent:WaitForChild("Stage04B2Candidate"))
+            candidate=E.prepare()
+            if workspace:GetAttribute("BR_Stage04B3QA")==true then
+                local B=require(script.Parent:WaitForChild("Stage04B3Candidate"))
+                -- AlphaWorld.build(world) already moved this folder into BR_Prototype.
+                local alpha=assert(world:FindFirstChild("BR_Alpha02Prepared"),"QA needs prepared Alpha02 in BR_Prototype")
+                local terrain=assert(alpha:FindFirstChild("TERRAIN"),"QA needs original terrain")
+                city=B.prepare()
+                for _,p in ipairs(terrain:GetDescendants()) do
+                    if p:IsA("MeshPart") then
+                        table.insert(hidden,{p,p.Transparency,p.CastShadow})
+                        p.Transparency=1;p.CastShadow=false
+                    end
+                end
+                Lighting.Brightness=1.35;Lighting.ExposureCompensation=-.35
+                city.Parent=world
+                urban=B
+            end
+            candidate.Parent=world
+            extension=E
+        end)
+        if ok then
+            world:SetAttribute("BR_QAStatus",city and "B3_READY" or "B2_READY")
+            print("[BR QA] Expansion mounted",candidate:GetAttribute("BR_Placements"),city and city:GetAttribute("BR_Parts") or 0)
+        else
+            if candidate then candidate:Destroy() end
+            if city then city:Destroy() end
+            extension=nil;urban=nil
+            for _,v in ipairs(hidden) do v[1].Transparency=v[2];v[1].CastShadow=v[3] end
+            Lighting.Brightness=oldBrightness;Lighting.ExposureCompensation=oldExposure
+            world:SetAttribute("BR_QAStatus","BLOCKED_BASE_WORLD_RUNNING")
+            warn("[BR QA] Expansion blocked; original gameplay retained: "..tostring(why))
         end
-        candidate.Parent=world
-        extension=E -- recovery coverage only while the physical QA model exists
     end
     return floors
 end

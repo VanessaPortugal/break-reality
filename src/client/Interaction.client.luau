@@ -50,10 +50,13 @@ for _,name in ipairs({"BR_LocalMenuOpen","BR_LocalInventoryOpen","BR_LocalMissio
 end
 local gui=Instance.new("ScreenGui"); gui.Name="BR_Tutorial"; gui.ResetOnSpawn=false; gui.DisplayOrder=2
 gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets; gui.ClipToDeviceSafeArea=true; gui.Parent=player:WaitForChild("PlayerGui")
-local card=U.panelFrame(gui,"Guide"); card.AnchorPoint=Vector2.new(.5,1); card.Position=UDim2.new(.5,0,1,-104); card.Size=UDim2.new(.60,0,0,72)
-local cap=Instance.new("UISizeConstraint"); cap.MaxSize=Vector2.new(360,72); cap.Parent=card
-local title=U.label(card,"Title","PRIMEIRO EXPERIMENTO",12); title.TextColor3=U.cyan; title.Position=UDim2.fromOffset(8,3); title.Size=UDim2.new(1,-16,0,20)
-local instruction=U.label(card,"Instruction","",14); instruction.Position=UDim2.fromOffset(8,23); instruction.Size=UDim2.new(1,-16,0,44)
+local card=U.panelFrame(gui,"Guide");card.Visible=false
+card:SetAttribute("BR_GuideLayoutReady",false)
+local guideScale=Instance.new("UIScale");guideScale.Name="BR_GuideScale";guideScale.Parent=card
+local title=U.label(card,"Title","PRIMEIRO EXPERIMENTO",12); title.TextColor3=U.cyan; title.Position=UDim2.fromOffset(10,4); title.Size=UDim2.new(1,-20,0,22);title.TextScaled=true
+local titleLimit=Instance.new("UITextSizeConstraint");titleLimit.MinTextSize=9;titleLimit.MaxTextSize=13;titleLimit.Parent=title
+local instruction=U.label(card,"Instruction","",14); instruction.Position=UDim2.fromOffset(10,27); instruction.Size=UDim2.new(1,-20,1,-34);instruction.TextScaled=true
+local textLimit=Instance.new("UITextSizeConstraint");textLimit.MinTextSize=10;textLimit.MaxTextSize=15;textLimit.Parent=instruction
 local marker=Instance.new("BillboardGui"); marker.Name="BR_GuideMarker"; marker.Size=UDim2.fromOffset(116,32); marker.StudsOffset=Vector3.new(0,7,0); marker.AlwaysOnTop=true; marker.MaxDistance=250; marker.Parent=gui
 local arrow=U.label(marker,"Arrow","↓ OBJETIVO",14); arrow.TextColor3=U.cyan; arrow.TextStrokeTransparency=.25; arrow.TextXAlignment=Enum.TextXAlignment.Center; arrow.Size=UDim2.fromScale(1,1)
 local names={Elasticity="Elasticidade",Antigravity="Antigravidade",Propulsion="Propulsão"}
@@ -69,9 +72,6 @@ local function hint(action)
     return C.KEYS[action] or "E"
 end
 local function update()
-    card.AnchorPoint=Vector2.new(1,0);card.Position=UDim2.new(1,-6,0,62)
-    card.Size=UDim2.fromOffset(math.min(340,math.floor(gui.AbsoluteSize.X*.48)),gui.AbsoluteSize.Y<530 and 62 or 72)
-    instruction.TextSize=gui.AbsoluteSize.Y<530 and 11 or 13
     local step=player:GetAttribute("BR_TutorialStep") or 0
     if not initialized then
         local raw=player:GetAttribute("BR_Inventory")
@@ -85,7 +85,7 @@ local function update()
         lastStep=step
         if step==5 then completedAt=os.clock() end
     end
-    local visible=not blocked() and not hidden and (step<5 or os.clock()-completedAt<8)
+    local visible=card:GetAttribute("BR_GuideLayoutReady")==true and not blocked() and not hidden and (step<5 or os.clock()-completedAt<8)
     card.Visible=visible; marker.Enabled=visible and step<5
     if not visible then return end
     local station=player:GetAttribute("BR_Station")
@@ -119,6 +119,7 @@ connect(player:GetAttributeChangedSignal("BR_LocalGuideToggle"),function()
     if not hidden and lastStep==5 then completedAt=os.clock() end
     update()
 end)
+connect(card:GetAttributeChangedSignal("BR_GuideLayoutReady"),update)
 connect(UserInputService:GetPropertyChangedSignal("PreferredInput"),update)
 task.spawn(function() while gui.Parent do update(); task.wait(.25) end end)
 script.Destroying:Connect(function()

@@ -63,13 +63,6 @@ local function approved(parent,templates,s,name,x,z,yaw)
         if c.type=="ramp" or (size.Y<=1 and size.X>=2 and size.Z>=2) then p:SetAttribute("BR_WalkFloor",true) end
     end
 end
-local function tower(parent,x,z,h,w,d,accent)
-    -- Closed skyline shell, not a fake accessible interior.
-    box(parent,"Tower",x,11.9+h/2,z,w,h,d,navy,Enum.Material.Metal,true,false)
-    box(parent,"GlassFacade",x,11.9+h/2,z-d/2-.12,w*.76,h*.82,.25,stone,Enum.Material.Glass,false,false)
-    for i=1,3 do glow(parent,"FacadeBand",x,12+h*i/4,z-d/2-.3,w*.82,.32,.2,accent) end
-    glow(parent,"Crown",x,12+h,z,w,.5,d,accent)
-end
 function B.contains(x,z,margin)return P.contains(x,z,margin)end
 function B.prepare()
     assert(RunService:IsStudio(),"BR04B3 Studio QA only")
@@ -77,64 +70,39 @@ function B.prepare()
     local source=Http:JSONDecode(Art.manifest).models
     local root=Instance.new("Folder");root.Name="BR04B3_UrbanQA"
     local ok,err=pcall(function()
+        -- A single water surface is a visual staging aid; it never claims
+        -- to be Terrain water or a swimmable area. No overlapping water tiles.
+        local sea=model(root,"CoastalPreview")
+        water(sea,"Sea",0,0,1536,1536)
+        for i,r in ipairs(P.coreGround) do
+            box(sea,"OriginalCoreGround_"..i,r[1],10.8,r[2],r[3],1,r[4],stone,Enum.Material.Concrete,false,false)
+        end
         for i,r in ipairs(P.land) do
-            local m=model(root,"Coast_"..i);deck(m,"Land",(r[1]+r[2])/2,(r[3]+r[4])/2,r[2]-r[1],r[4]-r[3])
+            local m=model(root,"ConnectedBank_"..i)
+            -- Deck top 11.9; approved road/pavement tops stay at y~12.35.
+            deck(m,"Land",(r[1]+r[2])/2,(r[3]+r[4])/2,r[2]-r[1],r[4]-r[3])
         end
         for _,s in ipairs({-1,1}) do
             local m=model(root,"Canal_"..s)
-            water(m,"Water",184*s,-608,32,288)
             for _,x in ipairs({168,200}) do
-                -- Split retaining wall at the existing B2 bridge opening (44 studs).
-                for _,span in ipairs({{-752,-638},{-594,-464}}) do
+                for _,span in ipairs({{-736,-638},{-594,-464}}) do
                     box(m,"Quay",s*x,10.3,(span[1]+span[2])/2,1.2,3,span[2]-span[1],stone,Enum.Material.Concrete,true,false)
                     glow(m,"QuayLight",s*x,11.85,(span[1]+span[2])/2,.25,.18,span[2]-span[1],cyan)
                 end
             end
-            water(m,"Sea",s*660,-608,216,320)
-            -- Coastal inlets flank the progressively narrower headland.
-            for _,r in ipairs({{384,464,-720,-512},{464,504,-700,-532},{504,536,-672,-560},{536,552,-648,-584}}) do
-                local w=r[2]-r[1];local x=s*(r[1]+r[2])/2
-                water(m,"InletSouth",x,(-768+r[3])/2,w,r[3]+768)
-                water(m,"InletNorth",x,(r[4]-464)/2,w,-464-r[4])
-            end
-            water(m,"SouthSea",s*212,-760,344,16)
             local bridge=model(root,"Bridge_"..s)
             for _,z in ipairs({-637,-595}) do
                 box(bridge,"Guardrail",s*184,14.1,z,32,3,.5,navy,Enum.Material.Metal,true,false)
                 glow(bridge,"RailLight",s*184,15.7,z,32,.3,.3,cyan)
-                for _,dx in ipairs({-15,15}) do
-                    box(bridge,"Pylon",s*184+dx,19,z,1.6,14,1.6,stone,Enum.Material.Metal,true,false)
-                    glow(bridge,"Beacon",s*184+dx,26,z,2,.6,2,cyan)
-                end
             end
         end
-        for _,r in ipairs(P.blocks) do
-            local m=model(root,r[1]);m:SetAttribute("BR_DistrictType",r[6])
-            local x,z=r[2],r[3]
-            if r[6]=="apex" then
-                tower(m,x,z,78,38,36,gold)
-                for _,dz in ipairs({-56,56}) do tower(m,x,z+dz,38,28,24,violet) end
-                glow(m,"ApexCrest",x,92,z,12,3,12,gold)
-            elseif r[6]=="commercial" then
-                for _,dx in ipairs({-32,32}) do
-                    tower(m,x+dx,z-24,32+math.abs(dx)/4,24,19,cyan)
-                end
-            else
-                for _,dx in ipairs({-30,30}) do
-                    tower(m,x+dx,z+8,24,24,22,violet)
-                    tower(m,x+dx,z-28,32,24,22,cyan)
-                end
-            end
-        end
-        for _,r in ipairs(P.shops) do approved(root,templates,source[r[2]],r[1],r[3],r[4]+18,r[5]) end
+        for _,r in ipairs(P.buildings) do approved(root,templates,source[r[2]],r[1],r[3],r[4],r[5]) end
         for i,r in ipairs(P.trees) do approved(root,templates,source.tree_0,"Tree_"..i,r[1],r[2],0) end
-        for i,r in ipairs({{-156,-500},{156,-500},{-230,-548},{230,-548},{-350,-730},{350,-730}}) do
-            approved(root,templates,source.lamp_0,"Lamp_"..i,r[1],r[2],0)
-        end
+        for i,r in ipairs(P.lamps) do approved(root,templates,source.lamp_0,"Lamp_"..i,r[1],r[2],0) end
         root:SetAttribute("BR_QAOnly",true)
-        root:SetAttribute("BR_VisualStatus","PROCEDURAL_CANDIDATE_NOT_ART_APPROVED")
+        root:SetAttribute("BR_VisualStatus","COMPACT_APPROVED_ASSET_LAYOUT_NOT_ART_APPROVED")
         root:SetAttribute("BR_WaterStatus","VISUAL_ONLY_NO_SWIMMING")
-        root:SetAttribute("BR_DistrictCount",#P.blocks)
+        root:SetAttribute("BR_BuildingPlacements",#P.buildings)
         local parts=0
         for _,v in ipairs(root:GetDescendants()) do if v:IsA("BasePart") then parts=parts+1 end end
         assert(parts<=800,"B3 added part budget exceeded")

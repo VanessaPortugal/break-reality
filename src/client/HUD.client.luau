@@ -3049,9 +3049,20 @@ local function zone()
 end
 local function guideLayout()
     local tutorial=pg:FindFirstChild("BR_Tutorial");local card=tutorial and tutorial:FindFirstChild("Guide");if not card or not card:IsA("GuiObject") then return end
-    if not previousGuide then previousGuide={object=card,pos=card.Position,anchor=card.AnchorPoint,size=card.Size} end
-    local t=spec.layouts[activeLayout].tutorial;local sz=gui.AbsoluteSize;local off=(sz.Y-spec.layouts[activeLayout].height*scaleValue)/2
-    card.AnchorPoint=Vector2.new(.5,0);card.Position=UDim2.new(.5,0,0,off+t[2]*scaleValue);card.Size=UDim2.fromOffset(t[3]*scaleValue,t[4]*scaleValue)
+    local L=spec.layouts[activeLayout];local t=L.tutorial;local sz=gui.AbsoluteSize
+    local scaler=card:FindFirstChild("BR_GuideScale")
+    if not scaler or not scaler:IsA("UIScale") or sz.X<1 or sz.Y<1 then return end
+    if previousGuide and previousGuide.object==card and previousGuide.layout==activeLayout and previousGuide.screen==sz and previousGuide.scale==scaleValue then return end
+    -- The guide uses the same design canvas and safe insets as BR009.
+    -- Interaction never writes these properties, including during tutorial updates.
+    local xoff=(sz.X-L.width*scaleValue)*.5
+    local yoff=(sz.Y-L.height*scaleValue)*.5
+    card.AnchorPoint=Vector2.new(.5,0)
+    card.Position=UDim2.fromOffset(xoff+t[1]*scaleValue,yoff+t[2]*scaleValue)
+    card.Size=UDim2.fromOffset(t[3],t[4])
+    scaler.Scale=scaleValue
+    previousGuide={object=card,layout=activeLayout,screen=sz,scale=scaleValue}
+    card:SetAttribute("BR_GuideLayoutReady",true)
 end
 local function refresh()
     if not activeLayout then return end
@@ -3101,7 +3112,7 @@ connect(gui:GetPropertyChangedSignal("AbsoluteSize"),resize);connect(Input:GetPr
 connect(Input.InputBegan,function(input,processed) if not processed and not Input:GetFocusedTextBox() and input.KeyCode==Enum.KeyCode[Controls.KEYS.menu] then toggleMenu() end end)
 connect(player:GetAttributeChangedSignal("BR_Inventory"),decode)
 connect(player:GetAttributeChangedSignal("BR_InventoryStatus"),function() local msg=player:GetAttribute("BR_InventoryStatus");local k=P.feedback(msg);if k=="unlock" or k=="error" then toast=tostring(msg);toastUntil=os.clock()+3 end end)
-connect(script.Destroying,function() for _,c in ipairs(connections) do c:Disconnect() end;if previousGuide and previousGuide.object.Parent then local o=previousGuide.object;o.Position=previousGuide.pos;o.AnchorPoint=previousGuide.anchor;o.Size=previousGuide.size end;gui:Destroy();player:SetAttribute("BR_LocalMenuOpen",false) end)
+connect(script.Destroying,function() for _,c in ipairs(connections) do c:Disconnect() end;if previousGuide and previousGuide.object.Parent then previousGuide.object:SetAttribute("BR_GuideLayoutReady",false) end;gui:Destroy();player:SetAttribute("BR_LocalMenuOpen",false) end)
 resize();decode();show("loading")
 task.spawn(function() local ok,image=pcall(function() return Players:GetUserThumbnailAsync(player.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size100x100) end);if ok then thumb=image end end)
 task.spawn(function()

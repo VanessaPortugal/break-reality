@@ -1,38 +1,25 @@
--- Official Stage 04B3 QA: dimensions in studs, south extension only.
--- 8 VOLT CITY urban blocks + 2 APEX precincts (allocation, not measured art ratio).
+-- Stage 04B3 QA3: compact urban layout; visual candidate, not artistic approval.
 local P={}
-P.blocks={
-    {"VoltMarket",-104,-520,128,112,"commercial"},
-    {"VoltExchange",104,-520,128,112,"commercial"},
-    {"VoltHomesWest",-104,-690,128,124,"residential"},
-    {"VoltHomesEast",104,-690,128,124,"residential"},
-    {"HarborWest",-292,-520,184,112,"commercial"},
-    {"HarborEast",292,-520,184,112,"commercial"},
-    {"MarinaWest",-292,-690,184,124,"residential"},
-    {"MarinaEast",292,-690,184,124,"residential"},
-    {"ApexWest",-444,-616,120,168,"apex"},
-    {"ApexEast",444,-616,120,168,"apex"},
-}
--- Surface tops below approved road/paver tops. Channel and sea remain non-walkable.
-P.land={}
-local function land(x1,x2,z1,z2)
-    table.insert(P.land,{x1,x2,z1,z2})
-end
-for _,s in ipairs({-1,1}) do
-    local function strip(a,b,z1,z2)
-        land(math.min(s*a,s*b),math.max(s*a,s*b),z1,z2)
-    end
-    strip(40,168,-752,-464)
-    strip(200,384,-752,-464)
-    strip(384,464,-720,-512)
-    strip(464,504,-700,-532)
-    strip(504,536,-672,-560)
-    strip(536,552,-648,-584)
-end
+-- Inner banks and compact outer banks. Broad street and two 32-stud canal slots stay clear.
+P.land={{-168,-40,-752,-464},{40,168,-752,-464},
+    {-288,-200,-736,-464},{200,288,-736,-464}}
+-- Bridge at z=-616 is the existing B2 deck; no water floor traversability.
 P.bridges={{-184,-616},{184,-616}}
-P.shops={{"VoltMarketShop","BR_ARC_002_INTERIOR_R04_LAYOUT",-104,-520,0},
-    {"VoltExchangeShop","BR_ARC_001_R05_INTERIOR",104,-520,0}}
-P.trees={{-150,-480},{150,-480},{-220,-480},{220,-480},{-350,-700},{350,-700},{-148,-728},{148,-728}}
+-- Facade-to-facade 80 stud avenue is B2; buildings flank instead of blocking it.
+P.buildings={
+    {"MarketWest","BR_ARC_002_INTERIOR_R04_LAYOUT",-68,-524,90},
+    {"MarketEast","BR_ARC_002_INTERIOR_R04_LAYOUT",68,-524,-90},
+    {"ExchangeWest","BR_ARC_002_INTERIOR_R04_LAYOUT",-126,-524,0},
+    {"ExchangeEast","BR_ARC_002_INTERIOR_R04_LAYOUT",126,-524,0},
+    {"HarborCentre","BR_ARC_001_R05_INTERIOR",80,-708,-90},
+    {"CivicGarden","BR_MON_001",-80,-708,0},
+    {"ResearchKiosk","BR_SCI_009",-122,-706,0},
+}
+P.trees={{-145,-546},{145,-546},{-122,-681},{122,-681},
+    {-248,-500},{248,-500},{-248,-700},{248,-700}}
+P.lamps={{-54,-490},{54,-490},{-54,-690},{54,-690}}
+-- QA-only ground for the original core is visual, not a new traversable floor.
+P.coreGround={{0,-88,448,368},{16,-368,144,192}}
 function P.contains(x,z,margin)
     margin=margin or 0
     for _,r in ipairs(P.land) do
